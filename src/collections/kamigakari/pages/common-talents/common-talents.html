@@ -1,0 +1,18 @@
+<h1>共用天賦</h1>
+<p class="desc">這裡列出了無關［稱號］和［種族］，任何人都可以直接習得的天賦。</p>
+
+<app-select-tab
+  [tabs]="tabs()"
+  [active]="activeTab()"
+  ariaLabel="天賦類別分頁"
+  (activeChange)="selectTab($event)"
+/>
+
+<app-data-viewer
+  [src]="visibleItems()"
+  [loading]="files.isLoading()"
+  [error]="errorText()"
+  renderer="kamigakari_talent"
+  [search]="searchCfg"
+  [sort]="sortCfg"
+/>

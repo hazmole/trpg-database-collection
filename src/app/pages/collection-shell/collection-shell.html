@@ -1,0 +1,36 @@
+<div class="layout" [style.--accent]="meta()?.accent ?? '#1f2933'">
+  <button
+    type="button"
+    class="nav-toggle"
+    [attr.aria-expanded]="navOpen()"
+    [attr.aria-label]="navOpen() ? '收合目錄' : '展開目錄'"
+    (click)="toggleNav()"
+  >
+    {{ navOpen() ? '✕ 收合' : '☰ 目錄' }}
+  </button>
+
+  @if (navOpen()) {
+    <div class="backdrop" (click)="toggleNav()"></div>
+  }
+
+  <aside class="sidebar" [class.open]="navOpen()">
+    <a class="coll-title" [routerLink]="['/', name()]">{{ meta()?.title ?? name() }}</a>
+
+    <nav class="nav" aria-label="資料庫導覽">
+      @if (navError()) {
+        <p class="nav-state error">{{ navError() }}</p>
+      } @else if (navItems(); as items) {
+        @for (item of items; track item.title) {
+          <app-nav-item [item]="item" [base]="name()" [currentUrl]="routerUrl()" />
+        }
+      } @else {
+        <p class="nav-state">載入導覽中⋯</p>
+      }
+    </nav>
+  </aside>
+
+  <main class="page">
+    <router-outlet />
+  </main>
+</div>
+

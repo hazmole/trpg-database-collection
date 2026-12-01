@@ -1,0 +1,136 @@
+import { NgComponentOutlet } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Type,
+  computed,
+  input,
+  linkedSignal,
+  signal,
+} from '@angular/core';
+import { DataItem, DataRenderer } from '../renderers/data-renderer';
+import { resolveRenderer } from '../renderers/registry';
+
+/** 搜尋／排序的欄位設定 */
+export interface DataField {
+  key: string;
+  label?: string;
+}
+
+/** 搜尋參數（省略則不顯示搜尋框） */
+export interface DataSearch {
+  /** 搜尋框提示文字 */
+  placeholder?: string;
+  /** 不分大小寫部分比對這些欄位（值一律轉字串）；省略則比對全部欄位 */
+  fields?: DataField[];
+}
+
+/** 排序參數（省略則不顯示排序列） */
+export interface DataSort {
+  /** 可選擇的排序欄位 */
+  fields?: DataField[];
+  /** 預設排序欄位與方向（省略則第一欄、asc） */
+  default?: { key?: string; order?: 'asc' | 'desc' };
+  /** true＝隱藏排序元件（下拉與升降按鈕不顯示，工具列也不再預留位置），
+   *  但仍依 default 進行排序；此時 fields 可省略 */
+  hidden?: boolean;
+}
+
+/**
+ * 資料頁共用套件（供 src/collections/{name}/pages/ 的客製化頁面元件呼叫）：
+ * `<app-data-viewer [src]="items()" [loading]="files.isLoading()" [error]="errorText()"
+ *                   [search]="…" [sort]="…" renderer="…" />`
+ * 接收 JSON 物件陣列呈現：依 search／sort 參數提供關鍵字搜尋與欄位排序，
+ * 逐筆以 renderer 指定的渲染器元件渲染。
+ *
+ * 讀取資料檔屬於呼叫端（客製化頁面以 DataFilesService＋resource() 讀檔後傳入），
+ * 本元件只依 loading／error 參數呈現對應狀態。
+ * 頁面標題／描述屬頁面層，由客製化元件在自己的模板中呈現，本套件不含。
+ *
+ * 注意：src／search／sort 傳陣列或物件時請維持固定參考（元件屬性或 computed），
+ * 每次變更偵測都新建參考會造成無謂的重算。
+ */
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NgComponentOutlet],
+  selector: 'app-data-viewer',
+  styleUrl: './data-viewer.scss',
+  templateUrl: './data-viewer.html',
+})
+export class DataViewer {
+  /** 資料陣列（JSON 物件陣列；讀檔由呼叫端執行，如 DataFilesService＋resource） */
+  readonly src = input.required<DataItem[]>();
+  /** 資料尚未載入完成（顯示「載入資料中⋯」） */
+  readonly loading = input(false);
+  /** 呼叫端轉傳的載入錯誤訊息（null／undefined＝無錯誤） */
+  readonly error = input<string | null>(null);
+  /** 項目渲染器名稱（DATA_RENDERERS 註冊鍵），未指定時使用預設渲染器 */
+  readonly renderer = input<string>('default');
+  /** 搜尋設定（省略則不顯示搜尋框） */
+  readonly search = input<DataSearch>();
+  /** 排序設定（省略則不顯示排序列） */
+  readonly sort = input<DataSort>();
+
+  /**
+   * 搜尋關鍵字／排序欄位／是否昇順。
+   * 排序兩項為 linkedSignal：初始與 sort 設定改變時跟隨設定
+   * （default.key／default.order，省略則第一欄、asc），手動選取後接管。
+   */
+  protected readonly query = signal('');
+  protected readonly sortKey = linkedSignal(
+    () => this.sort()?.default?.key ?? this.sort()?.fields?.[0]?.key ?? '',
+  );
+  protected readonly sortAsc = linkedSignal(
+    () => (this.sort()?.default?.order ?? 'asc') === 'asc',
+  );
+
+  protected readonly sortFields = computed(() => this.sort()?.fields ?? []);
+
+  /** 排序列是否顯示：sort 省略／hidden=true／無可選欄位時收起（排序仍照 default 執行） */
+  protected readonly showSort = computed(
+    () => !!this.sort() && !this.sort()!.hidden && this.sortFields().length > 0,
+  );
+
+  /** 選定渲染器元件（執行期替換）；未指定或找不到時回落預設渲染器 */
+  protected readonly rendererType = computed<Type<DataRenderer>>(() =>
+    resolveRenderer(this.renderer()),
+  );
+
+  /** 搜尋（不分大小寫部分比對）＋排序後的顯示清單 */
+  protected readonly viewItems = computed(() => {
+    let list = this.src();
+
+    const q = this.query().trim().toLowerCase();
+    if (q) {
+      const fields = this.search()?.fields;
+      list = list.filter((item) => {
+        const values = fields?.length
+          ? fields.map((f) => item[f.key])
+          : Object.values(item);
+        return values.some(
+          (v) => typeof v === 'object' ? false : String(v ?? '').toLowerCase().includes(q),
+        );
+      });
+    }
+
+    const key = this.sortKey();
+    if (key) {
+      const dir = this.sortAsc() ? 1 : -1;
+      list = [...list].sort((a, b) => {
+        const x = a[key];
+        const y = b[key];
+        if (typeof x === 'number' && typeof y === 'number') return (x - y) * dir;
+        const xs = String(x ?? '');
+        const ys = String(y ?? '');
+        return xs.localeCompare(ys, 'zh-Hant') * dir;
+      });
+    }
+    return list;
+  });
+
+  protected readonly onQuery = (event: Event): void =>
+    this.query.set((event.target as HTMLInputElement).value);
+
+  protected readonly onSort = (event: Event): void =>
+    this.sortKey.set((event.target as HTMLSelectElement).value);
+}

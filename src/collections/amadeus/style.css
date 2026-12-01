@@ -1,0 +1,33 @@
+/* Amadeus（聖鬥士星矢：聖域）主題
+ * 進入 #/amadeus 時由 CollectionThemeService 動態掛載，離開時自動移除。
+ * 全域工作表：請用元件標籤限定套用範圍。 */
+
+app-collection-shell {
+  --theme-accent: #8a6d1c;
+}
+
+app-collection-shell .sidebar {
+  background: #fffdf5;
+  border-right-color: #e8dcb8;
+}
+
+app-collection-shell .page {
+  background: linear-gradient(180deg, #fbf7ea, #f5efe0);
+}
+
+app-collection-shell .coll-title {
+  color: var(--theme-accent);
+}
+
+app-collection-home .collection-header {
+  border-left-color: var(--theme-accent);
+}
+
+app-collection-page .data-page {
+  border-color: #e8dcb8;
+}
+
+app-nav-item .link.is-active {
+  color: var(--theme-accent);
+  background: #f6efd9;
+}

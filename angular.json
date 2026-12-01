@@ -32,7 +32,7 @@
                 "glob": "**/*",
                 "input": "src/collections",
                 "output": "/collections/",
-                "ignore": ["**/.gitkeep"]
+                "ignore": ["**/.gitkeep", "**/*.ts", "**/pages/**", "**/renderers/**"]
               }
             ],
             "styles": [

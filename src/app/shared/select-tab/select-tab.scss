@@ -1,0 +1,24 @@
+/* 分頁標籤列：選中者與下方內容區連成一块（自 kamigakari 共通天賦頁抽出） */
+.select-tab {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0 0 0.8rem;
+}
+
+.select-tab button {
+  padding: 0.35em 1em;
+  border: 1px solid #ccc;
+  border-radius: 0.4em 0.4em 0 0;
+  background: #eee;
+  color: #52606d;
+  cursor: pointer;
+  font: inherit;
+}
+
+.select-tab button.active {
+  background: #fff;
+  border-bottom-color: #fff;
+  color: #000;
+  font-weight: bold;
+}

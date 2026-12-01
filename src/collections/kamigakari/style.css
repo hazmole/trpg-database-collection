@@ -1,0 +1,41 @@
+
+app-collection-shell {
+  --theme-accent: #6aa03c;
+}
+
+app-collection-shell .page {
+  background: #d9cd90;
+}
+
+app-collection-shell .coll-title {
+  color: var(--theme-accent);
+}
+
+app-collection-home .collection-header {
+  border-left-color: var(--theme-accent);
+}
+
+app-collection-page .data-page {
+  border-color: black;
+}
+
+app-nav-item .link.is-active {
+  color: var(--theme-accent);
+}
+
+
+.doc-body h2 {
+  color: #fff;
+  background-color: #2b4910;
+  padding-left: .3em;
+  margin-left: -.3em;
+}
+
+.doc-body h3 {
+  background-color: #d5ebcf;
+  padding-left: .3em;
+  margin-left: -.3em;
+}
+
+
+/* 天賦渲染器的樣式已改隨元件發布：renderers/kamigakari-talent.scss */

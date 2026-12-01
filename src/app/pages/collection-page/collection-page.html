@@ -1,0 +1,44 @@
+@if (kind() === 'home') {
+  <!-- 根路徑 /#/{name}：固定渲染 home.md，不依賴 config 導覽 -->
+  <article class="data-page doc-page">
+    <app-doc-viewer class="homepage" [name]="name()" [src]="homeDoc" [showToc]="false" />
+  </article>
+} @else if (item(); as info) {
+  <article class="data-page" [class.doc-page]="kind() === 'doc'">
+
+    @switch (kind()) {
+      @case ('doc') {
+        <app-doc-viewer [name]="name()" [src]="info.src" />
+      }
+
+      @case ('custom') {
+        @if (customType(); as cmp) {
+          <ng-container [ngComponentOutlet]="cmp" [ngComponentOutletInputs]="{ name: name(), queryMap: queryMap() }" />
+        } @else {
+          <h1>{{ info.title }}</h1>
+          <p class="placeholder">
+            找不到名為 <code>{{ info.component }}</code> 的客製化元件（url：<code>{{ url()
+            }}</code>）。
+          </p>
+        }
+      }
+
+      @default {
+        <h1>{{ info.title }}</h1>
+        <p class="placeholder">
+          尚無對應 <code>{{ url().split('/')[0] }}</code> 類型的頁面模組（url：<code>{{ url() }}</code
+          >）。
+        </p>
+      }
+    }
+  </article>
+} @else if (navError()) {
+  <p class="state error">{{ navError() }}</p>
+} @else if (navItems() === null) {
+  <p class="state">載入資料中⋯</p>
+} @else {
+  <section class="missing">
+    <h1>找不到資料頁 <code>{{ url() }}</code></h1>
+    <p><a [routerLink]="['/', name()]">返回{{ meta()?.title ?? name() }}首頁</a></p>
+  </section>
+}

@@ -1,0 +1,49 @@
+@if (error(); as err) {
+  <section class="data-missing">
+    <h1>找不到資料檔</h1>
+    <p>{{ err }}</p>
+  </section>
+} @else {
+  @if (search() || showSort()) {
+    <div class="data-toolbar">
+      @if (search(); as s) {
+        <input
+          type="search"
+          class="search"
+          [placeholder]="s.placeholder ?? '搜尋…'"
+          [value]="query()"
+          (input)="onQuery($event)"
+        />
+      }
+
+      @if (showSort()) {
+        <label class="sort">
+          排序
+          <select [value]="sortKey()" (change)="onSort($event)">
+            @for (f of sortFields(); track f.key) {
+              <option [value]="f.key">{{ f.label ?? f.key }}</option>
+            }
+          </select>
+          <button type="button" (click)="sortAsc.update((v) => !v)">
+            {{ sortAsc() ? '↑ 昇順' : '↓ 降順' }}
+          </button>
+        </label>
+      }
+    </div>
+  }
+
+  <div class="items">
+    @for (item of viewItems(); track $index) {
+      <ng-container
+        [ngComponentOutlet]="rendererType()"
+        [ngComponentOutletInputs]="{ item: item }"
+      />
+    } @empty {
+      <p class="state">
+        {{ loading() ? '載入資料中⋯' : query() ? '沒有符合條件的資料' : '資料是空的' }}
+      </p>
+    }
+  </div>
+
+  <p class="count">全 {{ src().length }} 筆@if (query()) {，符合 {{ viewItems().length }} 筆}</p>
+}

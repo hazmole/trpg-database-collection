@@ -1,40 +1,4 @@
 :host {
-  display: flex;
-  flex-direction: column;
+  display: block;
   min-height: 100vh;
-}
-
-.site-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.75rem 1.5rem;
-  background: #1f2933;
-  color: #fff;
-
-  .brand {
-    font-weight: 700;
-    letter-spacing: 0.05em;
-  }
-
-  .site-nav a {
-    margin-left: 1rem;
-    opacity: 0.85;
-
-    &:hover {
-      opacity: 1;
-      text-decoration: underline;
-    }
-  }
-}
-
-.content {
-  flex: 1;
-  width: min(960px, 100% - 2rem);
-  margin-inline: auto;
-  padding-block: 1.5rem;
-}
-
-.notice {
-  color: #52606d;
 }

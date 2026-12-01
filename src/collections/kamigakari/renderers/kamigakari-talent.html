@@ -1,0 +1,50 @@
+<!-- 結構採 sample/talent-renderer.js 輸出：ListEntry.Talent 內
+     TitleCell（tag＋title）→ 四個 BlockCell（timing/range/target/cost，
+     空欄 div 由樣式 :before 顯示欄名）→ Field（效果）→ info-box（desc 提示）。
+     樣式對照見 kamigakari-talent.scss。 -->
+<div class="item item-kamigakari-talent">
+  <div class="TitleCell fixWidth">
+    <div class="tag">{{ categoryText() }}</div>
+    <div class="title">
+      <div [style.font-size]="nameFontSize()">
+        <span class="PrefixIcon" [class.IndentSpace]="prefixIcon() === ''">{{ prefixIcon() }}</span
+        >{{ name() }}
+      </div>
+    </div>
+  </div>
+
+  <div class="BlockCell fixWidth">
+    <div class="timing"></div>
+    <div>{{ phaseText() }}</div>
+  </div>
+
+  <div class="BlockCell fixWidth">
+    <div class="range"></div>
+    <div>{{ rangeText() }}</div>
+  </div>
+
+  <div class="BlockCell fixWidth">
+    <div class="target"></div>
+    <div>
+      {{ target().main }}
+      @if (target().paren !== null) {
+        <br />（{{ target().paren }}）
+      }
+    </div>
+  </div>
+
+  <div class="BlockCell fixWidth">
+    <div class="cost"></div>
+    <div>{{ costText() }}</div>
+  </div>
+
+  <div class="Field">
+    @for (line of effectLines(); track $index) {
+      <div class="effect-line">{{ line }}</div>
+    }
+  </div>
+
+  @if (descTooltip()) {
+    <div class="info-box" [attr.data-tooltip]="descTooltip()"></div>
+  }
+</div>

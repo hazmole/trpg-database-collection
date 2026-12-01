@@ -1,0 +1,25 @@
+<main class="wrap">
+  <section class="hero">
+    <h1>TRPG 資料庫合集</h1>
+    <p>集中收錄各套 TRPG 規則與資料的靜態資料庫，請選擇一款系統進入。</p>
+  </section>
+
+  @if (collections.loading()) {
+    <p class="state">載入資料庫清單中⋯</p>
+  } @else if (collections.error()) {
+    <p class="state error">載入失敗：{{ collections.error() }}</p>
+  } @else {
+    <ul class="cards">
+      @for (c of collections.collections(); track c.name) {
+        <li>
+          <a class="card" [routerLink]="['/', c.name]" [style.--accent]="c.accent">
+            <h2>{{ c.title }}</h2>
+            <p class="original">{{ c.originalTitle }}</p>
+            <span class="enter">進入資料庫 →</span>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</main>
+

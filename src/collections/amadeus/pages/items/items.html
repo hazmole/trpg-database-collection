@@ -1,0 +1,11 @@
+<h1>道具一覽</h1>
+<p class="desc">玩家可取得的道具速查表。資料來源：dat/items.json。</p>
+
+<app-data-viewer
+  [src]="items()"
+  [loading]="files.isLoading()"
+  [error]="errorText()"
+  renderer="default"
+  [search]="searchCfg"
+  [sort]="sortCfg"
+/>
