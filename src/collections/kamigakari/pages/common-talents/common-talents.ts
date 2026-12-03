@@ -4,7 +4,6 @@ import { DataFilesService, describeDataError } from '../../../../app/services/da
 import { DataSearch, DataSort, DataViewer } from '../../../../app/shared/data-viewer/data-viewer';
 import { DataItem } from '../../../../app/shared/renderers/data-renderer';
 import { SelectTab } from '../../../../app/shared/select-tab/select-tab';
-import { kamigakariTalentCategoryLabel } from '../../renderers/_index';
 
 /**
  * Kamigakari 共用天賦頁：骨架自行呈現並自行讀檔，清單呈現交 app-data-viewer。
@@ -44,14 +43,14 @@ export class KamigakariCommonTalentsPage {
   protected readonly items = computed(() => this.files.value() ?? []);
   protected readonly errorText = computed(() => describeDataError(this.files.error()));
 
-  /** 分頁清單：type 依資料中首現順序去重；標籤沿用渲染器同一套對應表 */
+  /** 分頁清單：固定六類（type 代碼 → 標籤），不隨資料有無增減 */
   protected readonly tabs = [
-    { key: "common-normal", label: "共通天賦" },
-    { key: "common-ancestry", label: "共通種族天賦" },
-    { key: "common-advanced5", label: "高等(lv.5)" },
-    { key: "common-advanced10", label: "高等(lv.10)" },
-    { key: "common-advanced15", label: "高等(lv.15)" },
-    { key: "common-advanced20", label: "高等(lv.20)" },
+    { key: 'common-normal', label: '共通天賦' },
+    { key: 'common-ancestry', label: '共通種族天賦' },
+    { key: 'common-advanced5', label: '高等(lv.5)' },
+    { key: 'common-advanced10', label: '高等(lv.10)' },
+    { key: 'common-advanced15', label: '高等(lv.15)' },
+    { key: 'common-advanced20', label: '高等(lv.20)' },
   ];
 
   /** 當前分頁：query 參數 t 對應之 type；無參數或找不到對應分頁 → 第一個 */

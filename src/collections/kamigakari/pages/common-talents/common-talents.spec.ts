@@ -28,15 +28,18 @@ async function render(query?: string) {
 const tabButtons = (el: HTMLElement) =>
   [...el.querySelectorAll<HTMLButtonElement>('.select-tab button')];
 
+/** 固定分頁清單（與頁面 tabs 對應；不隨資料有無增減） */
+const TAB_LABELS = ['共通天賦', '共通種族天賦', '高等(lv.5)', '高等(lv.10)', '高等(lv.15)', '高等(lv.20)'];
+
 describe('KamigakariCommonTalentsPage 分頁標籤', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it('分頁依 type 首現順序去重，無參數時預設切第一個分頁', async () => {
+  it('固定顯示六個分頁，無參數時預設切第一個分頁', async () => {
     const { el } = await render();
 
-    expect(tabButtons(el).map((b) => b.textContent?.trim())).toEqual(['共通', '高等-5等']);
+    expect(tabButtons(el).map((b) => b.textContent?.trim())).toEqual(TAB_LABELS);
     expect(tabButtons(el)[0].classList.contains('active')).toBe(true);
     expect(el.querySelectorAll('.item').length).toBe(2); // 僅顯示 common-normal
   });
@@ -44,7 +47,7 @@ describe('KamigakariCommonTalentsPage 分頁標籤', () => {
   it('帶 t 參數時切到對應分頁', async () => {
     const { el } = await render('common-advanced5');
 
-    expect(tabButtons(el)[1].classList.contains('active')).toBe(true);
+    expect(tabButtons(el)[2].classList.contains('active')).toBe(true); // 高等(lv.5)
     expect(el.querySelectorAll('.item').length).toBe(1); // 僅顯示 common-advanced5
   });
 
@@ -59,7 +62,7 @@ describe('KamigakariCommonTalentsPage 分頁標籤', () => {
     const { el } = await render();
     const router = TestBed.inject(Router);
 
-    tabButtons(el)[1].click();
+    tabButtons(el)[2].click(); // 高等(lv.5)
     await new Promise((resolve) => setTimeout(resolve));
 
     expect(router.url).toContain('t=common-advanced5');

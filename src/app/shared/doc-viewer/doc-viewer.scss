@@ -201,9 +201,65 @@
   a {
     color: var(--accent, #1f2933);
   }
+
+  img {
+    cursor: zoom-in; // 可點擊放大（DocViewer lightbox）
+  }
+
+  a img {
+    cursor: pointer; // 連結包住圖片時以連結行為為主，不放大
+  }
 }
 
 /* home 首頁（外框帶 homepage class）：正文段落免縮排 */
 :host(.homepage) ::ng-deep .doc-body p {
   text-indent: 0;
+}
+
+/* ── Lightbox：md 內 <img> 點擊放大（點擊覆蓋層任意處／Esc 關閉） ── */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000; // 蓋過 navbar／TOC 釘選層
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.8);
+  cursor: zoom-out;
+  overscroll-behavior: contain; // 大圖可滾時不串連到背頁
+
+  .lightbox-img {
+    max-width: 95vw;
+    max-height: 92vh;
+    object-fit: contain;
+    background: #fff;
+    box-shadow: 0 0 2rem rgba(0, 0, 0, 0.6);
+  }
+
+  .lightbox-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 1rem;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 0.4rem;
+    background: rgba(0, 0, 0, 0.45);
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.7);
+    }
+  }
+
+  .lightbox-caption {
+    position: absolute;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    text-indent: 0;
+    color: #f0f2f5;
+  }
 }

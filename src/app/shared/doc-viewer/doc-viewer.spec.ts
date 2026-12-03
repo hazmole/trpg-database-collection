@@ -4,11 +4,14 @@ import { DocViewer } from './doc-viewer';
 
 const md = '# 攻擊判定\n\n擲 `2d6`。\n\n## 步驟\n\n- 宣言\n- 擲骰\n';
 
-function setup(mdOk = true) {
+const mdImg =
+  '# 封面\n\n<img src="kamigakari/cover.jpg" alt="封面圖" height="100">\n\n<a href="#"><img src="kamigakari/link.png" alt="連結圖"></a>\n';
+
+function setup(mdOk = true, mdText = md) {
   const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
     if (String(input).endsWith('.md')) {
       return mdOk
-        ? { ok: true, text: async (): Promise<string> => md }
+        ? { ok: true, text: async (): Promise<string> => mdText }
         : { ok: false, status: 404, text: async (): Promise<string> => '' };
     }
     return { ok: true, json: async (): Promise<unknown> => [] };
@@ -102,5 +105,54 @@ describe('DocViewer', () => {
     expect(el.querySelector('.doc-layout')?.classList.contains('no-toc')).toBe(true);
     expect(el.querySelector('.toc-toggle')).toBeNull();
     expect(el.querySelector('.toc')).toBeNull();
+  });
+
+  /** 以指定 md 內容建立一份文件（供 lightbox 測試操作事件） */
+  async function renderWithMd(mdText: string) {
+    setup(true, mdText);
+    const fixture = TestBed.createComponent(DocViewer);
+    fixture.componentRef.setInput('name', 'kamigakari');
+    fixture.componentRef.setInput('src', 'home.md');
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+    return { fixture, el: fixture.nativeElement as HTMLElement };
+  }
+
+  it('opens a lightbox when clicking a md <img>; closes on overlay click or Escape', async () => {
+    const { fixture, el } = await renderWithMd(mdImg);
+
+    const img = el.querySelector('.doc-body img') as HTMLImageElement;
+    expect(img.getAttribute('alt')).toBe('封面圖');
+
+    img.click(); // 點擊 md 圖片 → 放大
+    fixture.detectChanges();
+    expect(el.querySelector('.lightbox')).toBeTruthy();
+    expect(el.querySelector('.lightbox-img')?.getAttribute('src')).toBe(
+      new URL('kamigakari/cover.jpg', document.baseURI).href, // 瀏覽器解析後的絕對位址
+    );
+    expect(el.querySelector('.lightbox')?.getAttribute('aria-label')).toBe('封面圖');
+    expect(el.querySelector('.lightbox-caption')?.textContent).toBe('封面圖');
+
+    (el.querySelector('.lightbox-close') as HTMLElement).click(); // 關閉鈕：事件冒泡至覆蓋層
+    fixture.detectChanges();
+    expect(el.querySelector('.lightbox')).toBeNull();
+
+    img.click(); // 再打開 → Esc 關閉
+    fixture.detectChanges();
+    expect(el.querySelector('.lightbox')).toBeTruthy();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(el.querySelector('.lightbox')).toBeNull();
+  });
+
+  it('does not open the lightbox for images wrapped in a link (link wins)', async () => {
+    const { fixture, el } = await renderWithMd(mdImg);
+
+    const linked = el.querySelectorAll<HTMLImageElement>('.doc-body img')[1]; // <a href> 內
+    linked.click();
+    fixture.detectChanges();
+
+    expect(el.querySelector('.lightbox')).toBeNull();
   });
 });

@@ -61,6 +61,10 @@ public/          應用層級靜態資源（favicon 等）
 - `src` 未設定或檔案找不到（404）→ 顯示「找不到檔案」。
 - TOC 於桌面為 sticky 右欄；≤1024px 收合為「☰ 大綱」按鈕展開，點選項目以
   `scrollIntoView` 卷動定位（刻意不用 `#anchor`，避免干擾 hash 路由）。
+- md 內的圖片（`![]()` 或 md 內直接寫的 `<img>` 標籤）可**點擊放大**（lightbox 覆蓋層，
+  顯示原尺寸大圖）：點擊覆蓋層任意處或按 `Esc` 關閉；圖片包在連結（`<a href>`）內時
+  以連結行為為主、不觸發放大。圖片檔放 `public/{name}/` 以網站根為基準引用
+  （例：`<img src="kamigakari/cover.jpg">` → `public/kamigakari/cover.jpg`）。
 - **元件分工**：`collection-page` 只分流 **首頁（根路徑）／doc／custom／其他**；
   文件載入、Markdown 渲染與 TOC（含自適應）都在共用元件 `src/app/shared/doc-viewer`；
   客製化頁面元件分散在各 collection 的 `src/collections/{name}/pages/`，資料頁則呼叫共用套件 `src/app/shared/data-viewer`。

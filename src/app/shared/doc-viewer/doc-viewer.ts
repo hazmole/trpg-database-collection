@@ -3,6 +3,7 @@ import {
   Component,
   ElementRef,
   effect,
+  HostListener,
   inject,
   input,
   signal,
@@ -54,12 +55,29 @@ import { MarkdownService, TocEntry } from '../../services/markdown.service';
             <p>{{ err }}</p>
           </section>
         } @else if (docHtml(); as html) {
-          <div class="doc-body" #docBody [innerHTML]="html"></div>
+          <div class="doc-body" #docBody [innerHTML]="html" (click)="onDocBodyClick($event)"></div>
         } @else {
           <p class="state">{{ docLoading() ? '載入文件中⋯' : '載入資料中⋯' }}</p>
         }
       </div>
     </div>
+
+    @if (lightbox(); as lb) {
+      <!-- Lightbox：點擊覆蓋層任意處（含圖片與關閉鈕，事件冒泡到容器）即關閉；Esc 亦可 -->
+      <div
+        class="lightbox"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-label]="lb.alt || '圖片大圖'"
+        (click)="closeLightbox()"
+      >
+        <img class="lightbox-img" [src]="lb.src" [alt]="lb.alt" />
+        <button type="button" class="lightbox-close" aria-label="關閉大圖">✕</button>
+        @if (lb.alt) {
+          <p class="lightbox-caption">{{ lb.alt }}</p>
+        }
+      </div>
+    }
   `,
 })
 export class DocViewer {
@@ -78,6 +96,8 @@ export class DocViewer {
   protected readonly docError = signal<string | null>(null);
   /** 窄螢幕（≤1024px）的 TOC 抽屜 */
   protected readonly tocOpen = signal(false);
+  /** md 內 <img> 點擊放大：src 為瀏覽器解析後的絕對位址（public/ 根目錄圖片直接可用） */
+  protected readonly lightbox = signal<{ src: string; alt: string } | null>(null);
 
   private readonly docBodyEl = viewChild<ElementRef<HTMLElement>>('docBody');
 
@@ -127,6 +147,7 @@ export class DocViewer {
     this.docHtml.set(null);
     this.docToc.set([]);
     this.docError.set(null);
+    this.lightbox.set(null);
   }
 
   /** TOC 點擊：卷軸到對應標題（不用 #anchor，避免干擾 hash 路由） */
@@ -136,4 +157,24 @@ export class DocViewer {
     target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (this.tocOpen()) this.tocOpen.set(false); // 窄螢幕選單收起
   };
+
+  /** 事件轉發：markdown（含 md 內原始 <img> HTML）渲染後點擊圖片 → lightbox 放大；
+   *  圖片包在 <a href> 內時以連結行為為主，不觸發放大 */
+  protected onDocBodyClick(event: MouseEvent): void {
+    const img = (event.target as Element | null)?.closest('img');
+    if (!img || img.closest('a[href]')) return;
+    const src = (img as HTMLImageElement).src; // 已依 base href 解析為絕對 URL
+    if (!src) return;
+    event.preventDefault();
+    this.lightbox.set({ src, alt: (img as HTMLImageElement).alt || '' });
+  }
+
+  protected closeLightbox(): void {
+    this.lightbox.set(null);
+  }
+
+  @HostListener('window:keydown.escape')
+  protected onEscape(): void {
+    this.closeLightbox();
+  }
 }
