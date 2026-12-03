@@ -37,5 +37,52 @@ app-nav-item .link.is-active {
   margin-left: -.3em;
 }
 
+/* 地圖數字標記（md 內以 <span class="num">N</span> 標記，見 doc/basic/1_4_sample-city.md）：
+   黑底白字圓形徽章，對應久代市地圖上的編號 */
+.doc-body number {
+  color: #fff;
+  background-color: #000;
+  border: 1px solid #000;
+  border-radius: 50%;
+  justify-content: center;
+  align-items: center;
+  width: calc(1em + 5px);
+  height: calc(1em + 5px);
+  padding: 2px;
+  font-family: Arial, sans-serif;
+  font-size: .8em;
+  font-weight: 700;
+  display: inline-flex;
+  text-indent: 0;
+}
+
+/* 表格樣式：無 border；th 黑底粗體白字；tbody 奇數行白底、偶數行灰底 */
+.doc-body table {
+  border-collapse: collapse;
+  border: none;
+}
+
+.doc-body table th,
+.doc-body table td {
+  border: none;
+  padding: .45em .8em;
+  text-align: left;
+  vertical-align: top;
+}
+
+.doc-body table th {
+  background-color: #000;
+  color: #fff;
+  font-weight: 700;
+}
+
+.doc-body table tbody tr:nth-child(odd) {
+  background-color: #fff;
+}
+
+.doc-body table tbody tr:nth-child(even) {
+  background-color: #e5e5e5;
+}
+
 
 /* 天賦渲染器的樣式已改隨元件發布：renderers/kamigakari-talent.scss */
