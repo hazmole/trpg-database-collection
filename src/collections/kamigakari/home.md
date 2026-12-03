@@ -1,6 +1,6 @@
 # 神我狩 中文規則資料站
 
-<img src="cover_kamigakari.jpg" height="500px" style="margin:1.2rem 0;">
+<img src="kamigakari/cover.jpg" height="500px" style="margin:1.2rem 0;">
 
 > 本站收錄了《神我狩》各項規則與資料，供玩家參照並查詢資料。\
 > 請務必透過 <a href="https://r-r.arclight.co.jp/rpg/kamigakari/" target="_blank">正式管道</a> 購入規則書。

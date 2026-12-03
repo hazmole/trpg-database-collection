@@ -45,22 +45,19 @@ export class KamigakariCommonTalentsPage {
   protected readonly errorText = computed(() => describeDataError(this.files.error()));
 
   /** 分頁清單：type 依資料中首現順序去重；標籤沿用渲染器同一套對應表 */
-  protected readonly tabs = computed(() => {
-    const tabs: { key: string; label: string }[] = [];
-    const seen = new Set<string>();
-    for (const item of this.items()) {
-      const key = this.typeOf(item);
-      if (seen.has(key)) continue;
-      seen.add(key);
-      tabs.push({ key, label: kamigakariTalentCategoryLabel(key) });
-    }
-    return tabs;
-  });
+  protected readonly tabs = [
+    { key: "common-normal", label: "共通天賦" },
+    { key: "common-ancestry", label: "共通種族天賦" },
+    { key: "common-advanced5", label: "高等(lv.5)" },
+    { key: "common-advanced10", label: "高等(lv.10)" },
+    { key: "common-advanced15", label: "高等(lv.15)" },
+    { key: "common-advanced20", label: "高等(lv.20)" },
+  ];
 
   /** 當前分頁：query 參數 t 對應之 type；無參數或找不到對應分頁 → 第一個 */
   protected readonly activeTab = computed(() => {
     const t = this.queryMap()?.get('t');
-    const tabs = this.tabs();
+    const tabs = this.tabs;
     return t != null && tabs.some((tab) => tab.key === t) ? t : (tabs[0]?.key ?? '');
   });
 

@@ -1,10 +1,17 @@
 [
   { "title": "規則文件", "members": [
-    { "title": "世界章節", "members": [
+    { "title": "Ⅰ. 世界章節", "members": [
       { "title": "世界觀", "url": "doc/basic/about-world", "src": "doc/basic/1_1_about-world.md" },
       { "title": "世界的情勢", "url": "doc/basic/world-society", "src": "doc/basic/1_2_world-society.md" },
       { "title": "超常存在組織", "url": "doc/basic/organizations", "src": "doc/basic/1_3_organizations.md" },
       { "title": "範例都市：久代市", "url": "doc/basic/sample-city", "src": "doc/basic/1_4_sample-city.md" }
+    ] },
+    { "title": "Ⅱ. 玩家章節", "members": [
+      { "title": "武裝系統", "url": "doc/basic/arm-system", "src": "doc/basic/2_6_arm-system.md" }
+    ] },
+    { "title": "Ⅲ. 規則章節", "members": [
+    ] },
+    { "title": "Ⅳ. GM章節", "members": [
     ] }
   ] },
   { "title": "玩家資料", "members": [
