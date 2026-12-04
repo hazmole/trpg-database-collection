@@ -73,9 +73,9 @@ describe('KamigakariAncestriesPage 種族分頁', () => {
     expect(cells[0]?.textContent?.trim()).toBe('5');
     expect(cells[1]?.textContent?.trim()).toBe('—');
     // 種族特性與描述（空字串段落剔除）
-    expect(detail?.querySelector('.feat b')?.textContent?.trim()).toBe('《特性甲》');
+    expect(detail?.querySelector('.feat b')?.textContent?.trim()).toBe('特性甲');
     expect(detail?.querySelectorAll('.feat li').length).toBe(2);
-    expect(detail?.querySelectorAll('.lore').length).toBe(2);
+    expect(detail?.querySelectorAll('.desc p').length).toBe(2);
     // 下方天賦僅列 ancestry-甲
     expect(el.querySelectorAll('.item').length).toBe(2);
   });

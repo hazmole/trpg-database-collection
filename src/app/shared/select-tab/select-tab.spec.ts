@@ -17,7 +17,9 @@ function render(active: string) {
   return { fixture, el: fixture.nativeElement as HTMLElement };
 }
 
-const buttonsOf = (el: HTMLElement) => [...el.querySelectorAll<HTMLButtonElement>('button')];
+/** 只取分頁按鈕（不含左右滾動箭頭 .tab-arrow） */
+const buttonsOf = (el: HTMLElement) =>
+  [...el.querySelectorAll<HTMLButtonElement>('.select-tab button')];
 
 describe('SelectTab', () => {
   it('依 tabs 渲染按鈕，active 標記 .active 與 aria-current', () => {
@@ -43,5 +45,14 @@ describe('SelectTab', () => {
 
     expect(emitted).toEqual(['b', 'a']);
     expect(buttonsOf(el)[0].classList.contains('active')).toBe(true); // active input 未變
+  });
+
+  it('左右滾動箭頭於無溢出（無佈局測試環境）時隱藏不佔位，點擊不拋錯', () => {
+    const { el } = render('a');
+    const arrows = [...el.querySelectorAll<HTMLButtonElement>('.tab-arrow')];
+
+    expect(arrows.length).toBe(2);
+    expect(arrows.every((a) => a.classList.contains('hidden'))).toBe(true);
+    expect(() => arrows.forEach((a) => a.click())).not.toThrow();
   });
 });

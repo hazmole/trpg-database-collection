@@ -1,12 +1,31 @@
-/* 分頁標籤列：選中者與下方內容區連成一块（自 kamigakari 共通天賦頁抽出） */
-.select-tab {
+/* 分頁標籤列：選中者與下方內容區連成一块（自 kamigakari 共通天賦頁抽出）。
+   單行配置：寬度不足由兩側箭頭滾動瀏覽，分頁不換行。 */
+.tab-bar {
   display: flex;
-  flex-wrap: wrap;
+  align-items: flex-end;
   gap: 0.25rem;
   margin: 0 0 0.8rem;
 }
 
+/* 單行滾動容器：隱藏捲軸（箭頭即為捲動指引） */
+.select-tab {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.select-tab::-webkit-scrollbar {
+  display: none;
+}
+
 .select-tab button {
+  flex: 0 0 auto;
+  white-space: nowrap;
   padding: 0.35em 1em;
   border: 1px solid #ccc;
   border-radius: 0.4em 0.4em 0 0;
@@ -14,6 +33,11 @@
   color: #52606d;
   cursor: pointer;
   font: inherit;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.select-tab button:hover {
+  background: #e3e7ec;
 }
 
 .select-tab button.active {
@@ -21,4 +45,30 @@
   border-bottom-color: #fff;
   color: #000;
   font-weight: bold;
+}
+
+/* 左右滾動箭頭：不可用側直接不佔位（display:none），分頁標籤得以貼齊該側邊緣 */
+.tab-arrow {
+  flex: 0 0 auto;
+  width: 1.9em;
+  padding: 0.3em 0;
+  border: 1px solid #ccc;
+  border-bottom-color: #fff;
+  border-radius: 0.4em 0.4em 0 0;
+  background: #fff;
+  color: #52606d;
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.15em;
+  line-height: 1.25;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tab-arrow:hover {
+  background: #e3e7ec;
+  color: #000;
+}
+
+.tab-arrow.hidden {
+  display: none;
 }
