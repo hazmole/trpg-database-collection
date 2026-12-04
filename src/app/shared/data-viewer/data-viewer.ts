@@ -37,6 +37,16 @@ export interface DataSort {
 }
 
 /**
+ * 排序值數值化：數字原样、布林 true→1／false→0，其餘回傳 null（改走字串比較）。
+ * 讓 isLimit 之類的布爾欄位（true＝限定／false 或未設定＝非限定）依數值遞增排列。
+ */
+function sortNumber(value: unknown): number | null {
+  if (typeof value === 'number') return value;
+  if (typeof value === 'boolean') return value ? 1 : 0;
+  return null;
+}
+
+/**
  * 資料頁共用套件（供 src/collections/{name}/pages/ 的客製化頁面元件呼叫）：
  * `<app-data-viewer [src]="items()" [loading]="files.isLoading()" [error]="errorText()"
  *                   [search]="…" [sort]="…" renderer="…" />`
@@ -119,7 +129,13 @@ export class DataViewer {
       list = [...list].sort((a, b) => {
         const x = a[key];
         const y = b[key];
-        if (typeof x === 'number' && typeof y === 'number') return (x - y) * dir;
+        const xn = sortNumber(x);
+        const yn = sortNumber(y);
+        if (xn !== null && yn !== null) return (xn - yn) * dir;
+        // 布爾欄位摻未設定值（如天賦 isLimit 常缺寫）：缺值以 0（false）計
+        if (typeof x === 'boolean' || typeof y === 'boolean') {
+          return ((x === true ? 1 : 0) - (y === true ? 1 : 0)) * dir;
+        }
         const xs = String(x ?? '');
         const ys = String(y ?? '');
         return xs.localeCompare(ys, 'zh-Hant') * dir;

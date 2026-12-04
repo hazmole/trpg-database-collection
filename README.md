@@ -181,7 +181,8 @@ export class AmadeusItemsPage {
   分頁恆為單行不換行：寬度不足時兩側出現 ‹ › 箭頭點擊滾動，該側滾到底即自動
   隱藏且毫不佔位（標籤貼齊邊緣；支援滑動／縮小即時重算）；深連結選中視野外
   分頁時會自動捲入視線。
-- 排序時數字欄位依數值比較，其餘以 `zh-Hant` 排序；搜尋比對值一律轉字串。
+- 排序時數字欄位依數值比較，布爾欄位視同數值（true＝1、false＝0，未設定以 0 計，
+  例如天賦 `isLimit` 昇序＝非限定在前、限定在後），其餘以 `zh-Hant` 排序；搜尋比對值一律轉字串。
 - 渲染器各自一個檔案：共用渲染器放 `src/app/shared/renderers/items/`；特定
   collection 專屬的渲染器放該 collection 自己的 `src/collections/{name}/renderers/`
   （比照 component 結構：同名 `.ts`／`.html`／`.scss`，如 kamigakari 的

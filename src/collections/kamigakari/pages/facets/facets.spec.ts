@@ -73,7 +73,7 @@ describe('KamigakariFacetsPage 稱號分頁', () => {
     const detail = el.querySelector('.facet-detail');
     expect(detail?.querySelector('h2')?.textContent).toContain('甲');
     expect(detail?.querySelector('.alias')?.textContent?.trim()).toBe('Alpha');
-    expect(detail?.querySelector('.category')?.textContent?.trim()).toBe('戰鬥');
+    expect(detail?.querySelector('.category')?.textContent?.trim()).toBe('戰鬥系');
     // 基礎能力表：單列 9 欄；缺值顯示 em-dash
     const cells = [...(detail?.querySelectorAll('.states tbody td') ?? [])];
     expect(cells.length).toBe(9);
@@ -81,9 +81,9 @@ describe('KamigakariFacetsPage 稱號分頁', () => {
     expect(cells[2]?.textContent?.trim()).toBe('—');
     // 描述與稱號效果（空字串段落剔除）
     expect(detail?.querySelectorAll('.desc p').length).toBe(2);
-    expect(detail?.querySelectorAll('.effect li').length).toBe(2);
+    expect(detail?.querySelectorAll('.effect p').length).toBe(2);
     // 類型 A 說明與天賦（AS-甲-A）
-    expect(detail?.querySelectorAll('.notes li').length).toBe(2);
+    expect(detail?.querySelectorAll('.notes p').length).toBe(2);
     expect(el.querySelectorAll('.item').length).toBe(2);
   });
 
@@ -93,7 +93,7 @@ describe('KamigakariFacetsPage 稱號分頁', () => {
     const subButtons = buttonsIn(navsOf(el)[1]);
     expect(subButtons.map((b) => b.textContent?.trim())).toEqual(['類型A', '類型B']);
     expect(subButtons[1].classList.contains('active')).toBe(true);
-    expect(el.querySelector('.facet-detail .notes li')?.textContent?.trim()).toBe('B說明一');
+    expect(el.querySelector('.facet-detail .notes p')?.textContent?.trim()).toBe('B說明一');
     expect(el.querySelectorAll('.item').length).toBe(1);
   });
 
@@ -106,7 +106,7 @@ describe('KamigakariFacetsPage 稱號分頁', () => {
     expect(cells[8]?.textContent?.trim()).toBe('20');
     expect(cells.slice(0, 8).every((c) => c.textContent?.trim() === '—')).toBe(true);
     expect(el.querySelector('.facet-detail .alias')).toBeNull(); // 乙無 alias → 不顯示
-    expect(el.querySelectorAll('.notes li').length).toBe(1); // 乙 typeA
+    expect(el.querySelectorAll('.notes p').length).toBe(1); // 乙 typeA
     expect(el.querySelectorAll('.item').length).toBe(1); // AS-乙-A
   });
 

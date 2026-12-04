@@ -171,7 +171,7 @@ export class KamigakariFacetsPage {
       { key: 'name', label: '名稱' },
       { key: 'phase', label: '時機' },
     ],
-    default: { key: 'isLimit', order: 'desc' },
+    default: { key: 'isLimit', order: 'asc' },
     hidden: true,
   };
 }

@@ -118,6 +118,21 @@ describe('DataViewer', () => {
     expect(unknown.el.querySelector('.item')?.classList.contains('item-default')).toBe(true);
   });
 
+  it('boolean 欄位排序：true→1、false／未設定→0，依數值昇序或降序', () => {
+    const src: DataItem[] = [
+      { name: 'B', flag: false },
+      { name: 'A' }, // 未設定 → 0
+      { name: 'C', flag: true },
+      { name: 'D', flag: true },
+    ];
+
+    const asc = render({ src, sort: { hidden: true, default: { key: 'flag', order: 'asc' } } });
+    expect(titleTexts(asc.el)).toEqual(['B', 'A', 'C', 'D']); // 0,0,1,1（未設定與 false 皆 0，同值維持原順序）
+
+    const desc = render({ src, sort: { hidden: true, default: { key: 'flag', order: 'desc' } } });
+    expect(titleTexts(desc.el)).toEqual(['C', 'D', 'B', 'A']); // 1,1,0,0
+  });
+
   it('shows the loading state while data is not ready', () => {
     const { el } = render({ src: [], loading: true });
 
