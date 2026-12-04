@@ -7,9 +7,11 @@
       { "title": "範例都市：久代市", "url": "doc/basic/sample-city", "src": "doc/basic/1_4_sample-city.md" }
     ] },
     { "title": "Ⅱ. 玩家章節", "members": [
+      { "title": "角色創建", "url": "doc/basic/pc-creation", "src": "doc/basic/2_1_pc-creation.md" },
       { "title": "武裝系統", "url": "doc/basic/arm-system", "src": "doc/basic/2_6_arm-system.md" }
     ] },
     { "title": "Ⅲ. 規則章節", "members": [
+      { "title": "行為", "url": "doc/basic/behavior", "src": "doc/basic/3_2_behaviors.md" }
     ] },
     { "title": "Ⅳ. GM章節", "members": [
     ] }
