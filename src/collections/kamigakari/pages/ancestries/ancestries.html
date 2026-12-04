@@ -1,0 +1,65 @@
+<app-select-tab
+  [tabs]="tabs()"
+  [active]="activeTab()"
+  ariaLabel="種族分頁"
+  (activeChange)="selectTab($event)"
+/>
+
+@if (detail(); as d) {
+  <section class="ancestry-detail">
+    <h2>{{ d.name }}</h2>
+
+    <div class="desc">
+      @for (p of d.lore; track $index) {
+        <p>{{ p }}</p>
+      }  
+    </div>
+
+    <h3 class="field-title">能力值類型</h3>
+    <table class="states">
+      <thead>
+        <tr>
+          <th>類型</th>
+          @for (col of abilityCols; track col.key) {
+            <th>{{ col.label }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of d.stateRows; track row.label) {
+          <tr>
+            <th scope="row">{{ row.label }}</th>
+            @for (cell of row.cells; track $index) {
+              <td>{{ cell ?? '—' }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (d.featName) {
+      <h3 class="field-title">種族特典</h3>
+      <div class="feat">
+        <b>{{ d.featName }}</b>
+        <ul>
+          @for (line of d.featEffects; track $index) {
+            <li>{{ line }}</li>
+          }
+        </ul>
+      </div>
+    }
+  </section>
+} @else if (ancestries.isLoading()) {
+  <p class="state">載入資料中⋯</p>
+} @else if (ancestriesError(); as err) {
+  <p class="state error">{{ err }}</p>
+}
+
+<h3 class="talents-title">種族天賦</h3>
+<app-data-viewer
+  [src]="visibleTalents()"
+  [loading]="talentsLoading()"
+  [error]="talentsError()"
+  renderer="kamigakari_talent"
+  [sort]="sortCfg"
+/>

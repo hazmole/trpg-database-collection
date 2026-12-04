@@ -1,6 +1,6 @@
 import { InputSignal, Type } from '@angular/core';
 import { AmadeusItemsPage } from './amadeus/pages/_index';
-import { KamigakariCommonTalentsPage } from './kamigakari/pages/_index';
+import { KamigakariCommonTalentsPage, KamigakariAncestriesPage } from './kamigakari/pages/_index';
 import { ShinobigamiFaqPage } from './shinobigami/pages/_index';
 
 /** 客製化頁面元件需滿足的結構介面（必具 name 輸入＝collection slug） */
@@ -18,6 +18,7 @@ export const CUSTOM_COMPONENTS: Record<string, Type<CustomPage>> = {
   'amadeus-items': AmadeusItemsPage,
   'shinobigami-faq': ShinobigamiFaqPage,
   'kamigakari-common-talents': KamigakariCommonTalentsPage,
+  'kamigakari-ancestries': KamigakariAncestriesPage,
 };
 
 /** 解析客製化頁面元件（未註冊回傳 undefined，由 collection-page 顯示佔位） */

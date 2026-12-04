@@ -5,9 +5,9 @@
 <div class="item item-kamigakari-talent">
   <div class="TitleCell fixWidth">
     <div class="tag">{{ categoryText() }}</div>
-    <div class="title">
+    <div class="title" [class.IndentSpace]="prefixIcon() === ''">
       <div [style.font-size]="nameFontSize()">
-        <span class="PrefixIcon" [class.IndentSpace]="prefixIcon() === ''">{{ prefixIcon() }}</span
+        <span class="PrefixIcon">{{ prefixIcon() }}</span
         >{{ name() }}
       </div>
     </div>

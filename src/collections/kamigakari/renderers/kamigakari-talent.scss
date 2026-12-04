@@ -1,8 +1,3 @@
-/* 《神話創世》天賦渲染器樣式：逐條移植 sample/talent-renderer.css，
- * 元件 scoped——只作用於本渲染器模板。原檔 selector 大小寫不一致
- * （模板 blockCell/field ↔ 樣式 .BlockCell/.Field，CSS 大小寫敏感，原樣併存會失效），
- * 此處統一為 .BlockCell/.Field（模板同步採用）；clac() 筆誤修正為 calc()；
- * 其他選取器與屬性照原檔（含 .item-kamigakari-talent.Talent .BlockCell 之 :before 欄名）。 */
 
 /* 整體外框（sample .item-kamigakari-talent：每筆天賦一個 flex 卡） */
 .item-kamigakari-talent {
@@ -63,14 +58,18 @@
 /* 天賦名（sample .title）：垂直置中、橫向置中 */
 .item-kamigakari-talent .TitleCell .title {
   align-self: stretch;
-  text-align: center;
+  text-align: left;
   flex-grow: 1;
-  padding: 5px;
+  padding: .5em;
   font-size: 16px;
 
   display: flex;
   flex-direction: column;
   justify-content: center;
+}
+
+.title.IndentSpace {
+  text-indent: 1em;
 }
 
 /* 欄位卡（sample .BlockCell）：寬 60px 直排，右緣細線 */
