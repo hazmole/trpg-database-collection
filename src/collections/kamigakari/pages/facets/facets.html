@@ -1,0 +1,83 @@
+<app-select-tab
+  [tabs]="tabs()"
+  [active]="activeTab()"
+  ariaLabel="稱號分頁"
+  (activeChange)="selectTab($event)"
+/>
+
+@if (detail(); as d) {
+  <section class="facet-detail">
+    <h2>
+      {{ d.name }}
+      @if (d.alias) {
+        <span class="alias">{{ d.alias }}</span>
+      }
+      @if (d.category) {
+        <span class="category">{{ d.category }}系</span>
+      }
+    </h2>
+
+    @if (d.lore.length) {
+      <div class="desc">
+        @for (p of d.lore; track $index) {
+          <p>{{ p }}</p>
+        }
+      </div>
+    }
+
+    <h3 class="field-title">戰鬥修正</h3>
+    <table class="states">
+      <thead>
+        <tr>
+          @for (col of stateCols; track col.key) {
+            <th>{{ col.label }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          @for (cell of d.stateCells; track $index) {
+            <td>{{ cell ?? '—' }}</td>
+          }
+        </tr>
+      </tbody>
+    </table>
+    
+    @if (d.effects.length) {
+      <h3 class="field-title">稱號效果</h3>
+      <div class="effect">
+        @for (line of d.effects; track $index) {
+          <p>{{ line }}</p>
+        }
+      </div>
+    }
+
+    <h3 class="field-title">稱號類型</h3>
+    <app-select-tab
+      [tabs]="subTabs"
+      [active]="activeSub()"
+      ariaLabel="類型分頁"
+      (activeChange)="selectSub($event)"
+    />
+    @if (d.typeNotes.length) {
+      <div class="notes">
+        @for (line of d.typeNotes; track $index) {
+          <p>{{ line }}</p>
+        }
+      </div>
+    }
+  </section>
+} @else if (facets.isLoading()) {
+  <p class="state">載入資料中⋯</p>
+} @else if (facetsError(); as err) {
+  <p class="state error">{{ err }}</p>
+}
+
+<h3 class="talents-title">稱號天賦</h3>
+<app-data-viewer
+  [src]="visibleTalents()"
+  [loading]="talentsLoading()"
+  [error]="talentsError()"
+  renderer="kamigakari_talent"
+  [sort]="sortCfg"
+/>

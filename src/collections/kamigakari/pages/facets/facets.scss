@@ -1,0 +1,86 @@
+/* Kamigakari 稱號頁：頁面層級樣式（分頁標籤樣式在 app/shared/select-tab，天賦清單在 app-data-viewer） */
+h1 {
+  margin-top: 0;
+  font-size: 1.6em;
+}
+
+.desc {
+  background-color: #dad9d8;
+  border-radius: 1em;
+  font-size: .9em;
+  padding: .4em;
+
+  p { margin: .4em; }
+}
+
+.state {
+  color: #52606d;
+
+  &.error {
+    color: #b91c1c;
+  }
+}
+
+.facet-detail {
+  h2 {
+    margin: 1.25rem 0 0.75rem;
+    font-size: 1.35em;
+
+    /* 別名與分類為附註性质，縮回正文字級並降噪 */
+    .alias {
+      font-size: .6em;
+      font-weight: normal;
+      color: #52606d;
+      margin-left: .5em;
+    }
+
+    .category {
+      font-size: .6em;
+      font-weight: normal;
+      color: #fff;
+      background: #777;
+      border-radius: .8em;
+      padding: .1em .8em;
+      margin-left: .5em;
+      white-space: nowrap;
+    }
+  }
+}
+
+.states {
+  border-collapse: collapse;
+  border: 2px solid #777;
+
+  th,
+  td {
+    padding: 0.2rem 0.9rem;
+    border: 1px solid #cbd2d9;
+    text-align: center;
+  }
+
+  thead th {
+    background: #333;
+    color: #fff;
+    border: 0;
+  }
+}
+
+/* 稱號效果與類型說明：同質條列框（ul 直接套用） */
+.effect,
+.notes {
+  margin: .25rem 0;
+  padding: 0.5rem;
+  background: #f9fafb;
+  border: 1px solid #b1b2b3;
+  border-radius: 0.5rem;
+
+  p { margin: 0.25em 0; text-indent: 0; }
+}
+
+.field-title {
+  margin: 1.75rem 0 0.25rem;
+}
+
+.talents-title {
+  margin: 1.75rem 0 0.75rem;
+}
