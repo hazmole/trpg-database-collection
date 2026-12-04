@@ -155,4 +155,67 @@ describe('DocViewer', () => {
 
     expect(el.querySelector('.lightbox')).toBeNull();
   });
+
+  /** flowchart 慣例（README）：md 內以 div+class 書寫，HTML 區塊內不可有空白行 */
+  const mdFlow = [
+    '# 判定流程',
+    '',
+    '<div class="flow">',
+    '<div class="flow-step">宣言行動</div>',
+    '<div class="flow-arrow"></div>',
+    '<div class="flow-step">擲骰判定</div>',
+    '<div class="flow-fork">',
+    '<div class="flow-branch"><div class="flow-arrow"></div><div class="flow-step">成功</div><div class="flow-arrow"></div></div>',
+    '<div class="flow-branch"><div class="flow-arrow"></div><div class="flow-step">失敗</div><div class="flow-arrow"></div></div>',
+    '</div>',
+    '<div class="flow-step">結算</div>',
+    '</div>',
+    '',
+  ].join('\n');
+
+  it('renders flowchart markup (steps, arrows, fork/merge branches) from md', async () => {
+    const { el } = await renderWithMd(mdFlow);
+
+    const flow = el.querySelector('.doc-body .flow');
+    expect(flow).toBeTruthy();
+    expect(flow?.classList.contains('flow')).toBe(true);
+
+    // 灰底方框（階段）5 個；黑色三角形 5 個（頂部 1＋每分支上下各 1）
+    expect(flow?.querySelectorAll('.flow-step').length).toBe(5);
+    expect(flow?.querySelectorAll('.flow-arrow').length).toBe(5);
+
+    // 分岔與合併結構：一個 fork、兩個 branch，且分支內含自己的階段
+    expect(flow?.querySelectorAll('.flow-fork').length).toBe(1);
+    const branches = flow?.querySelectorAll('.flow-branch') ?? [];
+    expect(branches.length).toBe(2);
+    expect(branches[0]?.querySelector('.flow-step')?.textContent).toBe('成功');
+    expect(branches[1]?.querySelector('.flow-step')?.textContent).toBe('失敗');
+
+    // 順序：分岔橫線前後分別是「擲骰判定」與「結算」
+    const top = [...(flow?.children ?? [])] as HTMLElement[];
+    expect(top.map((c) => c.className)).toEqual([
+      'flow-step',
+      'flow-arrow',
+      'flow-step',
+      'flow-fork',
+      'flow-step',
+    ]);
+  });
+
+  it('keeps the no-merge variant class on a flow fork', async () => {
+    const mdTerminal = [
+      '<div class="flow">',
+      '<div class="flow-step">判定</div>',
+      '<div class="flow-fork no-merge">',
+      '<div class="flow-branch"><div class="flow-step">好結果</div></div>',
+      '<div class="flow-branch"><div class="flow-step">壞結果</div></div>',
+      '</div>',
+      '</div>',
+    ].join('\n');
+
+    const { el } = await renderWithMd(mdTerminal);
+
+    expect(el.querySelector('.doc-body .flow-fork')?.classList.contains('no-merge')).toBe(true);
+    expect(el.querySelectorAll('.doc-body .flow-branch').length).toBe(2);
+  });
 });

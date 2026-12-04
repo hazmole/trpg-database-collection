@@ -49,15 +49,18 @@ PC 可以利用［武裝系統］，藉由每次消耗特定數量的［G］或�
 ## 武裝系統的處理步驟
 ［武裝系統］的處理將依照以下步驟進行。
 
-1. 購買［道具］
-
-2. 確認［武裝系統］
-
-3. 選擇［追加效果］
-
-4. 消耗［價格／效果值］
-
-5. 適用［追加效果］
+<style> .flow1 .flow-step { width: 250px }  </style>
+<div class="flow flow1">
+  <div class="flow-step">1. 購買［道具］</div>
+  <div class="flow-arrow"></div>
+  <div class="flow-step">2. 確認［武裝系統］</div>
+  <div class="flow-arrow"></div>
+  <div class="flow-step">3. 選擇［追加效果］</div>
+  <div class="flow-arrow"></div>
+  <div class="flow-step">4. 消耗［價格／效果值］</div>
+  <div class="flow-arrow"></div>
+  <div class="flow-step">5. 適用［追加效果］</div>
+</div>
 
 ### 1. 購買［道具］
 購買能適用［武裝系統］的［道具］。若已經購買［道具］，則省略這個步驟。
@@ -93,15 +96,17 @@ PC 可以利用［武裝系統］，藉由每次消耗特定數量的［G］或�
 
 ［素材合成］將按照以下步驟進行。
 
-1. 取得［素材］
-
-2. 選擇［道具］
-
-3. 確認［合成限界］
-
-4. 消耗［G］
-
-5. 適用效果
+<div class="flow flow1">
+  <div class="flow-step">1. 取得［素材］</div>
+  <div class="flow-arrow"></div>
+  <div class="flow-step">2. 選擇［道具］</div>
+  <div class="flow-arrow"></div>
+  <div class="flow-step">3. 確認［合成限界］</div>
+  <div class="flow-arrow"></div>
+  <div class="flow-step">4. 消耗［G］</div>
+  <div class="flow-arrow"></div>
+  <div class="flow-step">5. 適用效果</div>
+</div>
 
 ### 1. 取得［素材］
 透過擊倒精怪，或是［消去］［法則障礙］等方式來取得［素材］。

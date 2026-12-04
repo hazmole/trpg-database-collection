@@ -209,6 +209,69 @@
   a img {
     cursor: pointer; // 連結包住圖片時以連結行為為主，不放大
   }
+
+  /* ── flowchart 流程圖（md 內以 div+class 撰寫，見 README）：
+     .flow 容器｜.flow-step 灰底方框｜.flow-arrow 黑色三角形｜
+     .flow-fork>.flow-branch 分岔與合併（.no-merge＝分岔後不匯集）── */
+  .flow {
+    --flow-gap: 1.5rem; // 分支水平間距；分岔／合併橫線以此跨度接續相鄰分支
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 100%;
+    margin: 1rem 0;
+    text-indent: 0; // 免繼承正文段落縮排
+    text-align: center;
+  }
+
+  .flow-step {
+    padding: 0.45em 1em;
+    background: #e8eaed; // 灰底方框
+    border: 1px solid #9aa0a6;
+    border-radius: 0.25rem;
+    line-height: 1.4;
+  }
+
+  .flow-arrow {
+    width: 0; // 邊框三角形法繪製黑色 ▼
+    height: 0;
+    border-left: 0.45em solid transparent;
+    border-right: 0.45em solid transparent;
+    border-top: 0.6em solid #000;
+  }
+
+  .flow-fork {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: var(--flow-gap);
+    max-width: 100%;
+    overflow-x: auto; // 分支過多時水平捲動
+  }
+
+  .flow-branch {
+    position: relative; // 分岔／合併橫線掛點
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .flow-branch:first-child::before,
+  .flow-branch:first-child::after {
+    left: 50%;
+  }
+
+  .flow-branch:last-child::before,
+  .flow-branch:last-child::after {
+    right: 50%;
+  }
+
+  .flow-fork.no-merge .flow-branch::after {
+    display: none; // 分岔後各自結束：不畫底部匯集橫線
+  }
 }
 
 /* home 首頁（外框帶 homepage class）：正文段落免縮排 */

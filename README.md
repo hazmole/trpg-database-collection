@@ -65,6 +65,24 @@ public/          應用層級靜態資源（favicon 等）
   顯示原尺寸大圖）：點擊覆蓋層任意處或按 `Esc` 關閉；圖片包在連結（`<a href>`）內時
   以連結行為為主、不觸發放大。圖片檔放 `public/{name}/` 以網站根為基準引用
   （例：`<img src="kamigakari/cover.jpg">` → `public/kamigakari/cover.jpg`）。
+- md 內可寫 **flowchart 流程圖**（`div` + class 慣例，樣式在 `doc-viewer.scss` 全站共用）：
+  `.flow` 容器（直排、置中）、`.flow-step` 灰底方框（階段）、`.flow-arrow` 黑色三角形
+  （流向，由上而下）、`.flow-fork` > `.flow-branch` 分岔與合併（分岔後不匯集時 fork
+  加 `no-merge`；分支內可再巢狀 fork；分岔／合併的橫向連接線由 CSS 自動繪製）。
+  HTML 區塊**行間不可有空白行**，否則會被 Markdown 拆段：
+
+  ```html
+  <div class="flow">
+  <div class="flow-step">宣言行動</div>
+  <div class="flow-arrow"></div>
+  <div class="flow-step">擲骰判定</div>
+  <div class="flow-fork">
+  <div class="flow-branch"><div class="flow-arrow"></div><div class="flow-step">成功</div><div class="flow-arrow"></div></div>
+  <div class="flow-branch"><div class="flow-arrow"></div><div class="flow-step">失敗</div><div class="flow-arrow"></div></div>
+  </div>
+  <div class="flow-step">結算</div>
+  </div>
+  ```
 - **元件分工**：`collection-page` 只分流 **首頁（根路徑）／doc／custom／其他**；
   文件載入、Markdown 渲染與 TOC（含自適應）都在共用元件 `src/app/shared/doc-viewer`；
   客製化頁面元件分散在各 collection 的 `src/collections/{name}/pages/`，資料頁則呼叫共用套件 `src/app/shared/data-viewer`。
