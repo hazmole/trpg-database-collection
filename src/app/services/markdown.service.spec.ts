@@ -45,4 +45,24 @@ describe('MarkdownService', () => {
     expect(html).toContain('<table>');
     expect(html).toContain('<td>1</td>');
   });
+
+  it('merges <table-label> directly before a table into that table as its caption', () => {
+    const svc = TestBed.inject(MarkdownService);
+    const doc = svc.render('<table-label>強度表</table-label>\n\n| a | b |\n| - | - |\n| 1 | 2 |\n');
+    const html = safeHtmlText(doc.html);
+
+    expect(html).toContain('<caption class="table-label">強度表</caption>');
+    expect(html.indexOf('<caption')).toBeLessThan(html.indexOf('<thead>')); // 標題為表格第一子元素
+    expect(html).not.toContain('<table-label>');
+    expect(html).not.toContain('</table-label>');
+  });
+
+  it('keeps a standalone <table-label> when not followed by a table', () => {
+    const svc = TestBed.inject(MarkdownService);
+    const doc = svc.render('<table-label>標題</table-label>\n\n正文\n');
+    const html = safeHtmlText(doc.html);
+
+    expect(html).toContain('<table-label>標題</table-label>'); // CSS 退為獨立置中標題
+    expect(html).not.toContain('<caption');
+  });
 });

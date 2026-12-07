@@ -40,8 +40,8 @@ async function render(t?: string) {
 const tabButtons = (el: HTMLElement) =>
   [...el.querySelectorAll<HTMLButtonElement>('.select-tab button')];
 
-/** 固定分頁清單（與頁面 tabs 對應；不隨資料有無增減） */
-const TAB_LABELS = ['人類', '神靈', '英魂', '稀人', '幸御魂', '仿生機械', '人造生命'];
+/** 固定分頁清單（與頁面 tabs 同步；不隨資料有無增減） */
+const TAB_LABELS = ['① 一般', '② 神靈．幸御魂', '③ 英魂', '④ 稀人', '⑤ 幸御魂', '⑥ 仿生機械', '⑦ 人造生命'];
 
 const cardsOf = (el: HTMLElement) =>
   [...el.querySelectorAll<HTMLElement>('.item-kamigakari-facade')];
@@ -62,7 +62,7 @@ describe('KamigakariFacadesPage 分頁標籤', () => {
   it('帶 t 參數時切到對應分頁', async () => {
     const { el } = await render('2');
 
-    expect(tabButtons(el)[1].classList.contains('active')).toBe(true); // 神靈
+    expect(tabButtons(el)[1].classList.contains('active')).toBe(true); // ② 神靈．幸御魂
     expect(cardsOf(el).length).toBe(1); // 僅乙
   });
 

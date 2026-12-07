@@ -51,6 +51,26 @@ export class MarkdownService {
       if (level <= 3) toc.push({ id, text: text || id, level });
     });
 
+    /* <table-label> 自訂標籤（寫在表格前一行）→ 轉為該表的 <caption> 原生標題
+      （取代裸標籤：隨表格一起置中、語意與無障礙正確）。marked 會把裸標籤
+      包進 <p>，故比對塊以「單獨包著標籤的段落」為準；相鄰非表格時保留
+      原標籤，由 doc-viewer 樣式退為獨立置中標題。 */
+    dom.body.querySelectorAll('table-label').forEach((label) => {
+      const para =
+        label.parentElement?.tagName === 'P' &&
+        label.parentElement.children.length === 1 &&
+        label.parentElement.textContent?.trim() === label.textContent?.trim()
+          ? label.parentElement
+          : null;
+      const table = (para ?? label).nextElementSibling;
+      if (!table || table.tagName !== 'TABLE') return;
+      const caption = dom.createElement('caption');
+      caption.className = 'table-label';
+      caption.innerHTML = label.innerHTML;
+      table.insertBefore(caption, table.firstChild);
+      (para ?? label).remove(); // 含標籤的整段一併移除
+    });
+
     return { html: this.sanitizer.bypassSecurityTrustHtml(dom.body.innerHTML), toc };
   }
 }

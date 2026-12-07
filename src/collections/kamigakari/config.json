@@ -11,6 +11,7 @@
       { "title": "武裝系統", "url": "doc/basic/arm-system", "src": "doc/basic/2_6_arm-system.md" }
     ] },
     { "title": "Ⅲ. 規則章節", "members": [
+      { "title": "判定", "url": "doc/basic/check", "src": "doc/basic/3_1_check.md" },
       { "title": "行為", "url": "doc/basic/behavior", "src": "doc/basic/3_2_behaviors.md" }
     ] },
     { "title": "Ⅳ. GM章節", "members": [

@@ -149,8 +149,9 @@
   ul,
   ol {
     margin: 0.5rem 0;
-    padding-left: 1.5rem;
   }
+
+  li p { text-indent: 0; }
 
   code {
     padding: 0.1rem 0.35rem;
@@ -173,8 +174,27 @@
     }
   }
 
+  /* 表格標題：<table-label> 緊接表格時已由 MarkdownService 轉入表內 <caption>
+    （原生表格標題）；後面沒接表格時保留原標籤。兩者同一套置中粗體樣式。 */
+  table caption,
+  table-label {
+    padding-bottom: 0.35rem;
+    font-weight: bold;
+    text-align: center;
+    text-indent: 0; // 不承襲段落首行縮排
+  }
+
+  table caption {
+    caption-side: top;
+  }
+
+  table-label {
+    display: block; // 未知元素自定為 block
+    margin: 0.75rem auto 0.25rem; // 獨立標題置中，下緣貼近後續表格
+  }
+
   table {
-    margin: 0.75rem 0;
+    margin: 0.75rem auto; // 左右 auto → 整個表格（含標題）水準置中
     border-collapse: collapse;
 
     th,

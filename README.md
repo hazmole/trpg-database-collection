@@ -83,6 +83,10 @@ public/          應用層級靜態資源（favicon 等）
   <div class="flow-step">結算</div>
   </div>
   ```
+- **表格標題與置中**：表格前一行寫 `<table-label>標題</table-label>`，渲染時由
+  `MarkdownService` 併入該表的 `<caption>` 作為原生表格標題（粗體、置中；
+  後面沒接表格則保留原標籤，退為獨立置中標題）。表格本體 `margin: auto`，
+  整個表格（含標題）水準置中（樣式在 `doc-viewer.scss` 全站共用）。
 - **元件分工**：`collection-page` 只分流 **首頁（根路徑）／doc／custom／其他**；
   文件載入、Markdown 渲染與 TOC（含自適應）都在共用元件 `src/app/shared/doc-viewer`；
   客製化頁面元件分散在各 collection 的 `src/collections/{name}/pages/`，資料頁則呼叫共用套件 `src/app/shared/data-viewer`。
