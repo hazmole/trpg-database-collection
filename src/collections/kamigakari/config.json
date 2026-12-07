@@ -23,8 +23,18 @@
     { "title": "共通天賦", "url": "dat/common-talents", "component": "kamigakari-common-talents" },
     { "title": "表職業", "url": "dat/facades", "component": "kamigakari-facades" },
     { "title": "道具", "members": [
+      { "title": "裝備", "members": [
+        { "title": "武器", "url": "dat/item-weapons", "component": "kamigakari-item-weapons" },
+        { "title": "防具", "url": "dat/item-protectors", "component": "kamigakari-item-protectors" },
+        { "title": "裝飾", "url": "dat/item-accessories", "component": "kamigakari-item-accessories" }
+      ] },
+      { "title": "裝備強化選項", "members": [
+        { "title": "武器追加效果", "url": "dat/item-weapon-upgrades", "component": "kamigakari-item-weapon-upgrades" },
+        { "title": "神器能力", "url": "dat/item-legacy-feats", "component": "kamigakari-item-legacy-feats" }
+      ] },
       { "title": "消耗品", "url": "dat/item-consumables", "component": "kamigakari-item-consumables" },
-      { "title": "常備品", "url": "dat/item-sacraments", "component": "kamigakari-item-sacraments" }
+      { "title": "常備品", "url": "dat/item-sacraments", "component": "kamigakari-item-sacraments" },
+      { "title": "探索者套裝", "url": "dat/item-hunter-set", "component": "kamigakari-item-hunter-set" }
     ] }
   ] }
 ]

@@ -1,0 +1,12 @@
+<h1>探索者套裝</h1>
+<p>
+  超常存在們所持有的探索用人造神器或隨身物品全套，稱之為「探索者套裝」。<br>
+  在初次角色創建階段時，可以從「體力型～幸運型」中選擇一個，並獲得其中的全部項目。
+</p>
+
+<app-data-viewer
+  [src]="viewItems()"
+  [loading]="files.isLoading()"
+  [error]="errorText()"
+  renderer="kamigakari_item"
+/>
