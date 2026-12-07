@@ -1,27 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, resource } from '@angular/core';
 import { ParamMap } from '@angular/router';
 import { DataFilesService, describeDataError } from '../../../../app/services/data-files.service';
-import { DataSearch, DataSort, DataViewer } from '../../../../app/shared/data-viewer/data-viewer';
-
-/** 套裝內某個清單欄（sacrament／consumable）的 name／effect 攤平成一列文字 */
-function huntersetItemsText(value: unknown): string {
-  if (!Array.isArray(value)) return '';
-  return value
-    .map((entry) => {
-      const rec = entry && typeof entry === 'object' ? (entry as Record<string, unknown>) : {};
-      const name = rec['name'] == null ? '' : String(rec['name']);
-      const effect = rec['effect'] == null ? '' : String(rec['effect']);
-      return effect ? `${name}：${effect}` : name;
-    })
-    .join('；');
-}
+import { DataViewer } from '../../../../app/shared/data-viewer/data-viewer';
 
 /**
  * Kamigakari 探索者套裝頁：骨架自行呈現並自行讀檔（dat/items-hunter-set.json），
  * 清單呈現交 app-data-viewer（渲染器 kamigakari_item，hunterset 走常備品＋消耗品清單分支）。
- * 套裝資料無價格／用途欄（僅 type／name／sacrament／consumable），故排序提供套裝名稱／內容；
- * 搜尋比對套裝名稱與套裝內容——頁面把兩清單的名稱／效果攤平補一欄中文 itemsText
- * （渲染器仍讀原始 sacrament／consumable，不受影響）。
+ * 套裝僅數筆且無價格／用途欄，不提供搜尋／排序工具列（data-viewer 未傳 search／sort）。
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,33 +38,4 @@ export class KamigakariItemHunterSetPage {
 
   protected readonly items = computed(() => this.files.value() ?? []);
   protected readonly errorText = computed(() => describeDataError(this.files.error()));
-
-  /** 項目＋內容攤平欄（itemsText：僅供排序／搜尋；卡片呈現由 renderer 讀原始清單欄） */
-  protected readonly viewItems = computed(() =>
-    this.items().map((item) => ({
-      ...item,
-      itemsText: [
-        huntersetItemsText(item['sacrament']),
-        huntersetItemsText(item['consumable']),
-      ]
-        .filter(Boolean)
-        .join('；'),
-    })),
-  );
-
-  /** 資料頁設定直接以參數傳入（常駐元件屬性，維持固定參考避免重算） */
-  protected readonly searchCfg: DataSearch = {
-    placeholder: '搜尋探索者套裝…',
-    fields: [
-      { key: 'name', label: '名稱' },
-      { key: 'itemsText', label: '內容' },
-    ],
-  };
-  protected readonly sortCfg: DataSort = {
-    fields: [
-      { key: 'name', label: '套裝名稱' },
-      { key: 'itemsText', label: '內容' },
-    ],
-    default: { key: 'name', order: 'asc' },
-  };
 }

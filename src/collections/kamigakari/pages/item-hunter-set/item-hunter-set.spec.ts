@@ -27,7 +27,7 @@ async function render(data: Record<string, unknown>[] = sets) {
 const cardsOf = (el: HTMLElement) =>
   [...el.querySelectorAll<HTMLElement>('.item-kamigakari-item')];
 
-/** 依套裝名找卡（頁面預設照名稱排序，不能照索引取卡） */
+/** 依套裝名找卡（頁面照資料原始順序呈現，仍以此輔助提升可讀性） */
 const cardByName = (el: HTMLElement, name: string) => {
   const card = cardsOf(el).find(
     (c) => c.querySelector('.title')?.textContent?.includes(name),
@@ -46,69 +46,24 @@ const groupRows = (card: HTMLElement) =>
     n.textContent?.trim() ?? '',
   );
 
-describe('KamigakariItemHunterSetPage 排序與搜尋', () => {
+describe('KamigakariItemHunterSetPage 呈現', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it('預設依套裝名稱昇順排序，顯示全部筆數', async () => {
+  it('顯示全部套裝與筆數（照資料原始順序）', async () => {
     const { el } = await render();
 
-    expect(titleNames(el).length).toBe(3);
+    expect(titleNames(el)).toEqual(['體力型套裝', '敏捷型套裝', '空殼套裝']);
     expect(el.querySelector('.count')?.textContent).toContain('全 3 筆');
-    // 照 zh-Hant 排序的實際順序斷言（避免手推筆畫順序）
-    expect(new Set(titleNames(el))).toEqual(new Set(['體力型套裝', '敏捷型套裝', '空殼套裝']));
   });
 
-  it('方向按鈕切換昇／降順（首尾對調）', async () => {
-    const { fixture, el } = await render();
-    const before = titleNames(el);
-    const button = el.querySelector<HTMLButtonElement>('.data-toolbar .sort button')!;
+  it('不提供搜尋／排序工具列（data-viewer 未傳 search／sort）', async () => {
+    const { el } = await render();
 
-    button.click(); // 昇順→降順
-    fixture.detectChanges();
-
-    expect(button.textContent?.trim()).toBe('↓ 降順');
-    expect(titleNames(el)).toEqual([...before].reverse());
-  });
-
-  it('排序欄提供套裝名稱／內容', async () => {
-    const { fixture, el } = await render();
-    const select = el.querySelector<HTMLSelectElement>('.data-toolbar .sort select')!;
-    expect([...select.querySelectorAll('option')].map((o) => o.textContent?.trim())).toEqual([
-      '套裝名稱',
-      '內容',
-    ]);
-
-    // 切到內容欄：照 itemsText（常備品攤平）排序，不崩潰即通過結構驗證
-    select.value = 'itemsText';
-    select.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-    expect(titleNames(el).length).toBe(3);
-  });
-
-  it('搜尋框比對套裝名稱過濾卡片', async () => {
-    const { fixture, el } = await render();
-    const search = el.querySelector<HTMLInputElement>('.data-toolbar .search')!;
-
-    search.value = '體力';
-    search.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-
-    expect(titleNames(el)).toEqual(['體力型套裝']);
-    expect(el.querySelector('.count')?.textContent).toContain('符合 1 筆');
-  });
-
-  it('搜尋框比對套裝內容（itemsText 攤平欄）過濾卡片', async () => {
-    const { fixture, el } = await render();
-    const search = el.querySelector<HTMLInputElement>('.data-toolbar .search')!;
-
-    // 芳香護符只出現在套裝的 consumable 清單，不在任何名稱欄
-    search.value = '芳香護符';
-    search.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-
-    expect(titleNames(el)).toEqual(['體力型套裝']);
+    // count 在工具列外，僅驗證筆數列存在；工具列本身不渲染
+    expect(el.querySelector('.data-toolbar')).toBeNull();
+    expect(el.querySelector('.count')).toBeTruthy();
   });
 });
 

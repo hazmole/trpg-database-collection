@@ -1,0 +1,40 @@
+<h1>防具</h1>
+<p>
+  「鎧」泛指守護全身的［形狀：鎧］的［防具］。<br>
+  「盾」則泛指守護身體的［形狀：盾］的人造神器。<br>
+  從使用皮革打底並釘上板金的木製圓盾，強化過後的金屬板，到覆蓋整隻手臂的護手型等，造型各式各樣。
+</p>
+<p>
+  在未［裝備］［形狀：鎧］的情況下，受到來自《天賦》的［生命力傷害］將變為 2 倍。
+</p>
+
+<app-select-tab
+  [tabs]="tabs"
+  [active]="activeTab()"
+  ariaLabel="鎧盾分頁"
+  (activeChange)="selectTab($event)"
+/>
+
+<div class="kind-filter" role="group" aria-label="神器種類篩選（可複選，全不選＝顯示全部）">
+  <button
+    type="button"
+    [class.active]="selectedKinds().has('人造神器')"
+    [attr.aria-pressed]="selectedKinds().has('人造神器')"
+    (click)="toggleKind('人造神器')"
+  >人造神器</button>
+  <button
+    type="button"
+    [class.active]="selectedKinds().has('神成神器')"
+    [attr.aria-pressed]="selectedKinds().has('神成神器')"
+    (click)="toggleKind('神成神器')"
+  >神成神器</button>
+</div>
+
+<app-data-viewer
+  [src]="visibleItems()"
+  [loading]="files.isLoading()"
+  [error]="errorText()"
+  renderer="kamigakari_item"
+  [search]="searchCfg"
+  [sort]="sortCfg"
+/>

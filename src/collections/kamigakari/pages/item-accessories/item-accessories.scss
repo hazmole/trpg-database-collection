@@ -1,0 +1,34 @@
+/* Kamigakari 裝飾品頁：頁面層級樣式（卡面樣式在 kamigakari_item 渲染器） */
+h1 {
+  margin-top: 0;
+  font-size: 1.6em;
+}
+
+.desc {
+  background-color: #dad9d8;
+  border-radius: 1em;
+  font-size: .9em;
+  padding: .4em;
+}
+
+/* 人造神器／神成神器篩選：頁內分段按鈕 */
+.kind-filter {
+  display: flex;
+  gap: .4em;
+  margin-bottom: .6em;
+
+  button {
+    background-color: #ffffff;
+    border: 1px solid #c8c8c8;
+    border-radius: .6em;
+    cursor: pointer;
+    font-size: .9em;
+    padding: .3em .9em;
+
+    &.active {
+      background-color: #4a4a4a;
+      border-color: #4a4a4a;
+      color: #ffffff;
+    }
+  }
+}

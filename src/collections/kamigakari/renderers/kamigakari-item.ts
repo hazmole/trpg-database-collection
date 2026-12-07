@@ -39,6 +39,17 @@ export function kamigakariItemUsageText(usage: unknown): string {
 }
 
 /**
+ * equip 欄→中文顯示文字（陣列逐項轉換以、相接；單字串視成一項）。
+ * 供頁面層做搜尋／排序欄位（equip 原始值為英文部位代碼，直接排序會照代碼字母序）；
+ * 渲染器本身仍從原始 equip 轉義，不受此影響。
+ */
+export function kamigakariItemEquipText(equip: unknown): string {
+  if (equip == null) return '';
+  const list = Array.isArray(equip) ? equip : [equip];
+  return list.map((e) => EQUIP_TEXT[String(e)] ?? String(e)).join('、');
+}
+
+/**
  * 《神話創世》道具 renderer（註冊名 `kamigakari_item`）。
  * 逐項移植 sample/item-renderer.js（CustomParser.item）：
  * - TitleCell：tag＝getCategoryText（type 代碼轉中文標籤）、title＝getName
