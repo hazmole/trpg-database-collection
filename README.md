@@ -111,7 +111,7 @@ public/          應用層級靜態資源（favicon 等）
     需要 URL 狀態的頁面（如共通天賦頁分頁參數 `t`）據此還原。
 - pages／renderers 目錄與根 `_index.ts` 僅供編譯，不隨靜態資產發布（angular.json assets 已
   ignore `**/*.ts`、`**/pages/**` 與 `**/renderers/**`）。
-- 現有註冊：`amadeus-items`／`shinobigami-faq`／`kamigakari-common-talents`／`kamigakari-ancestries`／`kamigakari-facets`／`kamigakari-facades`（皆為下列資料頁形态）。
+- 現有註冊：`amadeus-items`／`shinobigami-faq`／`kamigakari-common-talents`／`kamigakari-ancestries`／`kamigakari-facets`／`kamigakari-facades`／`kamigakari-item-consumables`／`kamigakari-item-sacraments`（皆為下列資料頁形态）。
 
 資料頁是最常見的客製化形态：標題／描述等頁面骨架放在客製化元件自己的模板，
 **讀檔也在頁面端**（`DataFilesService`＋`resource()`）；資料陣列則交給共用套件
@@ -190,9 +190,9 @@ export class AmadeusItemsPage {
 - 渲染器各自一個檔案：共用渲染器放 `src/app/shared/renderers/items/`；特定
   collection 專屬的渲染器放該 collection 自己的 `src/collections/{name}/renderers/`
   （比照 component 結構：同名 `.ts`／`.html`／`.scss`，如 kamigakari 的
-  `kamigakari-talent`／`kamigakari-facade`，樣式隨元件、不寫進 `style.css`）。兩者經各自 `_index.ts`
+  `kamigakari-talent`／`kamigakari-facade`／`kamigakari-item`，樣式隨元件、不寫進 `style.css`）。兩者經各自 `_index.ts`
   barrel 匯出，註冊表為 `registry.ts` 的 `DATA_RENDERERS`（現有 `default`／
-  `kamigakari_talent`／`kamigakari_facade`）；新增渲染器＝實作具 `item` 輸入（`DataItem`）的元件、匯出
+  `kamigakari_talent`／`kamigakari_facade`／`kamigakari_item`）；新增渲染器＝實作具 `item` 輸入（`DataItem`）的元件、匯出
   並在註冊表註冊名稱；共用型別與工具在 `renderers/data-renderer.ts`。
 - 資料檔找不到 → 頁面把 `DataFilesService` 拋出的錯誤經 `describeDataError` 轉給
   `error`，由檢視元件顯示「找不到資料檔」狀態。

@@ -1,0 +1,188 @@
+<!-- 結構採 sample/item-renderer.js 輸出：ListEntry.Item.{theme} 內
+     TitleCell（tag 類別＋title 名稱／前綴，無前綴時 IndentSpace 縮排）→
+     依 category 分派的 BlockCell 欄位與效果欄（欄名由樣式 :before 產生）→
+     神成神器（legacy）另附展開按鈕＋神器能力細節。樣式對照見 kamigakari-item.scss。 -->
+<div [class]="'item item-kamigakari-item ' + theme()">
+  <div class="TitleCell fixWidth">
+    <div class="tag">{{ categoryText() }}</div>
+    <div class="title">
+      <div [class.IndentSpace]="namePrefix() === ''" [style.font-size]="nameFontSize()">
+        <span class="PrefixIcon">{{ namePrefix() }}</span
+        >{{ name() }}
+      </div>
+    </div>
+  </div>
+
+  @switch (category()) {
+    @case ('upgrade') {
+      <div class="BlockCell fixWidth number w45">
+        <div class="value"></div>
+        <div>{{ valueText() }}</div>
+      </div>
+      <div class="BlockCell fixWidth">
+        <div class="cost"></div>
+        <div>{{ costText() }}</div>
+      </div>
+      <div class="Field">
+        @for (line of effectLines(); track $index) {
+          <div class="effect-line">{{ line }}</div>
+        }
+      </div>
+    }
+    @case ('weapon') {
+      <div class="BlockCell fixWidth w80">
+        <div class="require"></div>
+        <div>
+          @for (line of requireLines(); track $index) {
+            <div>{{ line }}</div>
+          }
+        </div>
+      </div>
+      <div class="BlockCell fixWidth w45">
+        <div class="wield"></div>
+        <div>{{ equipText() }}</div>
+      </div>
+      <div class="BlockCell fixWidth number w45">
+        <div [class]="hitLabel()"></div>
+        <div>{{ hitText() }}</div>
+      </div>
+      <div class="BlockCell fixWidth number w45" [class.small]="isVersatile()">
+        <div [class]="dmgLabel()"></div>
+        <div>{{ dmgText() }}</div>
+      </div>
+      <div class="BlockCell fixWidth number w45" [class.small]="isVersatile()">
+        <div class="state-speed"></div>
+        <div>{{ speedText() }}</div>
+      </div>
+      <div class="BlockCell fixWidth">
+        <div class="cost"></div>
+        <div>{{ costText() }}</div>
+      </div>
+      <div class="WeaponProp">
+        <div class="property">
+          @for (tag of propertyTags(); track $index) {
+            <div class="tag">{{ tag }}</div>
+          }
+        </div>
+        <div class="Field">
+          @for (line of effectLines(); track $index) {
+            <div class="effect-line">{{ line }}</div>
+          }
+        </div>
+      </div>
+    }
+    @case ('protector') {
+      <div class="BlockCell fixWidth w80">
+        <div class="require"></div>
+        <div>
+          @for (line of requireLines(); track $index) {
+            <div>{{ line }}</div>
+          }
+        </div>
+      </div>
+      @if (equipText()) {
+        <div class="BlockCell fixWidth w45">
+          <div class="wield"></div>
+          <div>{{ equipText() }}</div>
+        </div>
+      }
+      <div class="BlockCell fixWidth number w45">
+        <div class="state-evade"></div>
+        <div>{{ evadeText() }}</div>
+      </div>
+      <div class="BlockCell fixWidth number w45">
+        <div class="state-speed"></div>
+        <div>{{ speedText() }}</div>
+      </div>
+      <div class="BlockCell fixWidth number w45">
+        <div class="state-phydef"></div>
+        <div>{{ phyArmorText() }}</div>
+      </div>
+      <div class="BlockCell fixWidth number w45">
+        <div class="state-mgcdef"></div>
+        <div>{{ mgcArmorText() }}</div>
+      </div>
+      <div class="BlockCell fixWidth">
+        <div class="cost"></div>
+        <div>{{ costText() }}</div>
+      </div>
+      <div class="Field">
+        @for (line of effectLines(); track $index) {
+          <div class="effect-line">{{ line }}</div>
+        }
+      </div>
+    }
+    @case ('accessory') {
+      <div class="BlockCell fixWidth w80">
+        <div class="equip"></div>
+        <div>{{ equipText() }}</div>
+      </div>
+      <div class="BlockCell fixWidth">
+        <div class="cost"></div>
+        <div>{{ costText() }}</div>
+      </div>
+      <div class="Field">
+        @for (line of effectLines(); track $index) {
+          <div class="effect-line">{{ line }}</div>
+        }
+      </div>
+    }
+    @case ('sacrament')
+    @case ('consumable') {
+      <div class="BlockCell fixWidth w80">
+        <div class="usage"></div>
+        <div>
+          @for (line of usageLines(); track $index) {
+            <div>{{ line }}</div>
+          }
+        </div>
+      </div>
+      <div class="BlockCell fixWidth">
+        <div class="cost"></div>
+        <div>{{ costText() }}</div>
+      </div>
+      <div class="Field">
+        @for (line of effectLines(); track $index) {
+          <div class="effect-line">{{ line }}</div>
+        }
+      </div>
+    }
+    @case ('hunterset') {
+      <div class="content-group">
+        <div class="content-title">常備品</div>
+        @for (row of hunterSacraments(); track $index) {
+          <div class="content"><b>{{ row.name }}</b>：{{ row.effect }}</div>
+        }
+        <div class="content-title">消耗品</div>
+        @for (row of hunterConsumables(); track $index) {
+          <div class="content"><b>{{ row.name }}</b>：{{ row.effect }}</div>
+        }
+      </div>
+    }
+    @case ('legacyFeat') {
+      <div class="Field">
+        @for (line of effectLines(); track $index) {
+          <div class="effect-line">{{ line }}</div>
+        }
+      </div>
+    }
+  }
+
+  @if (isLegacy()) {
+    <button type="button" class="ToggleBtnWrapper" (click)="toggleLegacy()">
+      <span class="icon-chevron" [class.open]="legacyExpanded()"></span>
+      <span class="ToggleBtnLabel">展開神器能力細節</span>
+    </button>
+    @if (legacyExpanded()) {
+      <div class="ToggleExpandContent">
+        @for (upgrade of legacyUpgrades(); track $index) {
+          <div class="legacy-upgrade">
+            <div class="lvl">Lv.{{ upgrade.lvl }}</div>
+            <div class="cost">{{ upgrade.costText }}</div>
+            <div class="effect">{{ upgrade.effect }}</div>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

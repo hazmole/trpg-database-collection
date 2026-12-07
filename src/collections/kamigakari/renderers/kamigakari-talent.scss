@@ -3,7 +3,7 @@
 @use 'sass:math';
 
 /* ── 設計值 ── */
-$title-cell-width: 160px; // 標題欄固定寬
+$title-cell-width: 170px; // 標題欄固定寬
 $block-cell-width: 70px; // 單一欄位卡寬
 $block-pad-x: 5px; // 欄位卡左右內縮（欄名灰條以負 margin 補滿）
 $tag-height: 16px; // 類別標籤高

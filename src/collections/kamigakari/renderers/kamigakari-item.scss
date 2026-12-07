@@ -1,0 +1,299 @@
+/* 《神話創世》道具卡樣式：對應 sample/item-renderer.js 輸出結構與 item-renderer.css，
+   佈局語彙與天賦卡（kamigakari-talent.scss）一致；對應模板見 kamigakari-item.html。 */
+@use 'sass:math';
+
+/* ── 設計值 ── */
+$title-cell-width: 170px; // 標題欄固定寬
+$block-cell-width: 60px; // 單一欄位卡寬（sample .BlockCell）
+$block-pad-x: 5px; // 欄位卡左右內縮（欄名灰條以負 margin 補滿）
+$tag-height: 16px; // 類別標籤高
+$tag-notch: 6px; // 標籤右緣斜角寬
+$prop-tag-bg: #fbdcdc; // 武器屬性標籤底色（sample .property .tag）
+
+$ink: #000; // 卡面文字／標題欄底色
+$paper: #fff; // 卡面底色／標題欄文字
+$grey-bar: #ccc; // 卡框與欄名灰條
+$tag-bg: #484848;
+$tag-fg: #c9c9c9;
+
+/* 欄位卡欄名（BlockCell > div::before 生成的灰條文字，sample item-renderer.css :before 對照） */
+$block-labels: (
+  'equip': '部位',
+  'wield': '持握',
+  'require': '限制',
+  'usage': '用途',
+  'cost': '價格',
+  'value': '效果值',
+  'state-phyhit': '命中',
+  'state-mgchit': '發動',
+  'state-phydmg': '物Ｄ',
+  'state-mgcdmg': '魔Ｄ',
+  'state-evade': '迴避',
+  'state-speed': '行動值',
+  'state-phydef': '裝甲',
+  'state-mgcdef': '結界',
+);
+
+/* 卡面主題色（sample .ListEntry.Item.{theme} .TitleCell 底色對照） */
+$theme-colors: (
+  'weapon': #331111,
+  'protector': #1e446d,
+  'accessory': #183311,
+  'sacrament': #2f223f,
+  'consumable': #2f223f,
+  'legacyFeat': #303c47,
+);
+
+/* 整體外框：每筆道具一個 flex 卡（覆寫 data-viewer .item 通用卡的外距與圓角） */
+.item-kamigakari-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: flex-start;
+
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 3px groove $grey-bar;
+  border-radius: 0;
+  background: $paper;
+  color: $ink;
+  font-size: 14px;
+
+  /* 主題色：標題欄底色依類別變化（未列出的類別維持黑底） */
+  @each $theme, $color in $theme-colors {
+    &.#{$theme} .TitleCell {
+      background: $color;
+    }
+  }
+
+  /* 標題欄：固定寬直排（結構與天賦卡同構） */
+  .TitleCell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    width: $title-cell-width;
+    background: $ink;
+    color: $paper;
+
+    /* 類別標籤：灰底小字，右緣以 ::before 斜角收尾 */
+    .tag {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin: 0;
+      padding: 0 $tag-notch;
+      height: $tag-height;
+      background-color: $tag-bg;
+      color: $tag-fg;
+      font-size: 10px;
+
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: -$tag-notch;
+        bottom: 0;
+        border-right: 0;
+        border-left: $tag-notch solid $tag-bg;
+        border-top: math.div($tag-height, 2) solid transparent;
+        border-bottom: math.div($tag-height, 2) solid transparent;
+      }
+    }
+
+    /* 道具名：橫向靠左、縱向置中 */
+    .title {
+      align-self: stretch;
+      flex-grow: 1;
+      padding: .5em;
+      text-align: left;
+      font-size: 16px;
+
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+
+      /* 無前綴時縮排佔位，維持與有前綴者文字起點對齊 */
+      .IndentSpace {
+        text-indent: 1em;
+      }
+
+      .PrefixIcon {
+        padding-right: 3px;
+      }
+    }
+  }
+
+  /* 欄位卡：固定寬直排，右緣細線；寬度变化由 w80／w45 修飾 */
+  .BlockCell {
+    display: flex;
+    flex-direction: column;
+    padding: 0 $block-pad-x $block-pad-x;
+    width: $block-cell-width;
+    border-right: 1px solid $ink;
+    text-align: center;
+
+    &.w80 {
+      width: 80px;
+    }
+
+    &.w45 {
+      width: 45px;
+    }
+
+    /* 數值欄：等寬數字讓上下卡片對齊 */
+    &.number > div + div {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 單雙手武器的傷害／行動值欄：較小字級 */
+    &.small {
+      font-size: .85em;
+    }
+
+    > div {
+      flex-grow: 1;
+
+      /* 欄名灰條：僅有 content 規則的欄位（見上方 $block-labels）會生成 */
+      &::before {
+        display: block;
+        width: calc(100% + #{$block-pad-x * 2});
+        margin: 0 (-$block-pad-x) $block-pad-x;
+        background: $grey-bar;
+        color: $ink;
+        font-size: 10px;
+      }
+    }
+
+    @each $class, $label in $block-labels {
+      .#{$class}::before {
+        content: $label;
+      }
+    }
+  }
+
+  /* 效果欄：吸收剩餘寬度 */
+  .Field {
+    align-self: center;
+    flex: 1 1 300px;
+    max-width: 800px;
+    padding: 5px;
+  }
+
+  /* 武器複合欄：屬性標籤列＋效果（sample 的 inline flex 容器） */
+  .WeaponProp {
+    flex: 1 1 300px;
+    padding: 5px;
+
+    .property {
+      display: flex;
+      gap: 2px;
+
+      .tag {
+        padding: 2px 5px;
+        background: $prop-tag-bg;
+        font-family: system-ui;
+      }
+    }
+
+    .Field {
+      padding: 5px 0 0;
+    }
+  }
+
+  /* 探索者套裝：常備品／消耗品清單（sample .content-group 對照） */
+  .content-group {
+    flex: 1 0 400px;
+
+    .content-title {
+      padding: 2px 5px;
+      background: #c1c1c1;
+      font-weight: bold;
+    }
+
+    .content {
+      padding: 2px 5px 2px 10px;
+      border-top: 1px dotted;
+
+      b {
+        font-weight: 500;
+      }
+    }
+  }
+
+  /* 神成神器：展開按鈕＋能力細節（sample 的 ToggleBtnWrapper／legacy-upgrade 對照；
+     細節區依 sample 配色採深底，故 expand 容器給深色背景） */
+  .ToggleBtnWrapper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 4px 8px;
+    border: 0;
+    border-top: 1px solid $ink;
+    background: $grey-bar;
+    color: $ink;
+    font: inherit;
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: #bfbfbf;
+    }
+
+    /* 三角指示（sample 的 icon-chevron 圖示字体不帶入，以 CSS 三角形替代） */
+    .icon-chevron {
+      width: 0;
+      height: 0;
+      border-left: 5px solid currentColor;
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+      transition: transform 0.2s ease;
+
+      &.open {
+        transform: rotate(90deg);
+      }
+    }
+  }
+
+  .ToggleExpandContent {
+    width: 100%;
+    background: #303c47;
+  }
+
+  .legacy-upgrade {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    border-top: 1px solid;
+
+    &:hover {
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+    }
+
+    .lvl {
+      padding: 3px;
+      width: 40px;
+      text-align: center;
+      color: $paper;
+      font-weight: bold;
+      font-family: system-ui;
+      background-color: #413920;
+    }
+
+    .cost {
+      padding: 2px;
+      width: 60px;
+      text-align: center;
+      color: #aaa;
+      border-right: 1px solid #444;
+    }
+
+    .effect {
+      padding: 2px 5px;
+      color: #aaa;
+    }
+  }
+}

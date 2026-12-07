@@ -1,0 +1,17 @@
+<h1>消耗品</h1>
+<p>
+  透過靈力秘術或愚者黃金所製造出的靈藥、秘藥、一次性咒物和符咒、護符等人造神器，統稱為［消耗品］。
+</p>
+<p>
+  若［消耗品］的［名稱］中記有「×n」，則每使用 1 次， n 的數值就會減少，且會在該數值變為 0 時消滅。<br>
+  若［消耗品］的［名稱］不存在「×n」標記，則只要使用一次之後就會立即消滅。
+</p>
+
+<app-data-viewer
+  [src]="viewItems()"
+  [loading]="files.isLoading()"
+  [error]="errorText()"
+  renderer="kamigakari_item"
+  [search]="searchCfg"
+  [sort]="sortCfg"
+/>
