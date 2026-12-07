@@ -1,0 +1,89 @@
+/* 《神話創世》表職業卡樣式：對應 sample/facades.js 輸出結構
+   （TitleCell＋content-group：description／content-title／content），
+   對應模板見 kamigakari-facade.html；設計語彙與天賦卡（kamigakari-talent.scss）一致。 */
+
+/* ── 設計值 ── */
+$title-cell-width: 160px; // 標題欄固定寬
+
+$ink: #000; // 卡面文字／標題欄底色
+$paper: #fff; // 卡面底色／標題欄文字
+$grey-bar: #ccc; // 卡框與區塊標題灰條
+
+/* 整體外框：每筆表職業一個 flex 卡（覆寫 data-viewer .item 通用卡的外距與圓角） */
+.item-kamigakari-facade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: flex-start;
+
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 3px groove $grey-bar;
+  border-radius: 0;
+  background: $paper;
+  color: $ink;
+  font-size: 14px;
+
+  /* 標題欄：黑底白字固定寬直排（與天賦卡同構） */
+  .TitleCell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    width: $title-cell-width;
+    background: $ink;
+    color: $paper;
+
+    /* 表職業名：橫向置中、縱向置中（sample .title 原樣） */
+    .title {
+      align-self: stretch;
+      flex-grow: 1;
+      padding: 0.5em;
+      text-align: left;
+      font-size: 16px;
+
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+
+      /* 缺 icon 時縮排佔位，維持與有 icon 者文字起点对齐 */
+      &.IndentSpace {
+        text-indent: 1em;
+      }
+
+      .PrefixIcon {
+        padding-right: 3px;
+      }
+    }
+  }
+
+  /* 內容群：吸收剩餘寬度的直排說明區塊 */
+  .content-group {
+    flex: 1 1 300px;
+    padding: 0;
+
+    .description {
+      margin: 0.5em;
+      font-size: .9em;
+      color: #555;
+    }
+
+    /* 區塊標題（特徵／起始道具）：灰底列標籤，呼應天賦卡欄名灰條 */
+    .content-title {
+      padding: 0 5px;
+      background: $grey-bar;
+      font-size: 1em;
+      font-weight: bold;
+
+      &:first-child {
+        margin-top: 0;
+      }
+    }
+
+    .content {
+      padding: .1em 10px;
+      border-top: 1px dotted;
+    }
+  }
+}

@@ -13,6 +13,7 @@ import * as Render from './items/_index';
 export const DATA_RENDERERS: Record<string, Type<DataRenderer>> = {
   default: Render.DefaultItemRenderer,
   kamigakari_talent: KamigakariRender.KamigakariTalentRenderer,
+  kamigakari_facade: KamigakariRender.KamigakariFacadeRenderer,
 };
 
 /** 解析渲染器元件（未知名稱為 default 兜底） */

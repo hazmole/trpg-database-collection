@@ -1,0 +1,37 @@
+<!-- 結構採 sample/facades.js 輸出：ListEntry.Facade 內
+     TitleCell（title＋icon 前綴，缺 icon 時 IndentSpace 縮排）→ content-group
+     （description → 特徵 content-title／content → 起始道具 content-title＋逐列 content）。
+     樣式對照見 kamigakari-facade.scss。 -->
+<div class="item item-kamigakari-facade">
+  <div class="TitleCell fixWidth">
+    <div class="title" [class.IndentSpace]="prefixIcon() === ''">
+      <div>
+        <span class="PrefixIcon">{{ prefixIcon() }}</span>{{ name() }}
+      </div>
+    </div>
+  </div>
+
+  <div class="content-group">
+    @if (descText()) {
+      <div class="description">{{ descText() }}</div>
+    }
+
+    <div class="content-title">{{ featTitle() }}</div>
+    @if (featText()) {
+      <div class="content">{{ featText() }}</div>
+    }
+
+    <div class="content-title">起始道具</div>
+    @for (row of startItems(); track $index) {
+      <div class="content">
+        @if (row.label) {
+          {{ row.label }}
+        } @else if (row.effect) {
+          <b>{{ row.name }}</b>：{{ row.effect }}
+        } @else {
+          <b>{{ row.name }}</b>
+        }
+      </div>
+    }
+  </div>
+</div>

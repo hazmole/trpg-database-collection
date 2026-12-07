@@ -19,6 +19,7 @@
   { "title": "玩家資料", "members": [
     { "title": "種族", "url": "dat/ancestries", "component": "kamigakari-ancestries" },
     { "title": "稱號", "url": "dat/facets", "component": "kamigakari-facets" },
-    { "title": "共通天賦", "url": "dat/common-talents", "component": "kamigakari-common-talents" }
+    { "title": "共通天賦", "url": "dat/common-talents", "component": "kamigakari-common-talents" },
+    { "title": "表職業", "url": "dat/facades", "component": "kamigakari-facades" }
   ] }
 ]
