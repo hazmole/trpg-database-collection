@@ -1,5 +1,32 @@
+/* 《神話創世》天賦卡樣式：逐項移植 sample/talent-renderer.js 輸出結構之樣式
+   （TitleCell＋四個 BlockCell＋Field＋info-box），對應模板見 kamigakari-talent.html。 */
+@use 'sass:math';
 
-/* 整體外框（sample .item-kamigakari-talent：每筆天賦一個 flex 卡） */
+/* ── 設計值 ── */
+$title-cell-width: 160px; // 標題欄固定寬
+$block-cell-width: 70px; // 單一欄位卡寬
+$block-pad-x: 5px; // 欄位卡左右內縮（欄名灰條以負 margin 補滿）
+$tag-height: 16px; // 類別標籤高
+$tag-notch: 6px; // 標籤右緣斜角寬
+$tip-width: 300px; // 提示氣泡寬
+$tip-ease: 0.2s ease; // 氣泡淡入時序
+
+$ink: #000; // 卡面文字／標題欄底色
+$paper: #fff; // 卡面底色／標題欄文字
+$grey-bar: #ccc; // 卡框與欄名灰條
+$tag-bg: #484848;
+$tag-fg: #c9c9c9;
+$tip-bg: rgba(0, 0, 0, 0.7);
+
+/* 欄位卡欄名（BlockCell > div::before 生成的灰條文字）：類別名 → 顯示文字 */
+$block-labels: (
+  'timing': '時機',
+  'range': '距離',
+  'target': '對象',
+  'cost': '代價',
+);
+
+/* 整體外框：每筆天賦一個 flex 卡 */
 .item-kamigakari-talent {
   display: flex;
   flex-wrap: wrap;
@@ -7,173 +34,170 @@
   justify-content: flex-start;
 
   width: auto;
-  margin: 0; padding: 0;
-  border: 3px groove #ccc; border-radius: 0;
-  background: white;
-  color: black;
-  font-size: 14px;
-}
-
-/* 標題欄（sample .item-kamigakari-talent .TitleCell）：黑底白字固定寬 160px 直排 */
-.item-kamigakari-talent .TitleCell {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-
-  width: 160px;
-  background: black;
-  color: white;
-}
-.item-kamigakari-talent .TitleCell .title-header-container {
-  display: inline-flex;
-  width: 100%;
-  justify-content: space-between;
-}
-
-/* 類別標籤（sample .tag）：灰底小字，右緣以 :before 斜角收尾 */
-.item-kamigakari-talent .TitleCell .tag {
-  position: relative;
   margin: 0;
-  padding: 0 6px;
+  padding: 0;
+  border: 3px groove $grey-bar;
+  border-radius: 0;
+  background: $paper;
+  color: $ink;
+  font-size: 14px;
 
-  height: 16px;
-  display: flex;
-  align-items: center;
-  background-color: #484848;
-  color: #c9c9c9;
-  font-size: 10px;
-}
-.item-kamigakari-talent .TitleCell .tag:before {
-  content: '';
-  position: absolute;
-  right: -6px;
-  bottom: 0;
-  top: 0;
-  border-right: 0px;
-  border-left: 6px solid #484848;
-  border-top: 8px solid transparent;
-  border-bottom: 8px solid transparent;
-}
+  /* 標題欄：黑底白字固定寬直排 */
+  .TitleCell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
 
-/* 天賦名（sample .title）：垂直置中、橫向置中 */
-.item-kamigakari-talent .TitleCell .title {
-  align-self: stretch;
-  text-align: left;
-  flex-grow: 1;
-  padding: .5em;
-  font-size: 16px;
+    width: $title-cell-width;
+    background: $ink;
+    color: $paper;
 
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
+    .title-header-container {
+      display: inline-flex;
+      width: 100%;
+      justify-content: space-between;
+    }
 
-.title.IndentSpace {
-  text-indent: 1em;
-}
+    /* 類別標籤：灰底小字，右緣以 ::before 斜角收尾 */
+    .tag {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin: 0;
+      padding: 0 $tag-notch;
+      height: $tag-height;
+      background-color: $tag-bg;
+      color: $tag-fg;
+      font-size: 10px;
 
-/* 欄位卡（sample .BlockCell）：寬 60px 直排，右緣細線 */
-.item-kamigakari-talent .BlockCell {
-  display: flex;
-  flex-direction: column;
-  text-align: center;
-  border-right: 1px solid black;
-  padding: 0 5px 5px 5px;
-  width: 70px;
-}
-.item-kamigakari-talent .BlockCell > div {
-  flex-grow: 1;
-}
-/* 欄名灰條：僅有 content 規則的欄位（見下方 Talent :before）會生成 */
-.item-kamigakari-talent .BlockCell > div:before {
-  display: block;
-  font-size: 10px;
-  width: calc(100% + 10px);
-  background: #ccc;
-  color: black;
-  margin: 0 -5px 5px -5px;
-}
-.item-kamigakari-talent .singleCell {
-  display: flex;
-  align-items: center;
-}
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: -$tag-notch;
+        bottom: 0;
+        border-right: 0;
+        border-left: $tag-notch solid $tag-bg;
+        border-top: math.div($tag-height, 2) solid transparent;
+        border-bottom: math.div($tag-height, 2) solid transparent;
+      }
+    }
 
-/* 效果欄（sample .Field）：吸收剩餘寬度 */
-.item-kamigakari-talent .Field {
-  padding: 5px;
-  align-self: center;
-  flex: 1 1 300px;
-  max-width: 800px;
-}
+    /* 天賦名：橫向靠左、縱向置中 */
+    .title {
+      align-self: stretch;
+      flex-grow: 1;
+      padding: .5em;
+      text-align: left;
+      font-size: 16px;
 
-/* 提示圖示（sample .info-box）：16px 問號圈，悬顯示 data-tooltip 气泡 */
-.item-kamigakari-talent .info-box {
-  display: inline-block;
-  margin: 5px 5px 0 0;
-  width: 16px;
-  height: 16px;
-  vertical-align: middle;
-  cursor: help;
-  position: relative;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23aaa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='12' y1='16' x2='12' y2='12'%3E%3C/line%3E%3Cline x1='12' y1='8' x2='12.01' y2='8'%3E%3C/line%3E%3C/svg%3E");
-  background-size: contain;
-  background-repeat: no-repeat;
-}
-.item-kamigakari-talent .info-box::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  bottom: 125%;
-  left: 50%;
-  transform: translateX(-95%) translateY(-3px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
 
-  background-color: rgba(0, 0, 0, 0.7);
-  color: #ffffff;
-  padding: 8px 12px;
-  border-radius: 4px;
-  border: 0px;
+      &.IndentSpace {
+        text-indent: 1em;
+      }
+    }
+  }
 
-  /* 字體與佈局（pre-line：本頁 desc 多條以換行拼接，需保留換行） */
-  font-size: 12px;
-  line-height: 1.5;
-  white-space: pre-line;
-  width: 300px;
-  z-index: 1000;
+  /* 欄位卡：固定寬直排，右緣細線；末列 div 吸收剩餘高度 */
+  .BlockCell {
+    display: flex;
+    flex-direction: column;
+    padding: 0 $block-pad-x $block-pad-x;
+    width: $block-cell-width;
+    border-right: 1px solid $ink;
+    text-align: center;
 
-  /* 動畫效果 */
-  opacity: 0;
-  pointer-events: none;
-  transition: all 0.2s ease;
-}
-.item-kamigakari-talent .info-box:hover::after {
-  opacity: 1;
-  transform: translateX(-95%) translateY(-3px);
-}
-.item-kamigakari-talent .info-box::before {
-  content: '';
-  position: absolute;
-  bottom: 110%;
-  left: 50%;
-  transform: translateX(-50%);
-  border-width: 6px 6px 0 6px;
-  border-style: solid;
-  border-color: rgba(0, 0, 0, 0.7) transparent transparent transparent;
-  opacity: 0;
-  transition: all 0.2s ease;
-}
-.item-kamigakari-talent .info-box:hover::before {
-  opacity: 1;
-}
+    > div {
+      flex-grow: 1;
 
-/* Talent 欄名（sample .item-kamigakari-talent.Talent）：由 :before content 生成灰條文字 */
-.item-kamigakari-talent .BlockCell .timing:before {
-  content: '時機';
-}
-.item-kamigakari-talent .BlockCell .range:before {
-  content: '距離';
-}
-.item-kamigakari-talent .BlockCell .target:before {
-  content: '對象';
-}
-.item-kamigakari-talent .BlockCell .cost:before {
-  content: '代價';
+      /* 欄名灰條：僅有 content 規則的欄位（見下方 $block-labels）會生成 */
+      &::before {
+        display: block;
+        width: calc(100% + #{$block-pad-x * 2});
+        margin: 0 (-$block-pad-x) $block-pad-x;
+        background: $grey-bar;
+        color: $ink;
+        font-size: 10px;
+      }
+    }
+
+    @each $class, $label in $block-labels {
+      .#{$class}::before {
+        content: $label;
+      }
+    }
+  }
+
+  .singleCell {
+    display: flex;
+    align-items: center;
+  }
+
+  /* 效果欄：吸收剩餘寬度 */
+  .Field {
+    align-self: center;
+    flex: 1 1 300px;
+    max-width: 800px;
+    padding: 5px;
+  }
+
+  /* 提示圖示：16px 問號圈，hover 時以 ::after 顯示 data-tooltip 氣泡、
+     ::before 顯示指向三角；兩者的 transform 於基礎規則就位，hover 僅切 opacity */
+  .info-box {
+    position: relative;
+    display: inline-block;
+    vertical-align: middle;
+    margin: 5px 5px 0 0;
+    width: 16px;
+    height: 16px;
+    cursor: help;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23aaa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='12' y1='16' x2='12' y2='12'%3E%3C/line%3E%3Cline x1='12' y1='8' x2='12.01' y2='8'%3E%3C/line%3E%3C/svg%3E");
+    background-size: contain;
+    background-repeat: no-repeat;
+
+    &::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: 125%;
+      left: 50%;
+      transform: translateX(-95%) translateY(-3px);
+
+      width: $tip-width;
+      padding: 8px 12px;
+      background-color: $tip-bg;
+      border-radius: 4px;
+      border: 0;
+      color: $paper;
+
+      font-size: 12px;
+      line-height: 1.5;
+      white-space: pre-line; // 本頁 desc 多條以換行拼接，需保留換行
+      z-index: 1000;
+
+      opacity: 0;
+      pointer-events: none;
+      transition: all $tip-ease;
+    }
+
+    &::before {
+      content: '';
+      position: absolute;
+      bottom: 110%;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 6px 6px 0 6px;
+      border-style: solid;
+      border-color: $tip-bg transparent transparent transparent;
+      opacity: 0;
+      transition: all $tip-ease;
+    }
+
+    &:hover::after,
+    &:hover::before {
+      opacity: 1;
+    }
+  }
 }
