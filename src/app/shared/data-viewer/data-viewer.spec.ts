@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { DataItem } from '../renderers/data-renderer';
 import { DataSearch, DataSearchFilter, DataSort, DataViewer } from './data-viewer';
 import { applySearchHighlight, clearSearchHighlight } from './highlight';
@@ -46,6 +47,31 @@ function render(opts: RenderOpts) {
 
 const titleTexts = (el: HTMLElement) =>
   [...el.querySelectorAll('.item-title')].map((n) => n.textContent?.trim());
+
+/**
+ * 提供 mock 路由（供 URL `search=` 預填測試）：searchParam 為 search 參數值
+ * （null＝路由存在但無 search 參數、''＝空值）。僅設定本功能需要的 search／sort／src 輸入。
+ */
+function renderWithUrl(searchParam: string | null, opts: RenderOpts = {}) {
+  TestBed.configureTestingModule({
+    providers: [
+      {
+        provide: ActivatedRoute,
+        useValue: {
+          snapshot: {
+            queryParamMap: convertToParamMap(searchParam != null ? { search: searchParam } : {}),
+          },
+        },
+      },
+    ],
+  });
+  const fixture = TestBed.createComponent(DataViewer);
+  fixture.componentRef.setInput('src', opts.src ?? itemsData);
+  if (opts.search !== undefined) fixture.componentRef.setInput('search', opts.search);
+  if (opts.sort !== undefined) fixture.componentRef.setInput('sort', opts.sort);
+  fixture.detectChanges();
+  return { fixture, el: fixture.nativeElement as HTMLElement };
+}
 
 describe('DataViewer', () => {
   it('renders items sorted by the sort default (price asc)', () => {
@@ -148,6 +174,54 @@ describe('DataViewer', () => {
     expect(el.querySelector('.data-missing')).toBeTruthy();
     expect(el.textContent).toContain('找不到資料檔：collections/amadeus/dat/none.json');
     expect(el.querySelectorAll('.item').length).toBe(0);
+  });
+});
+
+describe('DataViewer URL search= 預填', () => {
+  it('搜尋設定存在且 URL 帶 search=：預填搜尋框並據以過濾清單', () => {
+    const { el } = renderWithUrl('B', { search: searchCfg });
+
+    const input = el.querySelector<HTMLInputElement>('input.search')!;
+    expect(input.value).toBe('B'); // 搜尋框預填 URL 參數值
+    expect(titleTexts(el)).toEqual(['B']); // name 部分比對 'B'：僅 B 命中
+    expect(el.querySelector('.count')?.textContent).toContain('符合 1 筆');
+  });
+
+  it('URL 帶 search= 但無搜尋設定：無搜尋框、不預填、清單不過濾', () => {
+    const { el } = renderWithUrl('B'); // 未設 search 輸入 → 無搜尋框
+
+    expect(el.querySelector('input.search')).toBeNull();
+    expect(titleTexts(el)).toEqual(['B', 'A', 'C']); // 來源順序、未被過濾
+    expect(el.querySelector('.count')?.textContent).not.toContain('符合');
+  });
+
+  it('搜尋設定存在但 URL 無 search 參數：搜尋框空、清單不過濾', () => {
+    const { el } = renderWithUrl(null, { search: searchCfg }); // 路由存在但無 search 參數
+
+    const input = el.querySelector<HTMLInputElement>('input.search')!;
+    expect(input.value).toBe('');
+    expect(titleTexts(el)).toEqual(['B', 'A', 'C']);
+  });
+
+  it('URL search= 為空字串：視同無參數，不預填', () => {
+    const { el } = renderWithUrl('', { search: searchCfg });
+
+    const input = el.querySelector<HTMLInputElement>('input.search')!;
+    expect(input.value).toBe('');
+    expect(titleTexts(el)).toEqual(['B', 'A', 'C']);
+  });
+
+  it('預填後使用者仍可編輯搜尋框（手動輸入接管，不被 URL 初值覆寫）', () => {
+    const { fixture, el } = renderWithUrl('B', { search: searchCfg });
+    expect(titleTexts(el)).toEqual(['B']); // 初始：預填 'B' 過濾結果
+
+    const input = el.querySelector<HTMLInputElement>('input.search')!;
+    input.value = 'A';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(input.value).toBe('A');
+    expect(titleTexts(el)).toEqual(['A']); // 手動輸入接管搜尋
   });
 });
 

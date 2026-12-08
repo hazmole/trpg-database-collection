@@ -7,11 +7,13 @@ import {
   Type,
   afterRenderEffect,
   computed,
+  inject,
   input,
   linkedSignal,
   signal,
   viewChild,
 } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { DataItem, DataRenderer } from '../renderers/data-renderer';
 import { resolveRenderer } from '../renderers/registry';
 import { applySearchHighlight } from './highlight';
@@ -170,6 +172,19 @@ export class DataViewer {
   /** 項目清單容器（搜尋命中標記的作用範圍）；字串查詢傳回 ElementRef 包裝 */
   private readonly itemsRef = viewChild<ElementRef<HTMLElement>>('items');
 
+  /**
+   * 路由（optional 注入：無 router 的場景——如獨立測試——為 null，URL `search=` 預填自動跳過）。
+   * 本元件非路由元件，注入的是最接近的上層路由（CollectionPage 的 `:name/**`），其
+   * queryParamMap 即當前 URL 的 query 參數。
+   */
+  private readonly route = inject(ActivatedRoute, { optional: true });
+
+  /**
+   * URL `search=` 參數的初值（讀一次路由 snapshot；''＝無參數或空值）。
+   * 僅用於搜尋框預填，不隨後續路由變動（需求的「自動填入」為初始化時一次性）。
+   */
+  private readonly urlSearch = this.route?.snapshot.queryParamMap.get('search') ?? '';
+
   constructor() {
     // 渲染後重新標示搜尋命中：afterRenderEffect 依賴 query／pageItems／error／renderer
     // 與 highlightTerms（搜尋詞值），任一變動（含排序、篩選、換頁、資料換檔、
@@ -195,8 +210,16 @@ export class DataViewer {
    * 搜尋關鍵字／排序欄位／是否昇順。
    * 排序兩項為 linkedSignal：初始與 sort 設定改變時跟隨設定
    * （default.key／default.order，省略則第一欄、asc），手動選取後接管。
+   *
+   * 搜尋關鍵字亦為 linkedSignal：搜尋設定存在（搜尋框顯示）且 URL 帶 `search=` 參數時，
+   * 初值取該參數值（預填搜尋框並據以過濾、標示命中）；此後手動輸入接管。source 用
+   * 「搜尋設定是否存在」的布林（穩定），故搜尋設定建成後不因參考變動而重觸，不覆寫
+   * 使用者輸入；無搜尋設定（或無 URL 參數）時初值為 ''，不預填也不過濾。
    */
-  protected readonly query = signal('');
+  protected readonly query = linkedSignal({
+    source: () => this.search() != null,
+    computation: (hasSearch) => (hasSearch && this.urlSearch !== '' ? this.urlSearch : ''),
+  });
   protected readonly sortKey = linkedSignal(
     () => this.sort()?.default?.key ?? this.sort()?.fields?.[0]?.key ?? '',
   );
