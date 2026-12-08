@@ -166,7 +166,6 @@ export class KamigakariItemWeaponsPage {
   protected readonly sortCfg: DataSort = {
     fields: [
       { key: 'cost', label: '價格' },
-      { key: 'requireText', label: '限制' },
     ],
     default: { key: 'cost', order: 'asc' },
   };

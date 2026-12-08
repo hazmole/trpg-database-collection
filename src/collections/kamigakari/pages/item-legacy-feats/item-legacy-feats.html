@@ -1,0 +1,18 @@
+<h1>神器能力</h1>
+<p>
+  神成神器自帶的特殊能力，依適用裝備分為武器、防具、裝飾與共通四類。
+</p>
+
+<app-select-tab
+  [tabs]="tabs"
+  [active]="activeTab()"
+  ariaLabel="追加效果＆神器能力分頁"
+  (activeChange)="selectTab($event)"
+/>
+
+<app-data-viewer
+  [src]="visibleItems()"
+  [loading]="files.isLoading()"
+  [error]="errorText()"
+  renderer="kamigakari_item"
+/>

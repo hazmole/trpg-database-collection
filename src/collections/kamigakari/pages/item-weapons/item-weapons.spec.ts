@@ -91,19 +91,12 @@ describe('KamigakariItemWeaponsPage 排序與搜尋', () => {
     expect(titleNames(el)).toEqual(['單手劍', '裸記錄']);
   });
 
-  it('排序欄提供價格／限制，切到限制欄不崩潰且顯示全部', async () => {
-    const { fixture, el } = await render(weapons, []);
+  it('排序欄僅提供價格欄位', async () => {
+    const { el } = await render(weapons, []);
     const select = el.querySelector<HTMLSelectElement>('.data-toolbar .sort select')!;
     expect([...select.querySelectorAll('option')].map((o) => o.textContent?.trim())).toEqual([
       '價格',
-      '限制',
     ]);
-
-    select.value = 'requireText';
-    select.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-
-    expect(titleNames(el).length).toBe(2);
   });
 
   it('搜尋框比對名稱過濾卡片', async () => {
