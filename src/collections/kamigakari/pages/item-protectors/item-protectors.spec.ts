@@ -44,8 +44,9 @@ async function render(
 const cardsOf = (el: HTMLElement) =>
   [...el.querySelectorAll<HTMLElement>('.item-kamigakari-item')];
 
+/** 形狀分頁＝第一排 app-select-tab（排除神器種類子分頁排） */
 const tabButtons = (el: HTMLElement) =>
-  [...el.querySelectorAll<HTMLButtonElement>('.select-tab button')];
+  [...el.querySelectorAll<HTMLButtonElement>('app-select-tab:not(.kind-tabs) .select-tab button')];
 
 /** 依道具名找卡（頁面預設照價格排序，不能照索引取卡） */
 const cardByName = (el: HTMLElement, name: string) => {
@@ -122,60 +123,66 @@ describe('KamigakariItemProtectorsPage 排序與搜尋', () => {
     expect(titleNames(el)).toEqual(['盾牌']);
   });
 });
-describe('KamigakariItemProtectorsPage 人造／神成神器複選篩選', () => {
+describe('KamigakariItemProtectorsPage 人造／神成神器子分頁', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  /** 點篩選按鈕（index：0＝人造神器、1＝神成神器） */
+  /** 點神器種類子分頁（index：0＝人造神器、1＝神成神器） */
   function clickKind(el: HTMLElement, fixture: { detectChanges: () => void }, index: number) {
-    [...el.querySelectorAll<HTMLButtonElement>('.kind-filter button')][index]!.click();
+    [...el.querySelectorAll<HTMLButtonElement>('.kind-tabs .select-tab button')][index]!.click();
     fixture.detectChanges();
   }
 
-  it('預設什麼都不選＝視同全選：鎧分頁顯示人造＋神成鎧（legacy-劍 不顯示）', async () => {
+  /** 目前.active 的神器種類子分頁文字 */
+  const activeKindLabel = (el: HTMLElement) =>
+    el.querySelector('.kind-tabs .select-tab button.active')?.textContent?.trim();
+
+  it('預設選擇人造神器：鎧分頁只顯示人造（神成鎧／劍／盾不顯示）', async () => {
     const { el } = await render();
 
-    // 鎧分頁照價格昇順：300＜800＜1000；盾牌／武勳之盾屬盾分頁、傳說之劍被過濾
-    expect(titleNames(el)).toEqual(['強化禮裝', '魔導禮裝', '閃耀神衣']);
-    expect(el.textContent).not.toContain('傳說之劍');
-    expect(el.textContent).not.toContain('盾牌');
-    expect(el.querySelector('.count')?.textContent).toContain('全 3 筆');
-    // 什麼都沒選：兩顆按鈕皆非 active
-    expect(el.querySelector('.kind-filter .active')).toBeNull();
-  });
-
-  it('單選：點人造神器只看人造、點神成神器只看神成（限鎧分頁）', async () => {
-    const { fixture, el } = await render();
-
-    clickKind(el, fixture, 0); // 人造神器
+    // 鎧分頁照價格昇順：300＜800；閃耀神衣屬神成子分頁、盾牌／武勳之盾屬盾分頁、傳說之劍被過濾
     expect(titleNames(el)).toEqual(['強化禮裝', '魔導禮裝']);
-    expect(el.querySelector('.count')?.textContent).toContain('全 2 筆');
-    expect([...el.querySelectorAll('.kind-filter button')][0]!.classList.contains('active')).toBe(true);
-
-    clickKind(el, fixture, 1); // 加選神成神器 → 兩項都選＝全顯
-    expect(titleNames(el).length).toBe(3);
-
-    clickKind(el, fixture, 0); // 取消人造 → 只剩神成神器
-    expect(titleNames(el)).toEqual(['閃耀神衣']);
+    expect(el.textContent).not.toContain('閃耀神衣');
     expect(el.textContent).not.toContain('傳說之劍');
     expect(el.textContent).not.toContain('盾牌');
+    expect(el.querySelector('.count')?.textContent).toContain('全 2 筆');
+    // 預設子分頁：人造神器 active
+    expect(activeKindLabel(el)).toBe('人造神器');
   });
 
-  it('取消最後一個選項＝什麼都不選，恢復全選顯示', async () => {
+  it('點擊切換神成神器：鎧分頁只顯示神成鎧', async () => {
     const { fixture, el } = await render();
 
-    clickKind(el, fixture, 0); // 人造神器
-    clickKind(el, fixture, 0); // 再點同一顆 → 取消
-    expect(titleNames(el).length).toBe(3);
-    expect(el.querySelector('.kind-filter .active')).toBeNull();
+    clickKind(el, fixture, 1); // 神成神器
+    expect(titleNames(el)).toEqual(['閃耀神衣']);
+    expect(el.querySelector('.count')?.textContent).toContain('全 1 筆');
+    expect(activeKindLabel(el)).toBe('神成神器');
+
+    clickKind(el, fixture, 0); // 切回人造神器
+    expect(titleNames(el)).toEqual(['強化禮裝', '魔導禮裝']);
+    expect(activeKindLabel(el)).toBe('人造神器');
   });
 
-  it('盾分頁：盾牌／裸記錄／武勳之盾（神成神器-盾 含持握欄）', async () => {
-    const { el } = await render(protectors, legacies, 'shield');
+  it('點擊已選子分頁不取消：恆維持一個選取', async () => {
+    const { fixture, el } = await render();
 
-    // 照價格昇順：''（裸記錄）＜200＜1000
-    expect(titleNames(el)).toEqual(['裸記錄', '盾牌', '武勳之盾']);
+    clickKind(el, fixture, 1); // 神成神器
+    clickKind(el, fixture, 1); // 再點同一顆 → 仍神成神器（必須選擇一項）
+    expect(titleNames(el)).toEqual(['閃耀神衣']);
+    expect(activeKindLabel(el)).toBe('神成神器');
+
+    clickKind(el, fixture, 0); // 切回人造神器
+    expect(titleNames(el)).toEqual(['強化禮裝', '魔導禮裝']);
+  });
+
+  it('盾分頁：預設人造顯示盾牌／裸記錄，切神成顯示武勳之盾（含持握欄）', async () => {
+    const { fixture, el } = await render(protectors, legacies, 'shield');
+
+    // 盾分頁預設人造神器：''（裸記錄）＜200（盾牌）；武勳之盾屬神成子分頁
+    expect(titleNames(el)).toEqual(['裸記錄', '盾牌']);
+    clickKind(el, fixture, 1); // 神成神器
+    expect(titleNames(el)).toEqual(['武勳之盾']);
     const card = cardByName(el, '武勳之盾');
     expect(card.querySelector('.tag')?.textContent?.trim()).toBe('神成神器-盾');
     expect(cellTexts(card)).toEqual(['筋力12', '單手', '-', '-1', '+2', '-', '1000G']);
@@ -205,18 +212,19 @@ describe('KamigakariItemProtectorsPage 人造／神成神器複選篩選', () =>
     ]);
   });
 
-  it('搜尋作用於目前分頁＋篩選結果（單選人造後神成神器卡無「閃耀」符合）', async () => {
+  it('搜尋作用於目前分頁＋子分頁結果（預設人造無「閃耀」符合，切神成後才搜得到）', async () => {
     const { fixture, el } = await render();
     const search = el.querySelector<HTMLInputElement>('.data-toolbar .search')!;
 
     search.value = '閃耀';
     search.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    expect(titleNames(el)).toEqual(['閃耀神衣']); // 全選狀態下兩類都搜得到
-
-    clickKind(el, fixture, 0); // 單選人造神器 → 「閃耀」無符合
-    expect(cardsOf(el).length).toBe(0);
+    expect(cardsOf(el).length).toBe(0); // 預設人造神器子分頁：無符合
     expect(el.querySelector('.count')?.textContent).toContain('符合 0 筆');
+
+    clickKind(el, fixture, 1); // 切到神成神器子分頁 → 「閃耀」符合
+    expect(titleNames(el)).toEqual(['閃耀神衣']);
+    expect(el.querySelector('.count')?.textContent).toContain('符合 1 筆');
   });
 });
 describe('KamigakariItemProtectorsPage 渲染器防具卡面', () => {

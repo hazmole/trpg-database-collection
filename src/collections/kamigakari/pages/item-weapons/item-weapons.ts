@@ -5,7 +5,7 @@ import { DataSearch, DataSort, DataViewer } from '../../../../app/shared/data-vi
 import { SelectTab, SelectTabItem } from '../../../../app/shared/select-tab/select-tab';
 import { kamigakariItemEquipText } from '../../renderers/item/item';
 
-/** 神成神器檔只取武器類列（與人造神器以篩選切換並陳） */
+/** 神成神器檔只取武器類列（與人造神器以子分頁切換並陳） */
 const LEGACY_WEAPON_TYPES = new Set([
   'legacy-劍',
   'legacy-槍',
@@ -29,22 +29,50 @@ const WEAPON_TAB_KEYS: Record<string, string> = {
 const isLegacy = (item: Record<string, unknown>) =>
   String(item['type'] ?? '').startsWith('legacy-');
 
+/** type 首段為 upgrade＝武器追加效果（「追加效果」子分頁的資料來源，自原 weapon-upgrades 頁合并） */
+const isUpgrade = (item: Record<string, unknown>) =>
+  String(item['type'] ?? '').startsWith('upgrade-');
+
 /** require 陣列→單欄文字（僅供排序／搜尋；渲染器仍讀原始 require 逐列呈現） */
 function requireText(value: unknown): string {
   if (!Array.isArray(value)) return '';
   return value.map((r) => String(r ?? '')).join('、');
 }
 
+/** 非賣品（cost '-'）的價格排序哨兵：視同最高價，價格排序時落在所有實際價格之後 */
+const NO_PRICE = Number.POSITIVE_INFINITY;
+
 /**
- * Kamigakari 武器頁：骨架自行呈現並自行讀檔（dat/items-weapon.json），
- * 清單呈現交 app-data-viewer（渲染器 kamigakari_item，weapon 走限制／持握／命中發動／傷害／行動值／價格＋屬性標籤與效果分支）。
- * 依 type 末段分頁劍／槍／斧／錘／射擊／魔法（人造與神成同歸一頁）；當前分頁以 URL query 參數 `t` 記錄，
- * 無參數或參數找不到對應分頁時回到第一個分頁（劍）。
- * 另讀 dat/items-legacy.json，只取 type＝legacy-劍／槍／斧／錘／射擊／魔法 的列（神成神器類武器）一併顯示；
- * 提供「人造神器／神成神器」複選篩選（legacy- 分類＝神成神器，其餘＝人造神器）：
- * 點擊已選選項會取消選取，全部取消（什麼都不選）視同全選、顯示目前分頁的所有項目。
- * 提供排序（價格／限制）與搜尋（名稱／限制／持握／效果）：預設價格由低至高，作用於目前分頁＋篩選結果。
- * require 原始值為陣列、equip 原始值為英文代碼，頁面補中文 requireText／equipText 欄供排序與搜尋比對（渲染器不受影響）。
+ * 價格排序鍵：數字原樣；可解析字串轉數字；'-'（非賣品）取哨兵排最後；
+ * 缺值／空值取 -∞ 排最前（與 data-viewer 對缺價格照空字串比較的原有行為一致）。
+ */
+function sortCostOf(item: Record<string, unknown>): number {
+  const cost = item['cost'];
+  if (typeof cost === 'number') return cost;
+  if (typeof cost === 'string') {
+    const text = cost.trim();
+    if (text === '') return Number.NEGATIVE_INFINITY;
+    const parsed = Number(text);
+    if (Number.isFinite(parsed)) return parsed;
+    return NO_PRICE;
+  }
+  return Number.NEGATIVE_INFINITY;
+}
+
+/**
+ * Kamigakari 武器頁：骨架自行呈現並自行讀檔
+ * （dat/items-weapon.json＋dat/items-legacy.json＋dat/items-weapon-upgrade.json），
+ * 清單呈現交 app-data-viewer（渲染器 kamigakari_item：weapon 走限制／持握／命中發動／傷害／行動值／價格＋屬性標籤與效果分支、
+ * legacy 走神成神器分支、upgrade 走效果值＋價格＋效果分支）。
+ * 依 type 末段分頁劍／槍／斧／錘／射擊／魔法（人造、神成與追加效果皆依形狀同歸一頁）；
+ * 當前分頁以 URL query 參數 `t` 記錄，無參數或參數找不到對應分頁時回到第一個分頁（劍）。
+ * 另讀 dat/items-legacy.json，只取 type＝legacy-劍／槍／斧／錘／射擊／魔法 的列（神成神器類武器）一併顯示。
+ * 提供「人造神器／神成神器／追加效果」三子分頁：預設選擇人造神器、必須選擇一項
+ * （點擊已選子分頁不取消），點擊另一子分頁切換。人造／神成依 type 首段過濾（legacy-＝神成，其餘＝人造）；
+ * 追加效果顯示 dat/items-weapon-upgrade.json 中當前形狀的列（自原 weapon-upgrades 頁合并而來）。
+ * 提供排序（價格／效果值）與搜尋（名稱／限制／持握／效果）：價格預設由低至高、非賣品（'-'）排最後，作用於目前分頁＋子分頁結果。
+ * require 原始值為陣列、equip 原始值為英文代碼，頁面補中文 requireText／equipText 欄供排序與搜尋比對（渲染器不受影響）；
+ * 價格排序採 sortCost 排序鍵（數字原樣、'-' 取哨兵、缺值排最前）。
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -62,7 +90,11 @@ export class KamigakariItemWeaponsPage {
   private readonly router = inject(Router);
 
   /** 資料檔（相對 collections/{name}/；多檔依序合併） */
-  private readonly srcFiles = ['dat/items-weapon.json', 'dat/items-legacy.json'];
+  private readonly srcFiles = [
+    'dat/items-weapon.json',
+    'dat/items-legacy.json',
+    'dat/items-weapon-upgrade.json',
+  ];
 
   private readonly dataFiles = inject(DataFilesService);
 
@@ -95,36 +127,54 @@ export class KamigakariItemWeaponsPage {
     return t != null && tabs.some((tab) => tab.key === t) ? t : (tabs[0]?.key ?? '');
   });
 
-  /** 神成神器檔只取武器類列，其餘 legacy-*（防具／裝飾）不屬本頁 */
+  /** 武器池：人造＋神成武器類列（排除追加效果與非武器類的 legacy-* 防具／裝飾） */
   protected readonly items = computed(() =>
     (this.files.value() ?? []).filter(
-      (item) => !isLegacy(item) || LEGACY_WEAPON_TYPES.has(String(item['type'])),
+      (item) =>
+        !isUpgrade(item) && (!isLegacy(item) || LEGACY_WEAPON_TYPES.has(String(item['type']))),
     ),
   );
 
-  /** 人造神器／神成神器複選篩選（空集合＝什麼都不選，視同全選顯示全部） */
-  protected readonly selectedKinds = signal<ReadonlySet<'人造神器' | '神成神器'>>(new Set());
+  /** 追加效果池：type 為 upgrade-* 的列（原 weapon-upgrades 頁的資料） */
+  protected readonly upgradeItems = computed(() =>
+    (this.files.value() ?? []).filter((item) => isUpgrade(item)),
+  );
 
-  /** 點擊選項切換選取：已選則取消、未選則加入（可同時選兩項＝全選） */
-  protected toggleKind(kind: '人造神器' | '神成神器'): void {
-    this.selectedKinds.update((selected) => {
-      const next = new Set(selected);
-      if (next.has(kind)) {
-        next.delete(kind);
-      } else {
-        next.add(kind);
-      }
-      return next;
-    });
+  /** 子分頁清單：固定人造神器／神成神器／追加效果三頁 */
+  protected readonly subTabs: SelectTabItem[] = [
+    { key: '人造神器', label: '人造神器' },
+    { key: '神成神器', label: '神成神器' },
+    { key: '追加效果', label: '追加效果' },
+  ];
+
+  /** 當前子分頁：預設人造神器、必須選擇一項（無法取消選取），點擊另一項切換 */
+  protected readonly activeSubTab = signal<'人造神器' | '神成神器' | '追加效果'>('人造神器');
+
+  /** 點擊子分頁切換（點目前子分頁不成立即無效；僅接受三個固定 key） */
+  protected selectSubTab(sub: string): void {
+    if (sub === '人造神器' || sub === '神成神器' || sub === '追加效果') {
+      this.activeSubTab.set(sub);
+    }
   }
 
-  /** 項目＋限制／持握單欄文字＋神器種類欄（僅供排序／搜尋／篩選；卡片呈現由 renderer 讀原始欄位） */
+  /** 武器視圖項目：＋限制／持握單欄文字＋神器種類欄＋sortCost（僅供排序／搜尋／篩選；卡片呈現由 renderer 讀原始欄位） */
   protected readonly viewItems = computed(() =>
     this.items().map((item) => ({
       ...item,
       requireText: requireText(item['require']),
       equipText: kamigakariItemEquipText(item['equip']),
+      sortCost: sortCostOf(item),
       artifactKind: isLegacy(item) ? '神成神器' : '人造神器',
+    })),
+  );
+
+  /** 追加效果視圖項目：＋空限制／持握欄（與武器搜尋欄位對齊）＋sortCost；無神器種類欄（以 isUpgrade 過濾） */
+  protected readonly upgradeViewItems = computed(() =>
+    this.upgradeItems().map((item) => ({
+      ...item,
+      requireText: '',
+      equipText: '',
+      sortCost: sortCostOf(item),
     })),
   );
 
@@ -135,16 +185,17 @@ export class KamigakariItemWeaponsPage {
     return WEAPON_TAB_KEYS[suffix] ?? this.tabs[0]!.key;
   }
 
-  /** 顯示清單＝目前分頁∩神器篩選（未選任何種類＝全選；搜尋／排序由 data-viewer 在此清單上作用） */
+  /** 顯示清單＝目前分頁∩目前子分頁（搜尋／排序由 data-viewer 在此清單上作用）：
+   *  追加效果子分頁顯示當前形狀的追加效果列；人造／神成依神器種類欄過濾 */
   protected readonly visibleItems = computed(() => {
     const tab = this.activeTab();
-    const selected = this.selectedKinds();
-    return this.viewItems().filter((item) => {
-      if (this.typeTab(item) !== tab) return false;
-      return (
-        selected.size === 0 || selected.has(item['artifactKind'] as '人造神器' | '神成神器')
-      );
-    });
+    const sub = this.activeSubTab();
+    if (sub === '追加效果') {
+      return this.upgradeViewItems().filter((item) => this.typeTab(item) === tab);
+    }
+    return this.viewItems().filter(
+      (item) => this.typeTab(item) === tab && item['artifactKind'] === sub,
+    );
   });
 
   /** 選擇分頁 → 更新 URL 參數 t={tab}（合併保留其他參數；瀏覽器前進／后退同步） */
@@ -165,8 +216,9 @@ export class KamigakariItemWeaponsPage {
   };
   protected readonly sortCfg: DataSort = {
     fields: [
-      { key: 'cost', label: '價格' },
+      { key: 'sortCost', label: '價格' },
+      { key: 'value', label: '效果值' },
     ],
-    default: { key: 'cost', order: 'asc' },
+    default: { key: 'sortCost', order: 'asc' },
   };
 }

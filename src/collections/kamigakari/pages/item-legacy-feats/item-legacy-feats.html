@@ -6,7 +6,7 @@
 <app-select-tab
   [tabs]="tabs"
   [active]="activeTab()"
-  ariaLabel="追加效果＆神器能力分頁"
+  ariaLabel="神器能力分頁"
   (activeChange)="selectTab($event)"
 />
 
@@ -15,4 +15,5 @@
   [loading]="files.isLoading()"
   [error]="errorText()"
   renderer="kamigakari_item"
+  [search]="searchCfg"
 />

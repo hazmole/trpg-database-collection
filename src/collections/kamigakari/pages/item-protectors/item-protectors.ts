@@ -4,7 +4,7 @@ import { DataFilesService, describeDataError } from '../../../../app/services/da
 import { DataSearch, DataSort, DataViewer } from '../../../../app/shared/data-viewer/data-viewer';
 import { SelectTab, SelectTabItem } from '../../../../app/shared/select-tab/select-tab';
 
-/** 神成神器檔只取鎧／盾類列（與人造神器以篩選切換並陳） */
+/** 神成神器檔只取鎧／盾類列（與人造神器以子分頁切換並陳） */
 const LEGACY_PROTECTOR_TYPES = new Set(['legacy-鎧', 'legacy-盾']);
 
 /** type 首段為 legacy＝神成神器（其餘＝人造神器） */
@@ -23,9 +23,9 @@ function requireText(value: unknown): string {
  * 依 type 末段分頁鎧／盾（人造與神成同歸一頁）；當前分頁以 URL query 參數 `t` 記錄，
  * 無參數或參數找不到對應分頁時回到第一個分頁（鎧）。
  * 另讀 dat/items-legacy.json，只取 type＝legacy-鎧／legacy-盾 的列（神成神器類防具）一併顯示；
- * 提供「人造神器／神成神器」複選篩選（legacy- 分類＝神成神器，其餘＝人造神器）：
- * 點擊已選選項會取消選取，全部取消（什麼都不選）視同全選、顯示目前分頁的所有項目。
- * 提供排序（價格／限制）與搜尋（名稱／限制／效果）：預設價格由低至高，作用於目前分頁＋篩選結果。
+ * 提供「人造神器／神成神器」子分頁（legacy- 分類＝神成神器，其餘＝人造神器）：
+ * 預設選擇人造神器、必須選擇一項（點擊已選子分頁不取消），點擊另一子分頁切換，只顯示當前子分頁種類的項目。
+ * 提供排序（價格）與搜尋（名稱／限制／效果）：預設價格由低至高，作用於目前分頁＋子分頁結果。
  * require 原始值為陣列，頁面補一欄中文 requireText 供排序與搜尋比對（渲染器不受影響）。
  */
 @Component({
@@ -80,20 +80,20 @@ export class KamigakariItemProtectorsPage {
     ),
   );
 
-  /** 人造神器／神成神器複選篩選（空集合＝什麼都不選，視同全選顯示全部） */
-  protected readonly selectedKinds = signal<ReadonlySet<'人造神器' | '神成神器'>>(new Set());
+  /** 神器種類子分頁：固定人造神器／神成神器兩頁 */
+  protected readonly kindTabs: SelectTabItem[] = [
+    { key: '人造神器', label: '人造神器' },
+    { key: '神成神器', label: '神成神器' },
+  ];
 
-  /** 點擊選項切換選取：已選則取消、未選則加入（可同時選兩項＝全選） */
-  protected toggleKind(kind: '人造神器' | '神成神器'): void {
-    this.selectedKinds.update((selected) => {
-      const next = new Set(selected);
-      if (next.has(kind)) {
-        next.delete(kind);
-      } else {
-        next.add(kind);
-      }
-      return next;
-    });
+  /** 當前神器種類子分頁：預設人造神器、必須選擇一項（無法取消選取），點擊另一項切換 */
+  protected readonly activeKind = signal<'人造神器' | '神成神器'>('人造神器');
+
+  /** 點擊子分頁切換種類（點目前子分頁不成立即無效；僅接受兩個固定 key） */
+  protected selectKind(kind: string): void {
+    if (kind === '人造神器' || kind === '神成神器') {
+      this.activeKind.set(kind);
+    }
   }
 
   /** 項目＋限制單欄文字＋神器種類欄（僅供排序／搜尋／篩選；卡片呈現由 renderer 讀原始欄位） */
@@ -111,16 +111,13 @@ export class KamigakariItemProtectorsPage {
     return type.slice(type.lastIndexOf('-') + 1) === '盾' ? 'shield' : 'armor';
   }
 
-  /** 顯示清單＝目前分頁∩神器篩選（未選任何種類＝全選；搜尋／排序由 data-viewer 在此清單上作用） */
+  /** 顯示清單＝目前分頁∩目前神器子分頁（搜尋／排序由 data-viewer 在此清單上作用） */
   protected readonly visibleItems = computed(() => {
     const tab = this.activeTab();
-    const selected = this.selectedKinds();
-    return this.viewItems().filter((item) => {
-      if (this.typeTab(item) !== tab) return false;
-      return (
-        selected.size === 0 || selected.has(item['artifactKind'] as '人造神器' | '神成神器')
-      );
-    });
+    const kind = this.activeKind();
+    return this.viewItems().filter(
+      (item) => this.typeTab(item) === tab && item['artifactKind'] === kind,
+    );
   });
 
   /** 選擇分頁 → 更新 URL 參數 t={tab}（合併保留其他參數；瀏覽器前進／后退同步） */

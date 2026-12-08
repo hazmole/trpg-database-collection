@@ -19,18 +19,33 @@ const legacies = [
   { type: 'legacy-鎧', name: '閃耀神衣', require: [], evd: -1, spd: -1, phyArmor: 3, mgcArmor: 1, cost: 1000, effect: '無' },
 ];
 
+/** 追加效果資料樁（items-weapon-upgrade.json）：劍兩筆（800／1500）＋魔法兩筆（600＋非賣品 '-'） */
+const upgrades = [
+  { type: 'upgrade-劍', name: '焰之刃', value: 5, cost: 800, effect: '命中時［火傷］+1。' },
+  { type: 'upgrade-劍', name: '破邪之刃', value: 2, cost: 1500, effect: '此［武器］的［物D］+3。' },
+  { type: 'upgrade-魔法', name: '魔彈追加', value: 3, cost: 600, effect: '此［武器］的［魔D］+1。' },
+  { type: 'upgrade-魔法', name: '魔導增幅', value: '-', cost: '-', effect: '此［武器］的［魔D］+2。' },
+];
+
 /** queryMap 由 CollectionPage 轉傳，測試直接以 input 給入（t 為分頁參數；無參數＝劍分頁） */
 async function render(
   data: Record<string, unknown>[] = weapons,
   legacy: Record<string, unknown>[] = legacies,
   tab?: string,
+  upgrade: Record<string, unknown>[] = upgrades,
 ) {
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (url: string | URL | Request) => ({
-      ok: true,
-      json: async () => (String(url).includes('items-legacy') ? legacy : data),
-    })),
+    vi.fn(async (url: string | URL | Request) => {
+      const u = String(url);
+      // 注意：items-weapon-upgrade 須先於 items-weapon 檢查（前者 URL 含後者子字串）
+      const body = u.includes('items-weapon-upgrade')
+        ? upgrade
+        : u.includes('items-legacy')
+          ? legacy
+          : data;
+      return { ok: true, json: async () => body };
+    }),
   );
   TestBed.configureTestingModule({ providers: [provideRouter([])] });
   const fixture = TestBed.createComponent(KamigakariItemWeaponsPage);
@@ -45,8 +60,23 @@ async function render(
 const cardsOf = (el: HTMLElement) =>
   [...el.querySelectorAll<HTMLElement>('.item-kamigakari-item')];
 
+/** 形狀分頁＝第一排 app-select-tab（排除子分頁排） */
 const tabButtons = (el: HTMLElement) =>
-  [...el.querySelectorAll<HTMLButtonElement>('.select-tab button')];
+  [...el.querySelectorAll<HTMLButtonElement>('app-select-tab:not(.sub-tabs) .select-tab button')];
+
+/** 子分頁按鈕（人造神器／神成神器／追加效果） */
+const subTabButtons = (el: HTMLElement) =>
+  [...el.querySelectorAll<HTMLButtonElement>('.sub-tabs .select-tab button')];
+
+/** 點子分頁（index：0＝人造神器、1＝神成神器、2＝追加效果） */
+function clickSubTab(el: HTMLElement, fixture: { detectChanges: () => void }, index: number) {
+  subTabButtons(el)[index]!.click();
+  fixture.detectChanges();
+}
+
+/** 目前 .active 的子分頁文字 */
+const activeSubTabLabel = (el: HTMLElement) =>
+  el.querySelector('.sub-tabs .select-tab button.active')?.textContent?.trim();
 
 /** 依武器名找卡（頁面預設照價格排序，不能照索引取卡） */
 const cardByName = (el: HTMLElement, name: string) => {
@@ -65,6 +95,12 @@ const titleNames = (el: HTMLElement) =>
 const cellTexts = (card: HTMLElement) =>
   [...card.querySelectorAll<HTMLElement>('.BlockCell')].map(
     (cell) => cell.children[1]?.textContent?.trim() ?? '',
+  );
+
+/** 效果列文字 */
+const effectLines = (card: HTMLElement) =>
+  [...card.querySelectorAll<HTMLElement>('.effect-line')].map(
+    (l) => l.textContent?.trim() ?? '',
   );
 
 describe('KamigakariItemWeaponsPage 排序與搜尋', () => {
@@ -91,12 +127,35 @@ describe('KamigakariItemWeaponsPage 排序與搜尋', () => {
     expect(titleNames(el)).toEqual(['單手劍', '裸記錄']);
   });
 
-  it('排序欄僅提供價格欄位', async () => {
+  it('排序欄提供價格／效果值', async () => {
     const { el } = await render(weapons, []);
     const select = el.querySelector<HTMLSelectElement>('.data-toolbar .sort select')!;
     expect([...select.querySelectorAll('option')].map((o) => o.textContent?.trim())).toEqual([
       '價格',
+      '效果值',
     ]);
+  });
+
+  it('切到效果值昇順重新排列（追加效果子分頁）', async () => {
+    const { fixture, el } = await render();
+    const select = el.querySelector<HTMLSelectElement>('.data-toolbar .sort select')!;
+
+    clickSubTab(el, fixture, 2); // 追加效果子分頁（劍形）
+    select.value = 'value';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    // 效果值昇順：破邪之刃 2 ＜ 焰之刃 5
+    expect(titleNames(el)).toEqual(['◇破邪之刃', '焰之刃']);
+  });
+
+  it('價格排序時非賣品（cost \'－\'）排最後（追加效果子分頁、魔法分頁）', async () => {
+    const { fixture, el } = await render(weapons, [], 'magic');
+
+    clickSubTab(el, fixture, 2); // 追加效果子分頁
+
+    // 魔法分頁：魔彈追加 600 在前，魔導增幅 cost '-' → 排序鍵取哨兵值排最後
+    expect(titleNames(el)).toEqual(['魔彈追加', '魔導增幅']);
   });
 
   it('搜尋框比對名稱過濾卡片', async () => {
@@ -134,59 +193,98 @@ describe('KamigakariItemWeaponsPage 排序與搜尋', () => {
 
     expect(titleNames(el)).toEqual(['魔杖']);
   });
+
+  it('搜尋作用於目前子分頁：追加效果子分頁比對名稱與效果', async () => {
+    const { fixture, el } = await render();
+
+    clickSubTab(el, fixture, 2); // 追加效果子分頁
+    const search = el.querySelector<HTMLInputElement>('.data-toolbar .search')!;
+
+    // 「火傷」只出現在焰之刃的效果
+    search.value = '火傷';
+    search.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(titleNames(el)).toEqual(['焰之刃']);
+    expect(el.querySelector('.count')?.textContent).toContain('符合 1 筆');
+  });
 });
-describe('KamigakariItemWeaponsPage 人造／神成神器複選篩選', () => {
+describe('KamigakariItemWeaponsPage 子分頁（人造／神成／追加效果）', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  /** 點篩選按鈕（index：0＝人造神器、1＝神成神器） */
-  function clickKind(el: HTMLElement, fixture: { detectChanges: () => void }, index: number) {
-    [...el.querySelectorAll<HTMLButtonElement>('.kind-filter button')][index]!.click();
-    fixture.detectChanges();
-  }
-
-  it('預設什麼都不選＝視同全選：劍分頁顯示人造＋神成劍（legacy-鎧 不顯示）', async () => {
+  it('預設選擇人造神器：劍分頁只顯示人造（神成劍／魔法／追加效果不顯示）', async () => {
     const { el } = await render();
 
-    // 劍分頁照價格昇順：''（裸記錄）＜500＜2000；原初之杖屬魔法分頁、閃耀神衣被過濾
-    expect(titleNames(el)).toEqual(['裸記錄', '單手劍', '傳說之劍']);
+    // 劍分頁照價格昇順：''（裸記錄）＜500；傳說之劍屬神成子分頁、原初之杖屬魔法分頁、閃耀神衣被過濾；追加效果不混入人造
+    expect(titleNames(el)).toEqual(['裸記錄', '單手劍']);
     expect(el.textContent).not.toContain('閃耀神衣');
     expect(el.textContent).not.toContain('原初之杖');
-    expect(el.querySelector('.count')?.textContent).toContain('全 3 筆');
-    // 什麼都沒選：兩顆按鈕皆非 active
-    expect(el.querySelector('.kind-filter .active')).toBeNull();
-  });
-
-  it('單選：點人造神器只看人造、點神成神器只看神成（限劍分頁）', async () => {
-    const { fixture, el } = await render();
-
-    clickKind(el, fixture, 0); // 人造神器
-    expect(titleNames(el)).toEqual(['裸記錄', '單手劍']);
+    expect(el.textContent).not.toContain('傳說之劍');
+    expect(el.textContent).not.toContain('焰之刃');
     expect(el.querySelector('.count')?.textContent).toContain('全 2 筆');
-    expect([...el.querySelectorAll('.kind-filter button')][0]!.classList.contains('active')).toBe(true);
-
-    clickKind(el, fixture, 1); // 加選神成神器 → 兩項都選＝全顯
-    expect(titleNames(el).length).toBe(3);
-
-    clickKind(el, fixture, 0); // 取消人造 → 只剩神成神器
-    expect(titleNames(el)).toEqual(['傳說之劍']);
-    expect(el.textContent).not.toContain('閃耀神衣');
+    // 預設子分頁：人造神器 active；預設頁面說明：劍形狀
+    expect(activeSubTabLabel(el)).toBe('人造神器');
+    expect(el.querySelector('h1')?.textContent?.trim()).toBe('肉搏武器／形狀：劍');
   });
 
-  it('取消最後一個選項＝什麼都不選，恢復全選顯示', async () => {
+  it('點擊切換追加效果：劍分頁顯示追加效果列（預設照價格昇順），頁面說明切換為追加效果', async () => {
     const { fixture, el } = await render();
 
-    clickKind(el, fixture, 0); // 人造神器
-    clickKind(el, fixture, 0); // 再點同一顆 → 取消
-    expect(titleNames(el).length).toBe(3);
-    expect(el.querySelector('.kind-filter .active')).toBeNull();
+    clickSubTab(el, fixture, 2); // 追加效果
+    expect(titleNames(el)).toEqual(['焰之刃', '◇破邪之刃']);
+    expect(el.querySelector('.count')?.textContent).toContain('全 2 筆');
+    expect(activeSubTabLabel(el)).toBe('追加效果');
+    expect(el.querySelector('h1')?.textContent?.trim()).toBe('追加效果');
+
+    clickSubTab(el, fixture, 0); // 切回人造神器 → 恢復武器列
+    expect(titleNames(el)).toEqual(['裸記錄', '單手劍']);
+    expect(el.querySelector('h1')?.textContent?.trim()).toBe('肉搏武器／形狀：劍');
+  });
+
+  it('追加效果子分頁隨形狀分頁：魔法分頁顯示魔法追加效果（非賣品排最後）', async () => {
+    const { fixture, el } = await render(weapons, [], 'magic');
+
+    clickSubTab(el, fixture, 2); // 追加效果子分頁（魔法形）
+    expect(titleNames(el)).toEqual(['魔彈追加', '魔導增幅']);
+    expect(el.querySelector('.count')?.textContent).toContain('全 2 筆');
+  });
+
+  it('點擊切換神成神器：只顯示神成劍（legacy-鎧 仍被過濾）', async () => {
+    const { fixture, el } = await render();
+
+    clickSubTab(el, fixture, 1); // 神成神器
+    expect(titleNames(el)).toEqual(['傳說之劍']);
+    expect(el.querySelector('.count')?.textContent).toContain('全 1 筆');
+    expect(activeSubTabLabel(el)).toBe('神成神器');
+
+    clickSubTab(el, fixture, 0); // 切回人造神器
+    expect(titleNames(el)).toEqual(['裸記錄', '單手劍']);
+    expect(activeSubTabLabel(el)).toBe('人造神器');
+  });
+
+  it('點擊已選子分頁不取消：恆維持一個選取', async () => {
+    const { fixture, el } = await render();
+
+    clickSubTab(el, fixture, 1); // 神成神器
+    clickSubTab(el, fixture, 1); // 再點同一顆 → 仍神成神器（必須選擇一項）
+    expect(titleNames(el)).toEqual(['傳說之劍']);
+    expect(activeSubTabLabel(el)).toBe('神成神器');
+
+    clickSubTab(el, fixture, 2); // 追加效果
+    clickSubTab(el, fixture, 2); // 再點同一顆 → 仍追加效果
+    expect(titleNames(el)).toEqual(['焰之刃', '◇破邪之刃']);
+    expect(activeSubTabLabel(el)).toBe('追加效果');
+
+    clickSubTab(el, fixture, 0); // 切回人造神器
+    expect(titleNames(el)).toEqual(['裸記錄', '單手劍']);
   });
 
   it('神成神器卡：主題／標籤／欄位卡照 renderer 格式＋展開神器能力按鈕', async () => {
     const { fixture, el } = await render();
 
-    clickKind(el, fixture, 1); // 神成神器
+    clickSubTab(el, fixture, 1); // 神成神器
 
     const card = cardByName(el, '傳說之劍');
     expect(card.classList.contains('weapon')).toBe(true);
@@ -207,18 +305,49 @@ describe('KamigakariItemWeaponsPage 人造／神成神器複選篩選', () => {
     ]);
   });
 
-  it('搜尋作用於目前分頁＋篩選結果（單選人造後神成神器卡無「傳說」符合）', async () => {
+  it('搜尋作用於目前分頁＋子分頁結果（預設人造無「傳說」符合，切神成後才搜得到）', async () => {
     const { fixture, el } = await render();
     const search = el.querySelector<HTMLInputElement>('.data-toolbar .search')!;
 
     search.value = '傳說';
     search.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    expect(titleNames(el)).toEqual(['傳說之劍']); // 全選狀態下兩類都搜得到
-
-    clickKind(el, fixture, 0); // 單選人造神器 → 「傳說」無符合
-    expect(cardsOf(el).length).toBe(0);
+    expect(cardsOf(el).length).toBe(0); // 預設人造神器子分頁：無符合
     expect(el.querySelector('.count')?.textContent).toContain('符合 0 筆');
+
+    clickSubTab(el, fixture, 1); // 切到神成神器子分頁 → 「傳說」符合
+    expect(titleNames(el)).toEqual(['傳說之劍']);
+    expect(el.querySelector('.count')?.textContent).toContain('符合 1 筆');
+  });
+});
+describe('KamigakariItemWeaponsPage 追加效果卡面', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('追加效果卡：標籤／◇前綴／效果值＋價格欄／效果列（劍分頁＋追加效果子分頁）', async () => {
+    const { fixture, el } = await render();
+
+    clickSubTab(el, fixture, 2); // 追加效果
+
+    const card = cardByName(el, '破邪之刃');
+    expect(card.querySelector('.tag')?.textContent?.trim()).toBe('追加效果-劍');
+    // value 2 ≤ 2 整數 → ◇前綴
+    expect(card.querySelector('.title')?.textContent?.trim()).toBe('◇破邪之刃');
+    // 效果值＋價格（cost 整數 → G 後綴）
+    expect(cellTexts(card)).toEqual(['2', '1500G']);
+    expect(effectLines(card)).toEqual(['此［武器］的［物D］+3。']);
+  });
+
+  it('value／cost 為 "-" 的追加效果卡：原樣顯示、價格「非賣品」（魔法分頁＋追加效果子分頁）', async () => {
+    const { fixture, el } = await render(weapons, [], 'magic');
+
+    clickSubTab(el, fixture, 2); // 追加效果
+
+    const card = cardByName(el, '魔導增幅');
+    // '-' 非整數 → 無◇前綴
+    expect(card.querySelector('.title')?.textContent?.trim()).toBe('魔導增幅');
+    expect(cellTexts(card)).toEqual(['-', '非賣品']);
   });
 });
 describe('KamigakariItemWeaponsPage 渲染器武器卡面', () => {

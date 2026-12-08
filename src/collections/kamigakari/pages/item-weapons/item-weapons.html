@@ -5,14 +5,23 @@
   (activeChange)="selectTab($event)"
 />
 
-@if (activeTab() == "sword") {
+@if (activeSubTab() == "追加效果") {
+  <h1>追加效果</h1>
+  <p>
+    人造神器可以透過［武裝系統］，消耗特定數量的［G］或［素材］來獲得［追加效果］，提升武器的性能。<br>
+    不同［形狀］底下定義有不同的［追加效果］，且這些［追加效果］只能附加在該［形狀］的武器上。
+  </p>
+  <p>
+    名稱附有◇的［追加效果］，僅限在［起始創角］階段，讓其中一個已購買的［武器］自動取得一個。
+  </p>
+} @else if (activeTab() == "sword") {
   <h1>肉搏武器／形狀：劍</h1>
   <p>
     最正統的白刃戰專用人造神器。<br>
     透過讓靈力滲透進刀身，能將任何物體連同其概念一同斬斷。
   </p>
 } @else if (activeTab() == "spear") {
-  <h1>肉搏武器／形狀：劍</h1>
+  <h1>肉搏武器／形狀：槍</h1>
   <p>
     易於操作的槍型人造神器。<br>
     雖然屬於白刃戰武器，卻擁有擅長進行遠距離或廣範圍攻擊的優點，缺點是威力略遜一籌。
@@ -41,21 +50,13 @@
   </p>
 }
 
-<div class="kind-filter" role="group" aria-label="神器種類篩選（可複選，全不選＝顯示全部）">
-  <div style="font-weight: bold; align-self: center;">篩選器：</div>
-  <button
-    type="button"
-    [class.active]="selectedKinds().has('人造神器')"
-    [attr.aria-pressed]="selectedKinds().has('人造神器')"
-    (click)="toggleKind('人造神器')"
-  >人造神器</button>
-  <button
-    type="button"
-    [class.active]="selectedKinds().has('神成神器')"
-    [attr.aria-pressed]="selectedKinds().has('神成神器')"
-    (click)="toggleKind('神成神器')"
-  >神成神器</button>
-</div>
+<app-select-tab
+  class="sub-tabs"
+  [tabs]="subTabs"
+  [active]="activeSubTab()"
+  ariaLabel="子分頁"
+  (activeChange)="selectSubTab($event)"
+/>
 
 <app-data-viewer
   [src]="visibleItems()"

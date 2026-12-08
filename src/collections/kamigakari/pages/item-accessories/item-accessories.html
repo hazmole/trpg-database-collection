@@ -7,21 +7,13 @@
 要注意的是，同一個角色不能重複［裝備］相同［部位］的［裝飾］。
 </p>
 
-<div class="kind-filter" role="group" aria-label="神器種類篩選（可複選，全不選＝顯示全部）">
-  <div style="font-weight: bold; align-self: center;">篩選器：</div>
-  <button
-    type="button"
-    [class.active]="selectedKinds().has('人造神器')"
-    [attr.aria-pressed]="selectedKinds().has('人造神器')"
-    (click)="toggleKind('人造神器')"
-  >人造神器</button>
-  <button
-    type="button"
-    [class.active]="selectedKinds().has('神成神器')"
-    [attr.aria-pressed]="selectedKinds().has('神成神器')"
-    (click)="toggleKind('神成神器')"
-  >神成神器</button>
-</div>
+<app-select-tab
+  class="kind-tabs"
+  [tabs]="kindTabs"
+  [active]="activeKind()"
+  ariaLabel="神器種類子分頁"
+  (activeChange)="selectKind($event)"
+/>
 
 <app-data-viewer
   [src]="visibleItems()"

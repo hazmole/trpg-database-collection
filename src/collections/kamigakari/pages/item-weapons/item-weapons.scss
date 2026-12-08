@@ -11,24 +11,8 @@ h1 {
   padding: .4em;
 }
 
-/* 人造神器／神成神器篩選：頁內分段按鈕 */
-.kind-filter {
-  display: flex;
-  gap: .4em;
+/* 子分頁（人造／神成／追加效果）：與下方清單的間距 */
+.sub-tabs {
+  display: block;
   margin-bottom: .6em;
-
-  button {
-    background-color: #ffffff;
-    border: 1px solid #c8c8c8;
-    border-radius: .6em;
-    cursor: pointer;
-    font-size: .9em;
-    padding: .3em .9em;
-
-    &.active {
-      background-color: #4a4a4a;
-      border-color: #4a4a4a;
-      color: #ffffff;
-    }
-  }
 }

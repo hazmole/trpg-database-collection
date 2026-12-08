@@ -130,59 +130,58 @@ describe('KamigakariItemAccessoriesPage 排序與搜尋', () => {
   });
 });
 
-describe('KamigakariItemAccessoriesPage 人造／神成神器複選篩選', () => {
+describe('KamigakariItemAccessoriesPage 人造／神成神器子分頁', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  /** 點篩選按鈕（index：0＝人造神器、1＝神成神器） */
+  /** 點神器種類子分頁（index：0＝人造神器、1＝神成神器） */
   function clickKind(el: HTMLElement, fixture: { detectChanges: () => void }, index: number) {
-    [...el.querySelectorAll<HTMLButtonElement>('.kind-filter button')][index]!.click();
+    [...el.querySelectorAll<HTMLButtonElement>('.kind-tabs .select-tab button')][index]!.click();
     fixture.detectChanges();
   }
 
-  it('預設什麼都不選＝視同全選：人造＋神成神器（legacy-裝飾）全部顯示', async () => {
+  /** 目前.active 的神器種類子分頁文字 */
+  const activeKindLabel = (el: HTMLElement) =>
+    el.querySelector('.kind-tabs .select-tab button.active')?.textContent?.trim();
+
+  it('預設選擇人造神器：只顯示人造裝飾品（神成秘寶不顯示）', async () => {
     const { el } = await render();
 
-    // 照價格昇順：''（裸記錄）＜0＜100＜300＜1000＜2000；legend 樁的 legacy-劍 仍不顯示
-    expect(titleNames(el)).toEqual([
-      '裸記錄',
-      '頭巾',
-      '手環',
-      '斗篷',
-      '白銀的秘寶',
-      '神威的秘寶',
-    ]);
+    // 照價格昇順：''（裸記錄）＜0＜100＜300；白銀／神威屬神成子分頁、legend 樁的 legacy-劍 仍不顯示
+    expect(titleNames(el)).toEqual(['裸記錄', '頭巾', '手環', '斗篷']);
+    expect(el.textContent).not.toContain('白銀的秘寶');
+    expect(el.textContent).not.toContain('神威的秘寶');
     expect(el.textContent).not.toContain('傳說之劍');
-    expect(el.querySelector('.count')?.textContent).toContain('全 6 筆');
-    // 什麼都沒選：兩顆按鈕皆非 active
-    expect(el.querySelector('.kind-filter .active')).toBeNull();
+    expect(el.querySelector('.count')?.textContent).toContain('全 4 筆');
+    // 預設子分頁：人造神器 active
+    expect(activeKindLabel(el)).toBe('人造神器');
   });
 
-  it('單選：點人造神器只看人造、點神成神器只看神成（legacy-劍 永不顯示）', async () => {
+  it('點擊切換神成神器：只顯示神成裝飾品（legacy-劍 永不顯示）', async () => {
     const { fixture, el } = await render();
 
-    clickKind(el, fixture, 0); // 人造神器
-    expect(titleNames(el)).toEqual(['裸記錄', '頭巾', '手環', '斗篷']);
-    expect(el.querySelector('.count')?.textContent).toContain('全 4 筆');
-    expect([...el.querySelectorAll('.kind-filter button')][0]!.classList.contains('active')).toBe(true);
-
-    clickKind(el, fixture, 1); // 加選神成神器 → 兩項都選＝全顯
-    expect(titleNames(el).length).toBe(6);
-
-    clickKind(el, fixture, 0); // 取消人造 → 只剩神成神器
+    clickKind(el, fixture, 1); // 神成神器
     expect(titleNames(el)).toEqual(['白銀的秘寶', '神威的秘寶']);
+    expect(activeKindLabel(el)).toBe('神成神器');
     expect(el.textContent).not.toContain('傳說之劍');
     expect(el.textContent).not.toContain('斗篷');
+
+    clickKind(el, fixture, 0); // 切回人造神器
+    expect(titleNames(el)).toEqual(['裸記錄', '頭巾', '手環', '斗篷']);
+    expect(activeKindLabel(el)).toBe('人造神器');
   });
 
-  it('取消最後一個選項＝什麼都不選，恢復全選顯示', async () => {
+  it('點擊已選子分頁不取消：恆維持一個選取', async () => {
     const { fixture, el } = await render();
 
-    clickKind(el, fixture, 0); // 人造神器
-    clickKind(el, fixture, 0); // 再點同一顆 → 取消
-    expect(titleNames(el).length).toBe(6);
-    expect(el.querySelector('.kind-filter .active')).toBeNull();
+    clickKind(el, fixture, 1); // 神成神器
+    clickKind(el, fixture, 1); // 再點同一顆 → 仍神成神器（必須選擇一項）
+    expect(titleNames(el)).toEqual(['白銀的秘寶', '神威的秘寶']);
+    expect(activeKindLabel(el)).toBe('神成神器');
+
+    clickKind(el, fixture, 0); // 切回人造神器
+    expect(titleNames(el)).toEqual(['裸記錄', '頭巾', '手環', '斗篷']);
   });
 
   it('神成神器卡：主題／標籤／部位（單字串 equip）／價格／效果＋展開神器能力按鈕', async () => {
@@ -208,18 +207,18 @@ describe('KamigakariItemAccessoriesPage 人造／神成神器複選篩選', () =
     ]);
   });
 
-  it('搜尋作用於目前篩選結果（取消選取後人造清單無「白銀」符合）', async () => {
+  it('搜尋作用於目前子分頁結果（預設人造無「白銀」符合，切神成後才搜得到）', async () => {
     const { fixture, el } = await render();
     const search = el.querySelector<HTMLInputElement>('.data-toolbar .search')!;
 
     search.value = '白銀';
     search.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    expect(titleNames(el)).toEqual(['白銀的秘寶']); // 全選狀態下兩類都搜
+    expect(cardsOf(el).length).toBe(0); // 預設人造神器子分頁：無符合
 
-    clickKind(el, fixture, 0); // 單選人造神器 → 「白銀」無符合
-    expect(cardsOf(el).length).toBe(0);
-    expect(el.querySelector('.count')?.textContent).toContain('符合 0 筆');
+    clickKind(el, fixture, 1); // 切到神成神器子分頁 → 「白銀」符合
+    expect(titleNames(el)).toEqual(['白銀的秘寶']);
+    expect(el.querySelector('.count')?.textContent).toContain('符合 1 筆');
   });
 });
 
