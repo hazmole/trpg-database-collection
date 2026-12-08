@@ -23,25 +23,36 @@ export function clearSearchHighlight(container: HTMLElement): void {
 }
 
 /**
- * 以 <mark> 標出 container 內（不分大小寫）含 query 的文字；query 僅空白時等於只清除舊標記。
+ * 以 <mark> 標出 container 內含各 keywords 的文字（逐一命中、逐一包起）；
+ * 詞清單為空或全為空白時等於只清除舊標記。caseSensitive 改用大小寫敏感比對。
+ * 多詞的重疊命中區間依「起點在前、同起點長者在前」排序後合併，標記不巢套不重疊。
  * container 為 null／undefined（如尚未渲染）時直接返回。
  */
 export function applySearchHighlight(
   container: HTMLElement | null | undefined,
-  query: string,
+  keywords: readonly string[],
+  caseSensitive = false,
 ): void {
   if (!container) return;
   clearSearchHighlight(container);
 
-  const q = query.trim().toLowerCase();
-  if (!q) return;
+  // 空白詞忽略；大小寫不敏感時摺疊並去重（'AB' 與 'ab' 視為同詞）
+  const needles = [
+    ...new Set(
+      keywords
+        .map((word) => (caseSensitive ? word : word.toLowerCase()))
+        .filter((word) => word.trim() !== ''),
+    ),
+  ];
+  if (needles.length === 0) return;
 
   // 先收集文字節點再逐一修改（遍歷中動 DOM 會使 walker 失效）
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
     acceptNode: (node) => {
       const tag = node.parentElement?.tagName;
       if (tag && SKIP_TAGS.has(tag)) return NodeFilter.FILTER_REJECT;
-      return (node.nodeValue ?? '').toLowerCase().includes(q)
+      const text = caseSensitive ? (node.nodeValue ?? '') : (node.nodeValue ?? '').toLowerCase();
+      return needles.some((needle) => text.includes(needle))
         ? NodeFilter.FILTER_ACCEPT
         : NodeFilter.FILTER_REJECT;
     },
@@ -52,18 +63,31 @@ export function applySearchHighlight(
 
   for (const node of targets) {
     const text = node.nodeValue ?? '';
-    const lower = text.toLowerCase();
+    const lower = caseSensitive ? text : text.toLowerCase();
+
+    // 收集所有詞的命中區間，按「起點先者、同起點長者」排序後依次取用、跳過重疊
+    const ranges: { start: number; end: number }[] = [];
+    for (const needle of needles) {
+      let idx = lower.indexOf(needle);
+      while (idx !== -1) {
+        ranges.push({ start: idx, end: idx + needle.length });
+        idx = lower.indexOf(needle, idx + needle.length);
+      }
+    }
+    ranges.sort((a, b) => a.start - b.start || b.end - a.end);
+
     const frag = document.createDocumentFragment();
     let cursor = 0;
-    let idx = lower.indexOf(q);
-    while (idx !== -1) {
-      if (idx > cursor) frag.appendChild(document.createTextNode(text.slice(cursor, idx)));
+    for (const range of ranges) {
+      if (range.start < cursor) continue; // 與已標區間重疊，跳過
+      if (range.start > cursor) {
+        frag.appendChild(document.createTextNode(text.slice(cursor, range.start)));
+      }
       const mark = document.createElement('mark');
       mark.className = MARK_CLASS;
-      mark.textContent = text.slice(idx, idx + q.length); // 保留原大小寫
+      mark.textContent = text.slice(range.start, range.end); // 保留原大小寫
       frag.appendChild(mark);
-      cursor = idx + q.length;
-      idx = lower.indexOf(q, cursor);
+      cursor = range.end;
     }
     if (cursor < text.length) frag.appendChild(document.createTextNode(text.slice(cursor)));
     node.replaceWith(frag);

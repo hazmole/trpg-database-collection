@@ -184,14 +184,46 @@ export class AmadeusItemsPage {
 | `loading` | 資料未就緒時顯示「載入資料中⋯」（如傳 `files.isLoading()`） |
 | `error` | 呼叫端轉傳的載入錯誤訊息（如 `describeDataError(files.error())`）→ 顯示「找不到資料檔」狀態 |
 | `renderer` | 項目渲染器（`DATA_RENDERERS` 註冊名稱），未指定時 `default` |
-| `search` | `{ placeholder?, fields? }`；省略則無搜尋框，fields 不分大小寫部分比對 |
+| `search` | `{ placeholder?, fields?, keywordMatch?, scoped?, exact?, caseSensitive?, advanced? }`；省略則無搜尋框，fields 不分大小寫部分比對；進階搜尋見下 |
 | `sort` | `{ fields?, default?: { key, order }, hidden? }`；省略則無排序列；`hidden: true` 時收起排序元件但排序仍依 `default` 執行（此時 `fields` 可省略） |
 
 - 搜尋時，渲染卡片內命中關鍵字的文字以 `<mark class="search-hit">` 黃底標示（動態節點
   沒有元件樣式 scope 屬性，樣式定義於全域 `src/styles.scss`）；標記在關鍵字或清單變動時
   冪等重建，清空關鍵字即還原純文字。
+- 進階搜尋皆為 `search` 的可選參數（全部省略時維持舊行為＝單一關鍵字不分大小寫部分比對，
+  解析與過濾核心在 `data-viewer/search.ts`）：`keywordMatch: 'and' | 'or'` 把輸入以空白
+  切成多個關鍵字（`'and'`＝全部都要命中、可跨欄位湊齊；`'or'`＝任一命中即可）；
+  `scoped: true` 啟用 `欄位:關鍵字` 指定欄位語法（欄位＝`fields[].key` 或 `label`、
+  不分大小寫、冒號後不能有空格；前綴不是任何欄位或值為空時整詞視同一般關鍵字），
+  指定詞只搜該欄位，啟用後輸入恆以空白切詞（組合預設 `'and'`）；`exact: true` 要求
+  欄位值與關鍵字完全相同；`caseSensitive: true` 改用大小寫敏感比對。標示時逐詞標出
+  命中的值（欄位指定只標值、不含 `欄位:` 前綴）。
+- `search.advanced` 設定**篩選項設定視窗**：設定後工具列左側出現「進階搜尋」按鈕，
+  點擊開啟設定視窗（✕／覆蓋層空白／Esc 關閉）。項目有兩種——`range` 數值區間
+  （`{ kind: 'range', key, label?, min?, max?, step? }`：資料值須為數字且落在區間、
+  含端點，輸入留白＝該側開放，非數字不命中）與 `selection` 列舉選值
+  （`{ kind: 'selection', key, label?, options, multiple? }`：欄位值轉字串後完全比對
+  （欄位值為陣列時任一元素命中即命中，如天賦的時機 `phase`），
+  `multiple: true` 可多選）；選值以「項目邏輯」同款方框按鈕呈現（選取時塗深；
+  單選互斥、附「全部」鈕清除，多選選值之間為 OR）；項目之間的 AND／OR 由
+  `advanced.logic` 決定（預設 `'and'`），視窗內「項目邏輯」可即時切換。作用中條件
+  以 chip 顯示於搜尋欄下方（兩項以上作用中顯示邏輯徽章，並附清除鈕），過濾核心為
+  `search.ts` 的 `filterByBuilder`，與關鍵字搜尋併用時為 AND 關係。範例：
+
+  ```ts
+  advanced: {
+    logic: 'and',
+    items: [
+      { kind: 'range', key: 'price', label: '價格', min: 0 },
+      { kind: 'selection', key: 'type', label: '類別', options: ['weapon', 'armor'], multiple: true },
+    ],
+  },
+  ```
 - 參數若傳陣列或物件（如 `src`／`search`／`sort`），請維持固定參考（元件屬性或
   computed），每次變更偵測都新建參考會造成無謂重算。
+- 清單內建分頁：單頁最多 50 筆，過濾＋排序後的清單超過一頁時，計數列下方出現
+  「‹ 上一頁／第 X / Y 頁／下一頁 ›」控制列（首／末頁對應按鈕停用）；搜尋、
+  進階篩選或資料來源變動時回到第 1 頁，清單縮小導致頁碼超出時自動夾至最後一頁。
 - 需要分頁的資料頁可搭配共用 `app-select-tab`（`src/app/shared/select-tab/`）：
   輸入 `[tabs]`（`{ key, label }[]`）、`[active]`（選中 key）與 `ariaLabel`，
   點選後輸出 `activeChange(key)`；純呈現、不帶狀態，事實源由呼叫端決定

@@ -6,6 +6,17 @@
 } @else {
   @if (search() || showSort()) {
     <div class="data-toolbar">
+      @if (advanced()) {
+        <button
+          type="button"
+          class="adv-search"
+          [class.on]="activeFilters().length > 0"
+          [attr.aria-expanded]="builderOpen()"
+          (click)="openBuilder()"
+        >
+          進階搜尋
+        </button>
+      }
       @if (search(); as s) {
         <input
           type="search"
@@ -19,9 +30,9 @@
       @if (showSort()) {
         <label class="sort">
           排序
-          <select [value]="sortKey()" (change)="onSort($event)">
+          <select (change)="onSort($event)">
             @for (f of sortFields(); track f.key) {
-              <option [value]="f.key">{{ f.label ?? f.key }}</option>
+              <option [value]="f.key" [selected]="sortKey() === f.key">{{ f.label ?? f.key }}</option>
             }
           </select>
           <button type="button" (click)="sortAsc.update((v) => !v)">
@@ -32,18 +43,152 @@
     </div>
   }
 
+  @if (activeFilters().length) {
+    <!-- 進階搜尋目前設定摘要：有作用中篩選項時顯示於搜尋欄下方（含組合邏輯徽章與清除鈕） -->
+    <div class="builder-summary">
+      <span class="summary-title">進階條件</span>
+      @for (entry of activeFilters(); track entry.filter.key) {
+        <span class="chip">{{ entry.filter.label ?? entry.filter.key }}：{{ describeFilter(entry) }}</span>
+      }
+      @if (activeFilters().length > 1) {
+        <span class="chip chip-logic">{{ builderLogic().toUpperCase() }}</span>
+      }
+      <button type="button" class="summary-clear" (click)="clearBuilder()">清除</button>
+    </div>
+  }
+
   <div class="items" #items>
-    @for (item of viewItems(); track item) {
+    @for (item of pageItems(); track item) {
       <ng-container
         [ngComponentOutlet]="rendererType()"
         [ngComponentOutletInputs]="{ item: item }"
       />
     } @empty {
       <p class="state">
-        {{ loading() ? '載入資料中⋯' : query() ? '沒有符合條件的資料' : '資料是空的' }}
+        {{ loading() ? '載入資料中⋯' : filtering() ? '沒有符合條件的資料' : '資料是空的' }}
       </p>
     }
   </div>
 
-  <p class="count">全 {{ src().length }} 筆@if (query()) {，符合 {{ viewItems().length }} 筆}</p>
+  <p class="count">全 {{ src().length }} 筆@if (filtering()) {，符合 {{ viewItems().length }} 筆}</p>
+
+  @if (pageCount() > 1) {
+    <!-- 分頁控制列：單頁最多 50 筆，清單超過一頁時顯示 -->
+    <nav class="pager" aria-label="分頁">
+      <button type="button" class="pager-prev" [disabled]="safePage() === 0" (click)="goPage(-1)">
+        ‹ 上一頁
+      </button>
+      <span class="pager-info">第 {{ safePage() + 1 }} / {{ pageCount() }} 頁</span>
+      <button
+        type="button"
+        class="pager-next"
+        [disabled]="safePage() >= pageCount() - 1"
+        (click)="goPage(1)"
+      >
+        下一頁 ›
+      </button>
+    </nav>
+  }
+
+  @if (advanced(); as adv) {
+    @if (builderOpen()) {
+      <!-- 進階搜尋設定視窗：點擊覆蓋層空白處關閉；Esc 亦可（見 onOverlayClick／onEscape） -->
+      <div
+        class="builder-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-label="進階搜尋設定"
+        (click)="onOverlayClick($event)"
+      >
+        <div class="builder">
+          <div class="builder-head">
+            <span class="builder-title">進階搜尋</span>
+            <button
+              type="button"
+              class="builder-close"
+              aria-label="關閉進階搜尋"
+              (click)="closeBuilder()"
+            >
+              ✕
+            </button>
+          </div>
+
+
+          <div class="builder-item" role="group" aria-label="項目之間的組合邏輯">
+            <span class="builder-name">篩選邏輯</span>
+            <span class="builder-logic">
+              <button
+                type="button"
+                [class.on]="builderLogic() === 'and'"
+                (click)="setBuilderLogic('and')"
+              >
+                AND
+              </button>
+              <button
+                type="button"
+                [class.on]="builderLogic() === 'or'"
+                (click)="setBuilderLogic('or')"
+              >
+                OR
+              </button>
+            </span>
+          </div>
+
+          @for (f of adv.items; track f.key) {
+            <div class="builder-item">
+              <span class="builder-name">{{ f.label ?? f.key }}</span>
+              @if (f.kind === 'range') {
+                <span class="builder-range">
+                  <input
+                    type="number"
+                    [value]="rangeText(f, 'from')"
+                    [attr.min]="f.min ?? null"
+                    [attr.step]="f.step ?? null"
+                    [attr.aria-label]="(f.label ?? f.key) + ' 下限'"
+                    (input)="onRangeInput(f, 'from', $event)"
+                  />
+                  <span class="range-sep">–</span>
+                  <input
+                    type="number"
+                    [value]="rangeText(f, 'to')"
+                    [attr.max]="f.max ?? null"
+                    [attr.step]="f.step ?? null"
+                    [attr.aria-label]="(f.label ?? f.key) + ' 上限'"
+                    (input)="onRangeInput(f, 'to', $event)"
+                  />
+                </span>
+              } @else if (f.kind === 'selection') {
+                <!-- 選值按鈕比照項目邏輯樣式：單選互斥（附「全部」鈕清除）；multiple 各自切換 -->
+                <span class="builder-opts">
+                  @if (!f.multiple) {
+                    <button
+                      type="button"
+                      [class.on]="selectedText(f) === ''"
+                      (click)="clearSelection(f)"
+                    >
+                      全部
+                    </button>
+                  }
+                  @for (opt of f.options; track opt) {
+                    <button
+                      type="button"
+                      [class.on]="isChecked(f, opt)"
+                      (click)="onOptionClick(f, opt)"
+                    >
+                      {{ opt }}
+                    </button>
+                  }
+                </span>
+              }
+            </div>
+          }
+
+          <div class="builder-foot">
+            <button type="button" class="builder-clear" (click)="clearBuilder()">清除條件</button>
+            <button type="button" class="builder-done" (click)="closeBuilder()">完成</button>
+          </div>
+        </div>
+      </div>
+    }
+  }
 }
