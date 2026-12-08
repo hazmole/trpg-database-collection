@@ -30,7 +30,7 @@
       </div>
     }
     @case ('weapon') {
-      <div class="BlockCell fixWidth w80">
+      <div class="BlockCell fixWidth w85">
         <div class="require"></div>
         <div>
           @for (line of requireLines(); track $index) {
@@ -38,7 +38,7 @@
           }
         </div>
       </div>
-      <div class="BlockCell fixWidth w45">
+      <div class="BlockCell fixWidth w55">
         <div class="wield"></div>
         <div>{{ equipText() }}</div>
       </div>
@@ -72,7 +72,7 @@
       </div>
     }
     @case ('protector') {
-      <div class="BlockCell fixWidth w80">
+      <div class="BlockCell fixWidth w85">
         <div class="require"></div>
         <div>
           @for (line of requireLines(); track $index) {
@@ -81,7 +81,7 @@
         </div>
       </div>
       @if (equipText()) {
-        <div class="BlockCell fixWidth w45">
+        <div class="BlockCell fixWidth w55">
           <div class="wield"></div>
           <div>{{ equipText() }}</div>
         </div>

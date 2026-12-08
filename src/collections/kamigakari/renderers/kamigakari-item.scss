@@ -134,13 +134,10 @@ $theme-colors: (
     border-right: 1px solid $ink;
     text-align: center;
 
-    &.w80 {
-      width: 80px;
-    }
-
-    &.w45 {
-      width: 45px;
-    }
+    &.w80 { width: 80px; }
+    &.w85 { width: 85px; }
+    &.w55 { width: 55px; }
+    &.w45 { width: 45px; }
 
     /* 數值欄：等寬數字讓上下卡片對齊 */
     &.number > div + div {
@@ -260,7 +257,7 @@ $theme-colors: (
 
   .ToggleExpandContent {
     width: 100%;
-    background: #303c47;
+    background: #1e1e1e;
   }
 
   .legacy-upgrade {

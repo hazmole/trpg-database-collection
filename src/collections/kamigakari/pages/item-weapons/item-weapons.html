@@ -1,0 +1,67 @@
+<app-select-tab
+  [tabs]="tabs"
+  [active]="activeTab()"
+  ariaLabel="武器類型分頁"
+  (activeChange)="selectTab($event)"
+/>
+
+@if (activeTab() == "sword") {
+  <h1>肉搏武器／形狀：劍</h1>
+  <p>
+    最正統的白刃戰專用人造神器。<br>
+    透過讓靈力滲透進刀身，能將任何物體連同其概念一同斬斷。
+  </p>
+} @else if (activeTab() == "spear") {
+  <h1>肉搏武器／形狀：劍</h1>
+  <p>
+    易於操作的槍型人造神器。<br>
+    雖然屬於白刃戰武器，卻擁有擅長進行遠距離或廣範圍攻擊的優點，缺點是威力略遜一籌。
+  </p>
+} @else if (activeTab() == "axe") {
+  <h1>肉搏武器／形狀：斧</h1>
+  <p>
+    著重於破壞力的斧型人造神器。<br>
+    雖然稍微有些難以操作，但其足以彌補缺點的破壞力極具魅力。
+  </p>
+} @else if (activeTab() == "hammer") {
+  <h1>肉搏武器／形狀：錘</h1>
+  <p>
+    包括了杖、鎚、護手甲或腿甲等，專為打擊使用的人造神器。<br>
+    雖然威力與易用性都屬一般，但容易提升防禦力，並具有能操縱［障礙物］的特性。
+  </p>
+} @else if (activeTab() == "shoot") {
+  <h1>射擊武器／形狀：射擊</h1>
+  <p>將弓或槍械等射擊武器人造神器化之後的產物。</p>
+  <p>要注意的是，名稱前標有「※」記號的［射擊武器］，在使用時不會加上角色【戰鬥值】中的【物D】的數值，而只會加上該武器【物D】的數值。</p>
+} @else if (activeTab() == "magic") {
+  <h1>魔法武器／形狀：魔法</h1>
+  <p>
+    魔法武器型的人造神器。<br>
+    包含魔導書、聖印、寶石、魔法生物、能啟動魔術程式的特殊行動裝置，以及伴隨聲音發出靈力的樂器等，其形態五花八門。
+  </p>
+}
+
+<div class="kind-filter" role="group" aria-label="神器種類篩選（可複選，全不選＝顯示全部）">
+  <div style="font-weight: bold; align-self: center;">篩選器：</div>
+  <button
+    type="button"
+    [class.active]="selectedKinds().has('人造神器')"
+    [attr.aria-pressed]="selectedKinds().has('人造神器')"
+    (click)="toggleKind('人造神器')"
+  >人造神器</button>
+  <button
+    type="button"
+    [class.active]="selectedKinds().has('神成神器')"
+    [attr.aria-pressed]="selectedKinds().has('神成神器')"
+    (click)="toggleKind('神成神器')"
+  >神成神器</button>
+</div>
+
+<app-data-viewer
+  [src]="visibleItems()"
+  [loading]="files.isLoading()"
+  [error]="errorText()"
+  renderer="kamigakari_item"
+  [search]="searchCfg"
+  [sort]="sortCfg"
+/>
