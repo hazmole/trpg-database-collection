@@ -29,6 +29,17 @@ public/          應用層級靜態資源（favicon 等）
 | `#/{name}` | collection 首頁：渲染 `collections/{name}/home.md`（含左側 navbar，不經 config） |
 | `#/{name}/{url}` | 該 collection `config.json` 中 `url` 對應的資料頁 |
 
+### 瀏覽器分頁標題
+
+- 分頁標題由 `DocumentTitleService`（`src/app/services/`）集中管理，格式只定義一處：
+  - collection 頁面：「{collection 顯示名} - {頁面名}」，如 `神我狩 - 武器`；
+    頁面名取自 `config.json` 對應導覽節點的 `title`。
+  - collection 首頁（`#/{name}`）與無對應導覽節點的頁面：只顯示 collection 顯示名。
+  - 總目錄（`#/`）：站內預設標題 `TRPG 資料庫合集`（與 `src/index.html` 的靜態
+    `<title>` 一致）；404 兜底頁為 `找不到頁面 - TRPG 資料庫合集`。
+- collection 顯示名取自 `collections/index.json` 的 `title`；尚未載入完成時先顯示
+  路由 slug（如 `kamigakari`），載入完成後自動更新為顯示名。
+
 ### collection 導覽設定：`src/collections/{name}/config.json`
 
 ```jsonc

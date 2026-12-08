@@ -20,6 +20,14 @@ function setup(urlPaths: string[]) {
     if (url.endsWith('.md')) {
       return { ok: true, text: async (): Promise<string> => md };
     }
+    if (url.endsWith('index.json')) {
+      return {
+        ok: true,
+        json: async (): Promise<unknown> => [
+          { name: 'amadeus', title: '阿瑪迪烏斯', originalTitle: 'アマーデウス', accent: '#b45309' },
+        ],
+      };
+    }
     if (url.endsWith('dat/items.json')) {
       return {
         ok: true,
@@ -45,6 +53,7 @@ function setup(urlPaths: string[]) {
 }
 
 async function renderPage(urlPaths: string[]) {
+  await TestBed.inject(CollectionsService).load(); // index.json：collection 顯示名（分頁標題用）
   await TestBed.inject(CollectionsService).loadConfig('amadeus');
   const fixture = TestBed.createComponent(CollectionPage);
   fixture.detectChanges();
@@ -112,6 +121,32 @@ describe('CollectionPage', () => {
     const el = await renderPage(['home']);
 
     expect(el.textContent).toContain('找不到資料頁');
+  });
+
+  describe('瀏覽器分頁標題（DocumentTitleService）', () => {
+    it('doc 頁：「{collection 顯示名} - {導覽節點標題}」', async () => {
+      setup(['doc', 'attack']);
+      await renderPage(['doc', 'attack']);
+      expect(document.title).toBe('阿瑪迪烏斯 - 世界觀');
+    });
+
+    it('客製化頁：「{collection 顯示名} - {導覽節點標題}」', async () => {
+      setup(['dat', 'items']);
+      await renderPage(['dat', 'items']);
+      expect(document.title).toBe('阿瑪迪烏斯 - 道具');
+    });
+
+    it('collection 首頁（根路徑）：只顯示 collection 顯示名', async () => {
+      setup([]);
+      await renderPage([]);
+      expect(document.title).toBe('阿瑪迪烏斯');
+    });
+
+    it('無對應導覽節點的 url：只顯示 collection 顯示名', async () => {
+      setup(['home']);
+      await renderPage(['home']);
+      expect(document.title).toBe('阿瑪迪烏斯');
+    });
   });
 });
 

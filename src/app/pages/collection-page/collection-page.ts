@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink, UrlSegment, convertToParamMap } from '@angular/router';
 import { NgComponentOutlet } from '@angular/common';
 import { EMPTY } from 'rxjs';
 import { CollectionsService, findNavItem, isDocUrl } from '../../services/collections.service';
+import { DocumentTitleService } from '../../services/document-title.service';
 import { DocViewer } from '../../shared/doc-viewer/doc-viewer';
 import { resolveCustomComponent } from '../../../collections/_index';
 
@@ -33,6 +34,7 @@ export type CollectionPageKind = 'doc' | 'home' | 'custom' | 'unknown';
 export class CollectionPage {
   protected readonly collections = inject(CollectionsService);
   private readonly route = inject(ActivatedRoute);
+  private readonly titles = inject(DocumentTitleService);
 
   private readonly paramMap = toSignal(this.route.parent?.paramMap ?? EMPTY, {
     initialValue: convertToParamMap({}),
@@ -71,5 +73,14 @@ export class CollectionPage {
 
   /** 解析客製化頁面元件（component 未註冊時為 undefined，由模板顯示佔位） */
   protected readonly customType = computed(() => resolveCustomComponent(this.item()?.component));
+
+  constructor() {
+    // 瀏覽器分頁標題：「{collection 顯示名} - {頁面名}」（格式見 DocumentTitleService）。
+    // meta／item 均為 reactive：index.json／config.json 載入完成後會自動從
+    // slug／無頁面名更新為正式標題；collection 首頁（根路徑）無導覽節點，只顯示 collection 名。
+    effect(() => {
+      this.titles.setCollection(this.meta()?.title ?? this.name(), this.item()?.title);
+    });
+  }
 }
 

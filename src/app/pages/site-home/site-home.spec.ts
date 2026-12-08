@@ -33,4 +33,14 @@ describe('SiteHome', () => {
     expect(hrefs).toEqual(['/', '/', '/'].map((_, i) => `/${sample[i].name}`));
     expect(cards[2].textContent).toContain('阿瑪迪烏斯');
   });
+
+  it('分頁標題為站內預設標題', async () => {
+    await TestBed.inject(CollectionsService).load();
+
+    const fixture = TestBed.createComponent(SiteHome);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(document.title).toBe('TRPG 資料庫合集');
+  });
 });
