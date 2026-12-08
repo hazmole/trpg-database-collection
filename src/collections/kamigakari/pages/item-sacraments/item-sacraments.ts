@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, resource }
 import { ParamMap } from '@angular/router';
 import { DataFilesService, describeDataError } from '../../../../app/services/data-files.service';
 import { DataSearch, DataSort, DataViewer } from '../../../../app/shared/data-viewer/data-viewer';
-import { kamigakariItemUsageText } from '../../renderers/kamigakari-item';
+import { kamigakariItemUsageText } from '../../renderers/item/item';
 
 /**
  * Kamigakari 常備品頁：骨架自行呈現並自行讀檔（dat/items-sacrament.json），

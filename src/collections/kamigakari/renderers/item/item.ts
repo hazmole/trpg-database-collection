@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
-import { DataItem, DataRenderer } from '../../../app/shared/renderers/data-renderer';
+import { DataItem, DataRenderer } from '../../../../app/shared/renderers/data-renderer';
 
 /** 用途代碼→顯示文字（sample item-renderer.js getUsageText 之 UsageTextMap）；未見代碼原樣顯示 */
 const USAGE_TEXT: Record<string, string> = {
@@ -66,8 +66,8 @@ export function kamigakariItemEquipText(equip: unknown): string {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-data-item-kamigakari-item',
-  styleUrl: './kamigakari-item.scss',
-  templateUrl: './kamigakari-item.html',
+  styleUrl: './item.scss',
+  templateUrl: './item.html',
 })
 export class KamigakariItemRenderer implements DataRenderer {
   readonly item = input.required<DataItem>();

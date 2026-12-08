@@ -3,7 +3,7 @@ import { ParamMap, Router } from '@angular/router';
 import { DataFilesService, describeDataError } from '../../../../app/services/data-files.service';
 import { DataSearch, DataSort, DataViewer } from '../../../../app/shared/data-viewer/data-viewer';
 import { SelectTab, SelectTabItem } from '../../../../app/shared/select-tab/select-tab';
-import { kamigakariItemEquipText } from '../../renderers/kamigakari-item';
+import { kamigakariItemEquipText } from '../../renderers/item/item';
 
 /** 神成神器檔只取武器類列（與人造神器以篩選切換並陳） */
 const LEGACY_WEAPON_TYPES = new Set([

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { DataItem, DataRenderer } from '../../../app/shared/renderers/data-renderer';
+import { DataItem, DataRenderer } from '../../../../app/shared/renderers/data-renderer';
 
 /**
  * 天賦類別顯示文字（sample/talent-renderer.js 之 getCategoryText）：
@@ -68,8 +68,8 @@ export function kamigakariTalentCategoryLabel(type: string): string {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-data-item-kamigakari-talent',
-  styleUrl: './kamigakari-talent.scss',
-  templateUrl: './kamigakari-talent.html',
+  styleUrl: './talent.scss',
+  templateUrl: './talent.html',
 })
 export class KamigakariTalentRenderer implements DataRenderer {
   readonly item = input.required<DataItem>();

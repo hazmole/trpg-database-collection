@@ -1,3 +1,3 @@
-export * from './kamigakari-talent';
-export * from './kamigakari-facade';
-export * from './kamigakari-item';
+export * from './talent/talent';
+export * from './facade/facade';
+export * from './item/item';

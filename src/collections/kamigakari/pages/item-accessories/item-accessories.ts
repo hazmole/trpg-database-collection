@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, resource, 
 import { ParamMap } from '@angular/router';
 import { DataFilesService, describeDataError } from '../../../../app/services/data-files.service';
 import { DataSearch, DataSort, DataViewer } from '../../../../app/shared/data-viewer/data-viewer';
-import { kamigakariItemEquipText } from '../../renderers/kamigakari-item';
+import { kamigakariItemEquipText } from '../../renderers/item/item';
 
 /** 神成神器檔只取裝飾類列（與人造神器以篩選切換並陳） */
 const LEGACY_DECORATION_TYPE = 'legacy-裝飾';

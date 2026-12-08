@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { DataItem, DataRenderer } from '../../../app/shared/renderers/data-renderer';
+import { DataItem, DataRenderer } from '../../../../app/shared/renderers/data-renderer';
 
 /** 起始道具列（规整后）：label 存在时整列为纯说明（sample getItemDOM 分支顺序：effect→label→name） */
 interface FacadeItemRow {
@@ -21,8 +21,8 @@ interface FacadeItemRow {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-data-item-kamigakari-facade',
-  styleUrl: './kamigakari-facade.scss',
-  templateUrl: './kamigakari-facade.html',
+  styleUrl: './facade.scss',
+  templateUrl: './facade.html',
 })
 export class KamigakariFacadeRenderer implements DataRenderer {
   readonly item = input.required<DataItem>();
