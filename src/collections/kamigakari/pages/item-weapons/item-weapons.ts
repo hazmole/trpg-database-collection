@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, resource, signal } from '@angular/core';
 import { ParamMap, Router } from '@angular/router';
 import { DataFilesService, describeDataError } from '../../../../app/services/data-files.service';
-import { DataSearch, DataSort, DataViewer } from '../../../../app/shared/data-viewer/data-viewer';
+import { DataField, DataSearch, DataSort, DataViewer } from '../../../../app/shared/data-viewer/data-viewer';
 import { SelectTab, SelectTabItem } from '../../../../app/shared/select-tab/select-tab';
 import { kamigakariItemEquipText } from '../../renderers/item/item';
 
@@ -60,6 +60,16 @@ function sortCostOf(item: Record<string, unknown>): number {
 }
 
 /**
+ * 傷害／行動值排序鍵：陣列欄取首個數值（單雙手武器的主持握模式）、單一數字原樣；
+ * 缺值／非數值視同 0（真實資料此兩欄必有值，僅作保底）。
+ */
+function statSortOf(value: unknown): number {
+  const first = Array.isArray(value) ? value[0] : value;
+  const num = Number(first);
+  return Number.isFinite(num) ? num : 0;
+}
+
+/**
  * Kamigakari 武器頁：骨架自行呈現並自行讀檔
  * （dat/items-weapon.json＋dat/items-legacy.json＋dat/items-weapon-upgrade.json），
  * 清單呈現交 app-data-viewer（渲染器 kamigakari_item：weapon 走限制／持握／命中發動／傷害／行動值／價格＋屬性標籤與效果分支、
@@ -70,9 +80,10 @@ function sortCostOf(item: Record<string, unknown>): number {
  * 提供「人造神器／神成神器／追加效果」三子分頁：預設選擇人造神器、必須選擇一項
  * （點擊已選子分頁不取消），點擊另一子分頁切換。人造／神成依 type 首段過濾（legacy-＝神成，其餘＝人造）；
  * 追加效果顯示 dat/items-weapon-upgrade.json 中當前形狀的列（自原 weapon-upgrades 頁合并而來）。
- * 提供排序（價格／效果值）與搜尋（名稱／限制／持握／效果）：價格預設由低至高、非賣品（'-'）排最後，作用於目前分頁＋子分頁結果。
+ * 提供排序與搜尋（名稱／限制／持握／效果）：排序欄位隨子分頁而異——追加效果僅價格；人造／神成為
+ * 價格、持握、命中（魔法武器显「發動」）、傷害（魔法显「魔Ｄ」）、行動值；價格預設由低至高、非賣品（'-'）排最後。
  * require 原始值為陣列、equip 原始值為英文代碼，頁面補中文 requireText／equipText 欄供排序與搜尋比對（渲染器不受影響）；
- * 價格排序採 sortCost 排序鍵（數字原樣、'-' 取哨兵、缺值排最前）。
+ * 數值排序採派生鍵：價格 sortCost（數字原樣、'-' 哨兵、缺值最前）、傷害 sortDmg／行動值 sortSpd（陣列取首值、單數字原樣）。
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -157,13 +168,15 @@ export class KamigakariItemWeaponsPage {
     }
   }
 
-  /** 武器視圖項目：＋限制／持握單欄文字＋神器種類欄＋sortCost（僅供排序／搜尋／篩選；卡片呈現由 renderer 讀原始欄位） */
+  /** 武器視圖項目：＋限制／持握單欄文字＋神器種類欄＋sortCost／sortDmg／sortSpd（僅供排序／搜尋／篩選；卡片呈現由 renderer 讀原始欄位） */
   protected readonly viewItems = computed(() =>
     this.items().map((item) => ({
       ...item,
       requireText: requireText(item['require']),
       equipText: kamigakariItemEquipText(item['equip']),
       sortCost: sortCostOf(item),
+      sortDmg: statSortOf(item['dmg']),
+      sortSpd: statSortOf(item['spd']),
       artifactKind: isLegacy(item) ? '神成神器' : '人造神器',
     })),
   );
@@ -214,11 +227,27 @@ export class KamigakariItemWeaponsPage {
       { key: 'effect', label: '效果' },
     ],
   };
-  protected readonly sortCfg: DataSort = {
-    fields: [
-      { key: 'sortCost', label: '價格' },
-      { key: 'value', label: '效果值' },
-    ],
-    default: { key: 'sortCost', order: 'asc' },
-  };
+  /**
+   * 排序設定（隨子分頁與形狀分頁而異）：
+   * - 追加效果子分頁：僅價格。
+   * - 人造／神成子分頁：價格、持握、命中、傷害、行動值；命中／傷害欄名隨形狀分頁
+   *   （魔法形→「發動」／「魔Ｄ」，其餘→「命中」／「物Ｄ」）；價格預設由低至高。
+   */
+  protected readonly sortCfg = computed<DataSort>(() => {
+    const price: DataField = { key: 'sortCost', label: '價格' };
+    if (this.activeSubTab() === '追加效果') {
+      return { fields: [price], default: { key: 'sortCost', order: 'asc' } };
+    }
+    const magic = this.activeTab() === 'magic';
+    return {
+      fields: [
+        price,
+        { key: 'equipText', label: '持握' },
+        { key: 'hit', label: magic ? '發動' : '命中' },
+        { key: 'sortDmg', label: magic ? '魔Ｄ' : '物Ｄ' },
+        { key: 'sortSpd', label: '行動值' },
+      ],
+      default: { key: 'sortCost', order: 'asc' },
+    };
+  });
 }

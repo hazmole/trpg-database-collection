@@ -27,6 +27,13 @@ const upgrades = [
   { type: 'upgrade-魔法', name: '魔導增幅', value: '-', cost: '-', effect: '此［武器］的［魔D］+2。' },
 ];
 
+/** 排序专用樁：三把劍，命中／傷害／行動值／持握／價格各異（驗證各欄位排序） */
+const sortWeapons = [
+  { type: 'weapon-劍', name: '輕劍', equip: 'one-hand', hit: 0, dmg: [3], spd: [-2], cost: 500, effect: '無' },
+  { type: 'weapon-劍', name: '重劍', equip: 'two-hand', hit: 2, dmg: [7], spd: [-4], cost: 1500, effect: '無' },
+  { type: 'weapon-劍', name: '均劍', equip: 'versatile', hit: -1, dmg: [5], spd: [0], cost: 1000, effect: '無' },
+];
+
 /** queryMap 由 CollectionPage 轉傳，測試直接以 input 給入（t 為分頁參數；無參數＝劍分頁） */
 async function render(
   data: Record<string, unknown>[] = weapons,
@@ -127,26 +134,86 @@ describe('KamigakariItemWeaponsPage 排序與搜尋', () => {
     expect(titleNames(el)).toEqual(['單手劍', '裸記錄']);
   });
 
-  it('排序欄提供價格／效果值', async () => {
+  it('人造神器子分頁（劍形）：排序欄提供價格／持握／命中／物Ｄ／行動值', async () => {
     const { el } = await render(weapons, []);
     const select = el.querySelector<HTMLSelectElement>('.data-toolbar .sort select')!;
     expect([...select.querySelectorAll('option')].map((o) => o.textContent?.trim())).toEqual([
       '價格',
-      '效果值',
+      '持握',
+      '命中',
+      '物Ｄ',
+      '行動值',
     ]);
   });
 
-  it('切到效果值昇順重新排列（追加效果子分頁）', async () => {
-    const { fixture, el } = await render();
+  it('魔法分頁（人造神器子分頁）：命中欄改「發動」、傷害欄改「魔Ｄ」', async () => {
+    const { el } = await render(weapons, [], 'magic');
     const select = el.querySelector<HTMLSelectElement>('.data-toolbar .sort select')!;
+    expect([...select.querySelectorAll('option')].map((o) => o.textContent?.trim())).toEqual([
+      '價格',
+      '持握',
+      '發動',
+      '魔Ｄ',
+      '行動值',
+    ]);
+  });
 
-    clickSubTab(el, fixture, 2); // 追加效果子分頁（劍形）
-    select.value = 'value';
+  it('追加效果子分頁：排序欄僅價格', async () => {
+    const { fixture, el } = await render();
+    clickSubTab(el, fixture, 2); // 追加效果子分頁
+    const select = el.querySelector<HTMLSelectElement>('.data-toolbar .sort select')!;
+    expect([...select.querySelectorAll('option')].map((o) => o.textContent?.trim())).toEqual([
+      '價格',
+    ]);
+  });
+
+  it('神成神器子分頁：排序欄同人造（價格／持握／命中／物Ｄ／行動值）', async () => {
+    const { fixture, el } = await render();
+    clickSubTab(el, fixture, 1); // 神成神器
+    const select = el.querySelector<HTMLSelectElement>('.data-toolbar .sort select')!;
+    expect([...select.querySelectorAll('option')].map((o) => o.textContent?.trim())).toEqual([
+      '價格',
+      '持握',
+      '命中',
+      '物Ｄ',
+      '行動值',
+    ]);
+  });
+
+  it('照命中昇順排序（均劍 -1 ＜ 輕劍 0 ＜ 重劍 2）', async () => {
+    const { fixture, el } = await render(sortWeapons, []);
+    const select = el.querySelector<HTMLSelectElement>('.data-toolbar .sort select')!;
+    select.value = 'hit';
     select.dispatchEvent(new Event('change'));
     fixture.detectChanges();
+    expect(titleNames(el)).toEqual(['均劍', '輕劍', '重劍']);
+  });
 
-    // 效果值昇順：破邪之刃 2 ＜ 焰之刃 5
-    expect(titleNames(el)).toEqual(['◇破邪之刃', '焰之刃']);
+  it('照物Ｄ昇順排序（dmg 陣列取首值：輕劍 3 ＜ 均劍 5 ＜ 重劍 7）', async () => {
+    const { fixture, el } = await render(sortWeapons, []);
+    const select = el.querySelector<HTMLSelectElement>('.data-toolbar .sort select')!;
+    select.value = 'sortDmg';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(titleNames(el)).toEqual(['輕劍', '均劍', '重劍']);
+  });
+
+  it('照行動值昇順排序（重劍 -4 ＜ 輕劍 -2 ＜ 均劍 0）', async () => {
+    const { fixture, el } = await render(sortWeapons, []);
+    const select = el.querySelector<HTMLSelectElement>('.data-toolbar .sort select')!;
+    select.value = 'sortSpd';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(titleNames(el)).toEqual(['重劍', '輕劍', '均劍']);
+  });
+
+  it('照持握昇順排序（equipText 中文：單手＜單雙手＜雙手）', async () => {
+    const { fixture, el } = await render(sortWeapons, []);
+    const select = el.querySelector<HTMLSelectElement>('.data-toolbar .sort select')!;
+    select.value = 'equipText';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(titleNames(el)).toEqual(['輕劍', '均劍', '重劍']);
   });
 
   it('價格排序時非賣品（cost \'－\'）排最後（追加效果子分頁、魔法分頁）', async () => {
