@@ -8,7 +8,7 @@ import * as Render from './items/_index';
  * 共用渲染器放本目錄 items/（各自一個檔案）；
  * 特定 collection 專屬的渲染器放該 collection 自己的 src/collections/{name}/renderers/
  * （比照 component 結構：同名 .ts/.html/.scss，經 renderers/_index.ts barrel 匯出），
- * 雨者都在這裡註冊名稱。
+ * 兩者都在這裡註冊名稱。
  */
 export const DATA_RENDERERS: Record<string, Type<DataRenderer>> = {
   default: Render.DefaultItemRenderer,

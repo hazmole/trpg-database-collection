@@ -174,14 +174,17 @@ export class AmadeusItemsPage {
 | `error` | 呼叫端轉傳的載入錯誤訊息（如 `describeDataError(files.error())`）→ 顯示「找不到資料檔」狀態 |
 | `renderer` | 項目渲染器（`DATA_RENDERERS` 註冊名稱），未指定時 `default` |
 | `search` | `{ placeholder?, fields? }`；省略則無搜尋框，fields 不分大小寫部分比對 |
-| `sort` | `{ fields?, default?: { key, order }, hidden? }`；省略則無排序列；`hidden: true` 時收起排序元件但排序仍依 `default` 執行（此时 `fields` 可省略） |
+| `sort` | `{ fields?, default?: { key, order }, hidden? }`；省略則無排序列；`hidden: true` 時收起排序元件但排序仍依 `default` 執行（此時 `fields` 可省略） |
 
+- 搜尋時，渲染卡片內命中關鍵字的文字以 `<mark class="search-hit">` 黃底標示（動態節點
+  沒有元件樣式 scope 屬性，樣式定義於全域 `src/styles.scss`）；標記在關鍵字或清單變動時
+  冪等重建，清空關鍵字即還原純文字。
 - 參數若傳陣列或物件（如 `src`／`search`／`sort`），請維持固定參考（元件屬性或
   computed），每次變更偵測都新建參考會造成無謂重算。
 - 需要分頁的資料頁可搭配共用 `app-select-tab`（`src/app/shared/select-tab/`）：
   輸入 `[tabs]`（`{ key, label }[]`）、`[active]`（選中 key）與 `ariaLabel`，
   點選後輸出 `activeChange(key)`；純呈現、不帶狀態，事實源由呼叫端決定
-  （如 kamigakari 共通天賦頁放 URL query 參數 `t`，深連結與前进／后退自然支援）。
+  （如 kamigakari 共通天賦頁放 URL query 參數 `t`，深連結與前進／後退自然支援）。
   分頁恆為單行不換行：寬度不足時兩側出現 ‹ › 箭頭點擊滾動，該側滾到底即自動
   隱藏且毫不佔位（標籤貼齊邊緣；支援滑動／縮小即時重算）；深連結選中視野外
   分頁時會自動捲入視線。

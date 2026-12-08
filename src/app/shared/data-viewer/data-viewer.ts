@@ -2,14 +2,18 @@ import { NgComponentOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   Type,
+  afterRenderEffect,
   computed,
   input,
   linkedSignal,
   signal,
+  viewChild,
 } from '@angular/core';
 import { DataItem, DataRenderer } from '../renderers/data-renderer';
 import { resolveRenderer } from '../renderers/registry';
+import { applySearchHighlight } from './highlight';
 
 /** 搜尋／排序的欄位設定 */
 export interface DataField {
@@ -37,7 +41,7 @@ export interface DataSort {
 }
 
 /**
- * 排序值數值化：數字原样、布林 true→1／false→0，其餘回傳 null（改走字串比較）。
+ * 排序值數值化：數字原樣、布林 true→1／false→0，其餘回傳 null（改走字串比較）。
  * 讓 isLimit 之類的布爾欄位（true＝限定／false 或未設定＝非限定）依數值遞增排列。
  */
 function sortNumber(value: unknown): number | null {
@@ -52,6 +56,8 @@ function sortNumber(value: unknown): number | null {
  *                   [search]="…" [sort]="…" renderer="…" />`
  * 接收 JSON 物件陣列呈現：依 search／sort 參數提供關鍵字搜尋與欄位排序，
  * 逐筆以 renderer 指定的渲染器元件渲染。
+ * 搜尋時渲染文字中命中關鍵字的部分以 <mark class="search-hit"> 黃底標示（樣式見 styles.scss），
+ * 關鍵字或清單變動時標記冪等重建，清空關鍵字即還原純文字。
  *
  * 讀取資料檔屬於呼叫端（客製化頁面以 DataFilesService＋resource() 讀檔後傳入），
  * 本元件只依 loading／error 參數呈現對應狀態。
@@ -80,6 +86,25 @@ export class DataViewer {
   readonly search = input<DataSearch>();
   /** 排序設定（省略則不顯示排序列） */
   readonly sort = input<DataSort>();
+
+  /** 項目清單容器（搜尋命中標記的作用範圍）；字串查詢傳回 ElementRef 包裝 */
+  private readonly itemsRef = viewChild<ElementRef<HTMLElement>>('items');
+
+  constructor() {
+    // 渲染後重新標示搜尋命中：afterRenderEffect 依賴 query／viewItems，任一變動
+    // （含排序、篩選、資料換檔）都在該趟渲染完成後執行，DOM 已是最新。
+    // applySearchHighlight 先還原舊標記再標（冪等），重複呼叫無害；
+    // 清單以 track item（物件引用）追蹤，排序／篩選時倖存的卡只移動、不重寫文字，
+    // 標記不會被 Angular 的文字更新攪亂。error／renderer 一併作依賴：
+    // 兩輸入變動會整體重建清單 DOM（錯誤狀態切換、換渲染器），標記需跟著重建。
+    afterRenderEffect(() => {
+      this.query();
+      this.viewItems();
+      this.error();
+      this.renderer();
+      applySearchHighlight(this.itemsRef()?.nativeElement, this.query());
+    });
+  }
 
   /**
    * 搜尋關鍵字／排序欄位／是否昇順。

@@ -17,3 +17,10 @@ a {
   color: inherit;
   text-decoration: none;
 }
+
+/* 搜尋命中標示：DataViewer 會動態插入 <mark class="search-hit"> 到渲染文字中。
+   動態節點沒有元件樣式的 _ngcontent scope 屬性，元件層級樣式命中不了，故定義於全域。 */
+mark.search-hit {
+  background-color: #fff176;
+  color: black;
+}
