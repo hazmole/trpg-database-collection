@@ -122,7 +122,7 @@ public/          應用層級靜態資源（favicon 等）
     需要 URL 狀態的頁面（如共通天賦頁分頁參數 `t`）據此還原。
 - pages／renderers 目錄與根 `_index.ts` 僅供編譯，不隨靜態資產發布（angular.json assets 已
   ignore `**/*.ts`、`**/pages/**` 與 `**/renderers/**`）。
-- 現有註冊：`amadeus-items`／`shinobigami-faq`／`kamigakari-common-talents`／`kamigakari-ancestries`／`kamigakari-facets`／`kamigakari-facades`／`kamigakari-item-accessories`／`kamigakari-item-consumables`／`kamigakari-item-hunter-set`／`kamigakari-item-protectors`／`kamigakari-item-sacraments`／`kamigakari-item-weapons`（皆為下列資料頁形態）。
+- 現有註冊：`amadeus-items`／`shinobigami-faq`／`kamigakari-common-talents`／`kamigakari-ancestries`／`kamigakari-facets`／`kamigakari-facades`／`kamigakari-item-accessories`／`kamigakari-item-consumables`／`kamigakari-item-hunter-set`／`kamigakari-item-protectors`／`kamigakari-item-sacraments`／`kamigakari-item-weapons`／`kamigakari-talents`（皆為下列資料頁形態）。
 
 資料頁是最常見的客製化形態：標題／描述等頁面骨架放在客製化元件自己的模板，
 **讀檔也在頁面端**（`DataFilesService`＋`resource()`）；資料陣列則交給共用套件

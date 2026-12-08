@@ -1,0 +1,10 @@
+<h1>天賦搜尋器</h1>
+
+<app-data-viewer
+  [src]="items()"
+  [loading]="files.isLoading()"
+  [error]="errorText()"
+  renderer="kamigakari_talent"
+  [search]="searchCfg"
+  [sort]="sortCfg"
+/>
