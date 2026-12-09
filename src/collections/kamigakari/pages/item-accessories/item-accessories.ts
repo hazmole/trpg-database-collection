@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, resource, signal } from '@angular/core';
-import { ParamMap } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject, input, resource } from '@angular/core';
+import { ParamMap, Router } from '@angular/router';
 import { DataFilesService, describeDataError } from '../../../../app/services/data-files.service';
 import { DataSearch, DataSort, DataViewer } from '../../../../app/shared/data-viewer/data-viewer';
 import { SelectTab, SelectTabItem } from '../../../../app/shared/select-tab/select-tab';
@@ -17,7 +17,8 @@ const isLegacy = (item: Record<string, unknown>) =>
  * 清單呈現交 app-data-viewer（渲染器 kamigakari_item，accessory 走部位／價格＋效果分支）。
  * 另讀 dat/items-legacy.json，只取 type＝legacy-裝飾 的列（神成神器類神器）一併顯示；
  * 提供「人造神器／神成神器」子分頁（legacy- 分類＝神成神器，其餘＝人造神器）：
- * 預設選擇人造神器、必須選擇一項（點擊已選子分頁不取消），點擊另一子分頁切換，只顯示當前子分頁種類的項目。
+ * 當前子分頁以 URL query 參數 `st` 記錄，無參數或參數找不到對應子分頁時回到人造神器，
+ * 點擊已選子分頁不產生導航；只顯示當前子分頁種類的項目。
  * 提供排序（價格／部位）與搜尋（名稱／部位／效果）：預設價格由低至高，作用於目前子分頁結果。
  * equip 原始值為英文部位代碼（陣列或單字串），頁面補一欄中文 equipText 供排序與搜尋比對
  * （渲染器仍讀原始 equip，不受影響）。
@@ -32,8 +33,10 @@ const isLegacy = (item: Record<string, unknown>) =>
 export class KamigakariItemAccessoriesPage {
   readonly name = input.required<string>();
 
-  /** 全域路由 query 參數（CollectionPage 轉傳；本頁未使用，依合約宣告） */
+  /** 全域路由 query 參數（CollectionPage 轉傳；st 欄位決定當前子分頁） */
   readonly queryMap = input<ParamMap | null>(null);
+
+  private readonly router = inject(Router);
 
   /** 資料檔（相對 collections/{name}/；多檔依序合併） */
   private readonly srcFiles = ['dat/items-accessory.json', 'dat/items-legacy.json'];
@@ -61,18 +64,20 @@ export class KamigakariItemAccessoriesPage {
 
   /** 神器種類子分頁：固定人造神器／神成神器兩頁 */
   protected readonly kindTabs: SelectTabItem[] = [
-    { key: '人造神器', label: '人造神器' },
-    { key: '神成神器', label: '神成神器' },
+    { key: 'normal', label: '人造神器' },
+    { key: 'legacy', label: '神成神器' },
   ];
 
-  /** 當前神器種類子分頁：預設人造神器、必須選擇一項（無法取消選取），點擊另一項切換 */
-  protected readonly activeKind = signal<'人造神器' | '神成神器'>('人造神器');
+  /** 當前神器種類子分頁：query 參數 st ＝神成神器時為神成，其餘（含缺漏／非法值）一律人造 */
+  protected readonly activeKind = computed<'normal' | 'legacy'>(() =>
+    this.queryMap()?.get('st') === 'legacy' ? 'legacy' : 'normal',
+  );
 
-  /** 點擊子分頁切換種類（點目前子分頁不成立即無效；僅接受兩個固定 key） */
+  /** 選擇子分頁 → 更新 URL 參數 st={kind}（合併保留其他參數；點已選子分頁不導航） */
   protected selectKind(kind: string): void {
-    if (kind === '人造神器' || kind === '神成神器') {
-      this.activeKind.set(kind);
-    }
+    if (kind !== 'normal' && kind !== 'legacy') return;
+    if (kind === this.activeKind()) return;
+    void this.router.navigate([], { queryParams: { st: kind }, queryParamsHandling: 'merge' });
   }
 
   /** 項目＋部位中文欄＋神器種類欄（僅供排序／搜尋／篩選；卡片呈現由 renderer 讀原始欄位） */
@@ -80,7 +85,7 @@ export class KamigakariItemAccessoriesPage {
     this.items().map((item) => ({
       ...item,
       equipText: kamigakariItemEquipText(item['equip']),
-      artifactKind: isLegacy(item) ? '神成神器' : '人造神器',
+      artifactKind: isLegacy(item) ? 'legacy' : 'normal',
     })),
   );
 

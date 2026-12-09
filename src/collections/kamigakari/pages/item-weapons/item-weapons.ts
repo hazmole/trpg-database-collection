@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, resource, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, resource } from '@angular/core';
 import { ParamMap, Router } from '@angular/router';
 import { DataFilesService, describeDataError } from '../../../../app/services/data-files.service';
 import { DataField, DataSearch, DataSort, DataViewer } from '../../../../app/shared/data-viewer/data-viewer';
@@ -42,10 +42,6 @@ function requireText(value: unknown): string {
 /** 非賣品（cost '-'）的價格排序哨兵：視同最高價，價格排序時落在所有實際價格之後 */
 const NO_PRICE = Number.POSITIVE_INFINITY;
 
-/**
- * 價格排序鍵：數字原樣；可解析字串轉數字；'-'（非賣品）取哨兵排最後；
- * 缺值／空值取 -∞ 排最前（與 data-viewer 對缺價格照空字串比較的原有行為一致）。
- */
 function sortCostOf(item: Record<string, unknown>): number {
   const cost = item['cost'];
   if (typeof cost === 'number') return cost;
@@ -77,8 +73,9 @@ function statSortOf(value: unknown): number {
  * 依 type 末段分頁劍／槍／斧／錘／射擊／魔法（人造、神成與追加效果皆依形狀同歸一頁）；
  * 當前分頁以 URL query 參數 `t` 記錄，無參數或參數找不到對應分頁時回到第一個分頁（劍）。
  * 另讀 dat/items-legacy.json，只取 type＝legacy-劍／槍／斧／錘／射擊／魔法 的列（神成神器類武器）一併顯示。
- * 提供「人造神器／神成神器／追加效果」三子分頁：預設選擇人造神器、必須選擇一項
- * （點擊已選子分頁不取消），點擊另一子分頁切換。人造／神成依 type 首段過濾（legacy-＝神成，其餘＝人造）；
+ * 提供「人造神器／神成神器／追加效果」三子分頁：當前子分頁以 URL query 參數 `st` 記錄，
+ * 無參數或參數找不到對應子分頁時回到人造神器；點擊已選子分頁不產生導航。
+ * 人造／神成依 type 首段過濾（legacy-＝神成，其餘＝人造）；
  * 追加效果顯示 dat/items-weapon-upgrade.json 中當前形狀的列（自原 weapon-upgrades 頁合并而來）。
  * 提供排序與搜尋（名稱／限制／持握／效果）：排序欄位隨子分頁而異——追加效果僅價格；人造／神成為
  * 價格、持握、命中（魔法武器显「發動」）、傷害（魔法显「魔Ｄ」）、行動值；價格預設由低至高、非賣品（'-'）排最後。
@@ -95,7 +92,7 @@ function statSortOf(value: unknown): number {
 export class KamigakariItemWeaponsPage {
   readonly name = input.required<string>();
 
-  /** 全域路由 query 參數（CollectionPage 轉傳；t 欄位決定當前分頁） */
+  /** 全域路由 query 參數（CollectionPage 轉傳；t 欄位決定當前分頁、st 欄位決定當前子分頁） */
   readonly queryMap = input<ParamMap | null>(null);
 
   private readonly router = inject(Router);
@@ -153,19 +150,22 @@ export class KamigakariItemWeaponsPage {
 
   /** 子分頁清單：固定人造神器／神成神器／追加效果三頁 */
   protected readonly subTabs: SelectTabItem[] = [
-    { key: '人造神器', label: '人造神器' },
-    { key: '神成神器', label: '神成神器' },
-    { key: '追加效果', label: '追加效果' },
+    { key: 'normal', label: '人造神器' },
+    { key: 'legacy', label: '神成神器' },
+    { key: 'upgrade', label: '追加效果' },
   ];
 
-  /** 當前子分頁：預設人造神器、必須選擇一項（無法取消選取），點擊另一項切換 */
-  protected readonly activeSubTab = signal<'人造神器' | '神成神器' | '追加效果'>('人造神器');
+  /** 當前子分頁：query 參數 st 對應之 key；無參數或找不到對應子分頁 → 第一個（人造神器） */
+  protected readonly activeSubTab = computed<'normal' | 'legacy' | 'upgrade'>(() => {
+    const st = this.queryMap()?.get('st');
+    return st === 'legacy' || st === 'upgrade' ? st : 'normal';
+  });
 
-  /** 點擊子分頁切換（點目前子分頁不成立即無效；僅接受三個固定 key） */
+  /** 選擇子分頁 → 更新 URL 參數 st={sub}（合併保留 t 等其他參數；點已選子分頁不導航） */
   protected selectSubTab(sub: string): void {
-    if (sub === '人造神器' || sub === '神成神器' || sub === '追加效果') {
-      this.activeSubTab.set(sub);
-    }
+    if (sub !== 'normal' && sub !== 'legacy' && sub !== 'upgrade') return;
+    if (sub === this.activeSubTab()) return;
+    void this.router.navigate([], { queryParams: { st: sub }, queryParamsHandling: 'merge' });
   }
 
   /** 武器視圖項目：＋限制／持握單欄文字＋神器種類欄＋sortCost／sortDmg／sortSpd（僅供排序／搜尋／篩選；卡片呈現由 renderer 讀原始欄位） */
@@ -177,7 +177,7 @@ export class KamigakariItemWeaponsPage {
       sortCost: sortCostOf(item),
       sortDmg: statSortOf(item['dmg']),
       sortSpd: statSortOf(item['spd']),
-      artifactKind: isLegacy(item) ? '神成神器' : '人造神器',
+      artifactKind: isLegacy(item) ? 'legacy' : 'normal',
     })),
   );
 
@@ -203,7 +203,7 @@ export class KamigakariItemWeaponsPage {
   protected readonly visibleItems = computed(() => {
     const tab = this.activeTab();
     const sub = this.activeSubTab();
-    if (sub === '追加效果') {
+    if (sub === 'upgrade') {
       return this.upgradeViewItems().filter((item) => this.typeTab(item) === tab);
     }
     return this.viewItems().filter(
@@ -235,17 +235,16 @@ export class KamigakariItemWeaponsPage {
    */
   protected readonly sortCfg = computed<DataSort>(() => {
     const price: DataField = { key: 'sortCost', label: '價格' };
-    if (this.activeSubTab() === '追加效果') {
+    if (this.activeSubTab() === 'upgrade') {
       return { fields: [price], default: { key: 'sortCost', order: 'asc' } };
     }
     const magic = this.activeTab() === 'magic';
     return {
       fields: [
-        price,
-        { key: 'equipText', label: '持握' },
         { key: 'hit', label: magic ? '發動' : '命中' },
         { key: 'sortDmg', label: magic ? '魔Ｄ' : '物Ｄ' },
         { key: 'sortSpd', label: '行動值' },
+        price,
       ],
       default: { key: 'sortCost', order: 'asc' },
     };

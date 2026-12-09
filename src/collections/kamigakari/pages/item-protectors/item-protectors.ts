@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, resource, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, resource } from '@angular/core';
 import { ParamMap, Router } from '@angular/router';
 import { DataFilesService, describeDataError } from '../../../../app/services/data-files.service';
 import { DataSearch, DataSort, DataViewer } from '../../../../app/shared/data-viewer/data-viewer';
@@ -17,6 +17,21 @@ function requireText(value: unknown): string {
   return value.map((r) => String(r ?? '')).join('、');
 }
 
+const NO_PRICE = Number.POSITIVE_INFINITY;
+
+function sortCostOf(item: Record<string, unknown>): number {
+  const cost = item['cost'];
+  if (typeof cost === 'number') return cost;
+  if (typeof cost === 'string') {
+    const text = cost.trim();
+    if (text === '') return Number.NEGATIVE_INFINITY;
+    const parsed = Number(text);
+    if (Number.isFinite(parsed)) return parsed;
+    return NO_PRICE;
+  }
+  return Number.NEGATIVE_INFINITY;
+}
+
 /**
  * Kamigakari 防具頁：骨架自行呈現並自行讀檔（dat/items-protector.json），
  * 清單呈現交 app-data-viewer（渲染器 kamigakari_item，protector 走限制／持握／迴避／行動值／裝甲／結界／價格＋效果分支）。
@@ -24,7 +39,8 @@ function requireText(value: unknown): string {
  * 無參數或參數找不到對應分頁時回到第一個分頁（鎧）。
  * 另讀 dat/items-legacy.json，只取 type＝legacy-鎧／legacy-盾 的列（神成神器類防具）一併顯示；
  * 提供「人造神器／神成神器」子分頁（legacy- 分類＝神成神器，其餘＝人造神器）：
- * 預設選擇人造神器、必須選擇一項（點擊已選子分頁不取消），點擊另一子分頁切換，只顯示當前子分頁種類的項目。
+ * 當前子分頁以 URL query 參數 `st` 記錄，無參數或參數找不到對應子分頁時回到人造神器，
+ * 點擊已選子分頁不產生導航；只顯示當前子分頁種類的項目。
  * 提供排序（價格）與搜尋（名稱／限制／效果）：預設價格由低至高，作用於目前分頁＋子分頁結果。
  * require 原始值為陣列，頁面補一欄中文 requireText 供排序與搜尋比對（渲染器不受影響）。
  */
@@ -38,7 +54,7 @@ function requireText(value: unknown): string {
 export class KamigakariItemProtectorsPage {
   readonly name = input.required<string>();
 
-  /** 全域路由 query 參數（CollectionPage 轉傳；t 欄位決定當前分頁） */
+  /** 全域路由 query 參數（CollectionPage 轉傳；t 欄位決定當前分頁、st 欄位決定當前子分頁） */
   readonly queryMap = input<ParamMap | null>(null);
 
   private readonly router = inject(Router);
@@ -82,18 +98,20 @@ export class KamigakariItemProtectorsPage {
 
   /** 神器種類子分頁：固定人造神器／神成神器兩頁 */
   protected readonly kindTabs: SelectTabItem[] = [
-    { key: '人造神器', label: '人造神器' },
-    { key: '神成神器', label: '神成神器' },
+    { key: 'normal', label: '人造神器' },
+    { key: 'legacy', label: '神成神器' },
   ];
 
-  /** 當前神器種類子分頁：預設人造神器、必須選擇一項（無法取消選取），點擊另一項切換 */
-  protected readonly activeKind = signal<'人造神器' | '神成神器'>('人造神器');
+  /** 當前神器種類子分頁：query 參數 st ＝神成神器時為神成，其餘（含缺漏／非法值）一律人造 */
+  protected readonly activeKind = computed<'normal' | 'legacy'>(() =>
+    this.queryMap()?.get('st') === 'legacy' ? 'legacy' : 'normal',
+  );
 
-  /** 點擊子分頁切換種類（點目前子分頁不成立即無效；僅接受兩個固定 key） */
+  /** 選擇子分頁 → 更新 URL 參數 st={kind}（合併保留 t 等其他參數；點已選子分頁不導航） */
   protected selectKind(kind: string): void {
-    if (kind === '人造神器' || kind === '神成神器') {
-      this.activeKind.set(kind);
-    }
+    if (kind !== 'normal' && kind !== 'legacy') return;
+    if (kind === this.activeKind()) return;
+    void this.router.navigate([], { queryParams: { st: kind }, queryParamsHandling: 'merge' });
   }
 
   /** 項目＋限制單欄文字＋神器種類欄（僅供排序／搜尋／篩選；卡片呈現由 renderer 讀原始欄位） */
@@ -101,7 +119,8 @@ export class KamigakariItemProtectorsPage {
     this.items().map((item) => ({
       ...item,
       requireText: requireText(item['require']),
-      artifactKind: isLegacy(item) ? '神成神器' : '人造神器',
+      artifactKind: isLegacy(item) ? 'legacy' : 'normal',
+      sortCost: sortCostOf(item),
     })),
   );
 
@@ -137,8 +156,12 @@ export class KamigakariItemProtectorsPage {
   };
   protected readonly sortCfg: DataSort = {
     fields: [
-      { key: 'cost', label: '價格' },
+      { key: 'evd', label: '迴避' },
+      { key: 'spd', label: '行動值' },
+      { key: 'phyArmor', label: '裝甲' },
+      { key: 'mgcArmor', label: '結界' },
+      { key: 'sortCost', label: '價格' },
     ],
-    default: { key: 'cost', order: 'asc' },
+    default: { key: 'sortCost', order: 'asc' },
   };
 }

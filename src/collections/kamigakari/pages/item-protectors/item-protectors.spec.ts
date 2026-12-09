@@ -18,11 +18,12 @@ const legacies = [
   { type: 'legacy-劍', name: '傳說之劍', equip: 'one-hand', cost: 2000, effect: '武器效果。' },
 ];
 
-/** queryMap 由 CollectionPage 轉傳，測試直接以 input 給入（t 為分頁參數；無參數＝鎧分頁） */
+/** queryMap 由 CollectionPage 轉傳，測試直接以 input 給入（t＝分頁參數、st＝子分頁參數；無參數＝鎧分頁＋人造神器子分頁） */
 async function render(
   data: Record<string, unknown>[] = protectors,
   legacy: Record<string, unknown>[] = legacies,
   tab?: string,
+  sub?: string,
 ) {
   vi.stubGlobal(
     'fetch',
@@ -34,7 +35,10 @@ async function render(
   TestBed.configureTestingModule({ providers: [provideRouter([])] });
   const fixture = TestBed.createComponent(KamigakariItemProtectorsPage);
   fixture.componentRef.setInput('name', 'kamigakari');
-  fixture.componentRef.setInput('queryMap', convertToParamMap(tab ? { t: tab } : {}));
+  fixture.componentRef.setInput(
+    'queryMap',
+    convertToParamMap({ ...(tab ? { t: tab } : {}), ...(sub ? { st: sub } : {}) }),
+  );
   fixture.detectChanges();
   await new Promise((resolve) => setTimeout(resolve)); // flush resource 讀檔
   fixture.detectChanges();
@@ -128,10 +132,9 @@ describe('KamigakariItemProtectorsPage 人造／神成神器子分頁', () => {
     vi.unstubAllGlobals();
   });
 
-  /** 點神器種類子分頁（index：0＝人造神器、1＝神成神器） */
-  function clickKind(el: HTMLElement, fixture: { detectChanges: () => void }, index: number) {
+  /** 點神器種類子分頁（index：0＝人造神器、1＝神成神器；狀態改由 URL st 參數驅動，點擊只觸發導航） */
+  function clickKind(el: HTMLElement, index: number) {
     [...el.querySelectorAll<HTMLButtonElement>('.kind-tabs .select-tab button')][index]!.click();
-    fixture.detectChanges();
   }
 
   /** 目前.active 的神器種類子分頁文字 */
@@ -151,47 +154,59 @@ describe('KamigakariItemProtectorsPage 人造／神成神器子分頁', () => {
     expect(activeKindLabel(el)).toBe('人造神器');
   });
 
-  it('點擊切換神成神器：鎧分頁只顯示神成鎧', async () => {
-    const { fixture, el } = await render();
+  it('帶 st=神成神器 參數：鎧分頁只顯示神成鎧', async () => {
+    const { el } = await render(protectors, legacies, undefined, '神成神器');
 
-    clickKind(el, fixture, 1); // 神成神器
     expect(titleNames(el)).toEqual(['閃耀神衣']);
     expect(el.querySelector('.count')?.textContent).toContain('全 1 筆');
     expect(activeKindLabel(el)).toBe('神成神器');
+  });
 
-    clickKind(el, fixture, 0); // 切回人造神器
-    expect(titleNames(el)).toEqual(['強化禮裝', '魔導禮裝']);
+  it('st 參數找不到對應子分頁時回到人造神器', async () => {
+    const { el } = await render(protectors, legacies, undefined, 'no-such-sub');
+
     expect(activeKindLabel(el)).toBe('人造神器');
-  });
-
-  it('點擊已選子分頁不取消：恆維持一個選取', async () => {
-    const { fixture, el } = await render();
-
-    clickKind(el, fixture, 1); // 神成神器
-    clickKind(el, fixture, 1); // 再點同一顆 → 仍神成神器（必須選擇一項）
-    expect(titleNames(el)).toEqual(['閃耀神衣']);
-    expect(activeKindLabel(el)).toBe('神成神器');
-
-    clickKind(el, fixture, 0); // 切回人造神器
     expect(titleNames(el)).toEqual(['強化禮裝', '魔導禮裝']);
   });
 
-  it('盾分頁：預設人造顯示盾牌／裸記錄，切神成顯示武勳之盾（含持握欄）', async () => {
-    const { fixture, el } = await render(protectors, legacies, 'shield');
+  it('選擇子分頁會更新 URL 參數 st={kind}', async () => {
+    const { el } = await render();
+    const router = TestBed.inject(Router);
+
+    clickKind(el, 1); // 神成神器
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(decodeURIComponent(router.url)).toContain('st=神成神器');
+  });
+
+  it('點擊已選子分頁不產生導航：URL 保持原樣（恆維持一個選取）', async () => {
+    const { el } = await render(protectors, legacies, undefined, '神成神器');
+    const router = TestBed.inject(Router);
+
+    clickKind(el, 1); // 再點同一顆神成神器
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(decodeURIComponent(router.url)).not.toContain('st=');
+  });
+
+  it('盾分頁預設人造：顯示盾牌／裸記錄', async () => {
+    const { el } = await render(protectors, legacies, 'shield');
 
     // 盾分頁預設人造神器：''（裸記錄）＜200（盾牌）；武勳之盾屬神成子分頁
     expect(titleNames(el)).toEqual(['裸記錄', '盾牌']);
-    clickKind(el, fixture, 1); // 神成神器
+  });
+
+  it('盾分頁 st=神成神器：顯示武勳之盾（含持握欄）', async () => {
+    const { el } = await render(protectors, legacies, 'shield', '神成神器');
+
     expect(titleNames(el)).toEqual(['武勳之盾']);
     const card = cardByName(el, '武勳之盾');
     expect(card.querySelector('.tag')?.textContent?.trim()).toBe('神成神器-盾');
     expect(cellTexts(card)).toEqual(['筋力12', '單手', '-', '-1', '+2', '-', '1000G']);
   });
 
-  it('神成神器卡：主題／標籤／無 equip 則不顯示持握欄／價格／效果＋展開神器能力按鈕', async () => {
-    const { fixture, el } = await render();
-
-    clickKind(el, fixture, 1); // 神成神器
+  it('神成神器卡（st 參數）：主題／標籤／無 equip 則不顯示持握欄／價格／效果＋展開神器能力按鈕', async () => {
+    const { fixture, el } = await render(protectors, legacies, undefined, '神成神器');
 
     const card = cardByName(el, '閃耀神衣');
     expect(card.classList.contains('protector')).toBe(true);
@@ -212,7 +227,7 @@ describe('KamigakariItemProtectorsPage 人造／神成神器子分頁', () => {
     ]);
   });
 
-  it('搜尋作用於目前分頁＋子分頁結果（預設人造無「閃耀」符合，切神成後才搜得到）', async () => {
+  it('搜尋作用於目前子分頁結果（預設人造神器子分頁無「閃耀」符合）', async () => {
     const { fixture, el } = await render();
     const search = el.querySelector<HTMLInputElement>('.data-toolbar .search')!;
 
@@ -221,8 +236,15 @@ describe('KamigakariItemProtectorsPage 人造／神成神器子分頁', () => {
     fixture.detectChanges();
     expect(cardsOf(el).length).toBe(0); // 預設人造神器子分頁：無符合
     expect(el.querySelector('.count')?.textContent).toContain('符合 0 筆');
+  });
 
-    clickKind(el, fixture, 1); // 切到神成神器子分頁 → 「閃耀」符合
+  it('st=神成神器 時「閃耀」符合神成鎧卡', async () => {
+    const { fixture, el } = await render(protectors, legacies, undefined, '神成神器');
+    const search = el.querySelector<HTMLInputElement>('.data-toolbar .search')!;
+
+    search.value = '閃耀';
+    search.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
     expect(titleNames(el)).toEqual(['閃耀神衣']);
     expect(el.querySelector('.count')?.textContent).toContain('符合 1 筆');
   });

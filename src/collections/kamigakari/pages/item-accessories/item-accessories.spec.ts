@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, convertToParamMap, provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 import { KamigakariItemAccessoriesPage } from './item-accessories';
 
@@ -23,9 +23,11 @@ const legacies = [
   { type: 'legacy-劍', name: '傳說之劍', equip: 'one-hand', cost: 2000, effect: '武器效果。' },
 ];
 
+/** queryMap 由 CollectionPage 轉傳，測試直接以 input 給入（st＝子分頁參數；無參數＝人造神器子分頁） */
 async function render(
   data: Record<string, unknown>[] = accessories,
   legacy: Record<string, unknown>[] = legacies,
+  sub?: string,
 ) {
   vi.stubGlobal(
     'fetch',
@@ -37,6 +39,10 @@ async function render(
   TestBed.configureTestingModule({ providers: [provideRouter([])] });
   const fixture = TestBed.createComponent(KamigakariItemAccessoriesPage);
   fixture.componentRef.setInput('name', 'kamigakari');
+  fixture.componentRef.setInput(
+    'queryMap',
+    convertToParamMap(sub ? { st: sub } : {}),
+  );
   fixture.detectChanges();
   await new Promise((resolve) => setTimeout(resolve)); // flush resource 讀檔
   fixture.detectChanges();
@@ -135,10 +141,9 @@ describe('KamigakariItemAccessoriesPage 人造／神成神器子分頁', () => {
     vi.unstubAllGlobals();
   });
 
-  /** 點神器種類子分頁（index：0＝人造神器、1＝神成神器） */
-  function clickKind(el: HTMLElement, fixture: { detectChanges: () => void }, index: number) {
+  /** 點神器種類子分頁（index：0＝人造神器、1＝神成神器；狀態改由 URL st 參數驅動，點擊只觸發導航） */
+  function clickKind(el: HTMLElement, index: number) {
     [...el.querySelectorAll<HTMLButtonElement>('.kind-tabs .select-tab button')][index]!.click();
-    fixture.detectChanges();
   }
 
   /** 目前.active 的神器種類子分頁文字 */
@@ -158,36 +163,44 @@ describe('KamigakariItemAccessoriesPage 人造／神成神器子分頁', () => {
     expect(activeKindLabel(el)).toBe('人造神器');
   });
 
-  it('點擊切換神成神器：只顯示神成裝飾品（legacy-劍 永不顯示）', async () => {
-    const { fixture, el } = await render();
+  it('帶 st=神成神器 參數：只顯示神成裝飾品（legacy-劍 永不顯示）', async () => {
+    const { el } = await render(accessories, legacies, '神成神器');
 
-    clickKind(el, fixture, 1); // 神成神器
     expect(titleNames(el)).toEqual(['白銀的秘寶', '神威的秘寶']);
     expect(activeKindLabel(el)).toBe('神成神器');
     expect(el.textContent).not.toContain('傳說之劍');
     expect(el.textContent).not.toContain('斗篷');
+  });
 
-    clickKind(el, fixture, 0); // 切回人造神器
-    expect(titleNames(el)).toEqual(['裸記錄', '頭巾', '手環', '斗篷']);
+  it('st 參數找不到對應子分頁時回到人造神器', async () => {
+    const { el } = await render(accessories, legacies, 'no-such-sub');
+
     expect(activeKindLabel(el)).toBe('人造神器');
-  });
-
-  it('點擊已選子分頁不取消：恆維持一個選取', async () => {
-    const { fixture, el } = await render();
-
-    clickKind(el, fixture, 1); // 神成神器
-    clickKind(el, fixture, 1); // 再點同一顆 → 仍神成神器（必須選擇一項）
-    expect(titleNames(el)).toEqual(['白銀的秘寶', '神威的秘寶']);
-    expect(activeKindLabel(el)).toBe('神成神器');
-
-    clickKind(el, fixture, 0); // 切回人造神器
     expect(titleNames(el)).toEqual(['裸記錄', '頭巾', '手環', '斗篷']);
   });
 
-  it('神成神器卡：主題／標籤／部位（單字串 equip）／價格／效果＋展開神器能力按鈕', async () => {
-    const { fixture, el } = await render();
+  it('選擇子分頁會更新 URL 參數 st={kind}', async () => {
+    const { el } = await render();
+    const router = TestBed.inject(Router);
 
-    clickKind(el, fixture, 1); // 神成神器
+    clickKind(el, 1); // 神成神器
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(decodeURIComponent(router.url)).toContain('st=神成神器');
+  });
+
+  it('點擊已選子分頁不產生導航：URL 保持原樣（恆維持一個選取）', async () => {
+    const { el } = await render(accessories, legacies, '神成神器');
+    const router = TestBed.inject(Router);
+
+    clickKind(el, 1); // 再點同一顆神成神器
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(decodeURIComponent(router.url)).not.toContain('st=');
+  });
+
+  it('神成神器卡（st 參數）：主題／標籤／部位（單字串 equip）／價格／效果＋展開神器能力按鈕', async () => {
+    const { fixture, el } = await render(accessories, legacies, '神成神器');
 
     const card = cardByName(el, '神威的秘寶');
     expect(card.classList.contains('accessory')).toBe(true);
@@ -207,7 +220,7 @@ describe('KamigakariItemAccessoriesPage 人造／神成神器子分頁', () => {
     ]);
   });
 
-  it('搜尋作用於目前子分頁結果（預設人造無「白銀」符合，切神成後才搜得到）', async () => {
+  it('搜尋作用於目前子分頁結果（預設人造神器子分頁無「白銀」符合）', async () => {
     const { fixture, el } = await render();
     const search = el.querySelector<HTMLInputElement>('.data-toolbar .search')!;
 
@@ -215,8 +228,15 @@ describe('KamigakariItemAccessoriesPage 人造／神成神器子分頁', () => {
     search.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     expect(cardsOf(el).length).toBe(0); // 預設人造神器子分頁：無符合
+  });
 
-    clickKind(el, fixture, 1); // 切到神成神器子分頁 → 「白銀」符合
+  it('st=神成神器 時「白銀」符合神成秘寶卡', async () => {
+    const { fixture, el } = await render(accessories, legacies, '神成神器');
+    const search = el.querySelector<HTMLInputElement>('.data-toolbar .search')!;
+
+    search.value = '白銀';
+    search.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
     expect(titleNames(el)).toEqual(['白銀的秘寶']);
     expect(el.querySelector('.count')?.textContent).toContain('符合 1 筆');
   });
