@@ -8,6 +8,9 @@ export interface CollectionMeta {
   originalTitle: string;
   
   accent: string; /** 主題色（hex） */
+
+  /** true = 免密碼驗證（預設 false：密碼與 slug 相同，見 collectionAuthGuard） */
+  nopass?: boolean;
 }
 
 /**

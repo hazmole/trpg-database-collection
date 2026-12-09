@@ -1,0 +1,22 @@
+<main class="wrap">
+  <section class="auth-card">
+    <h1>秘匿書庫/金鑰驗證</h1>
+    <img class="lock" src="lock-icon.svg" alt="" />
+    <p class="hint">您正在嘗試造訪「<span class="highlight">{{ title() }}</span>」區域。</p>
+    <p class="hint">這個區域的內容受到版權保護，<br>請確認您已經得到了正確的造訪權限。</p>
+    <p class="hint">在下方輸入驗證金鑰，方可進入此區域。</p>
+    <form (submit)="onSubmit($event)">
+      <input
+        #password
+        type="password"
+        autocomplete="current-password"
+        placeholder="密碼"
+        aria-label="密碼"
+      />
+      @if (showError()) {
+        <p class="error">密碼不正確，請再試一次。</p>
+      }
+      <button type="submit">驗證進入</button>
+    </form>
+  </section>
+</main>

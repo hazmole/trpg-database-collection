@@ -1,0 +1,83 @@
+// 深色背景：占滿可視viewport（hash 模式下文件路徑固定，host 即整頁背景）
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #171e26;
+  color: #e4e7eb;
+}
+
+.wrap {
+  width: min(1100px, 100% - 2rem);
+  margin-inline: auto;
+  padding-block: 3rem;
+}
+
+.auth-card {
+  width: min(420px, 100%);
+  margin-inline: auto;
+  padding: 1.5rem;
+  background: #1f2933;
+  border: 1px solid #323f4b;
+  border-top: 4px solid #52606d;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 30%);
+
+  h1 {
+    margin: 0 0 0.5rem;
+    color: #fff;
+    font-size: 1.35rem;
+  }
+
+  .lock {
+    display: block;
+    width: 200px;
+    height: auto;
+    margin: 0.5rem auto 1rem;
+  }
+
+  .hint {
+    margin: 0 0 1rem;
+    color: #9aa5b1;
+    font-size: 0.92rem;
+  }
+
+  .highlight {
+    color: rgb(255, 196, 123);
+  }
+
+  input {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    font: inherit;
+    color: #f7f8fa;
+    background: #151c24;
+    border: 1px solid #3e4c59;
+    border-radius: 0.5rem;
+
+    &::placeholder {
+      color: #7b8794;
+    }
+  }
+
+  .error {
+    margin: 0.5rem 0 0;
+    color: #fca5a5;
+    font-size: 0.92rem;
+  }
+
+  button {
+    margin-top: 1rem;
+    padding: 0.5rem 1.25rem;
+    font: inherit;
+    font-weight: 700;
+    color: #fff;
+    background: #52606d;
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+
+    &:hover {
+      background: #829ab1;
+    }
+  }
+}

@@ -26,8 +26,22 @@ public/          應用層級靜態資源（favicon 等）
 | URL | 頁面 |
 | --- | --- |
 | `#/` | 總目錄頁（各 collection 入口卡片） |
+| `#/auth/{name}` | collection 密碼驗證頁（守衛跳轉目標，見下節） |
 | `#/{name}` | collection 首頁：渲染 `collections/{name}/home.md`（含左側 navbar，不經 config） |
 | `#/{name}/{url}` | 該 collection `config.json` 中 `url` 對應的資料頁 |
+
+### Collection 密碼保護
+
+- `#/{name}/**` 入口由 `collectionAuthGuard`
+  （`src/app/pages/collection-auth/collection-auth.guard.ts`）把關：
+  - 先讀 `localStorage` 的 `{name}-auth-status`：值為 `'true'` 時直接放行；
+  - `collections/index.json` 中該 collection 有 `"nopass": true` 設定時免驗證放行；
+  - 否則跳轉密碼驗證頁 `#/auth/{name}`（`src/app/pages/collection-auth/`），
+    原本目標網址存於 `redirect` 參數，驗證通過後自動返回該頁。
+- 密碼固定為 **collection 的 slug**（如 `kamigakari`）；驗證通過後寫入
+  `localStorage` 的 `{name}-auth-status = 'true'`（跨 session 有效，清除該 key 可重新驗證）。
+- 此保護為前端靜態站點層級的門面（內容檔案本身仍可下載）；需要真正保密時
+  應另依賴倉庫或伺服器層級的存取控制。
 
 ### 瀏覽器分頁標題
 
