@@ -1,14 +1,14 @@
 @if (kind() === 'home') {
   <!-- 根路徑 /#/{name}：固定渲染 home.md，不依賴 config 導覽 -->
   <article class="data-page doc-page">
-    <app-doc-viewer class="homepage" [name]="name()" [src]="homeDoc" [showToc]="false" />
+    <app-doc-viewer class="homepage" [name]="name()" [src]="homeDoc" [showToc]="false" [queryMap]="queryMap()" />
   </article>
 } @else if (item(); as info) {
   <article class="data-page" [class.doc-page]="kind() === 'doc'">
 
     @switch (kind()) {
       @case ('doc') {
-        <app-doc-viewer [name]="name()" [src]="info.src" />
+        <app-doc-viewer [name]="name()" [src]="info.src" [queryMap]="queryMap()" />
       }
 
       @case ('custom') {

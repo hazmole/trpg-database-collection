@@ -71,7 +71,10 @@ public/          應用層級靜態資源（favicon 等）
   由 `marked`（GFM：表格、列點、程式碼等）渲染；`h1`–`h3` 標題自動彙整為右側 **TOC 大綱**。
 - `src` 未設定或檔案找不到（404）→ 顯示「找不到檔案」。
 - TOC 於桌面為 sticky 右欄；≤1024px 收合為「☰ 大綱」按鈕展開，點選項目以
-  `scrollIntoView` 卷動定位（刻意不用 `#anchor`，避免干擾 hash 路由）。
+  `scrollIntoView` 卷動定位，並同步更新 URL query 參數 `h`＝標題錨點 id（刻意不用
+  `#anchor`，避免干擾 hash 路由；`merge` 保留 `t`／`st` 等其他參數）。帶 `h` 參數
+  進入頁面（深連結／前進／後退）時，文件渲染完成後直接跳轉到對應標題；參數找不到
+  對應標題時不卷動。
 - md 內的圖片（`![]()` 或 md 內直接寫的 `<img>` 標籤）可**點擊放大**（lightbox 覆蓋層，
   顯示原尺寸大圖）：點擊覆蓋層任意處或按 `Esc` 關閉；圖片包在連結（`<a href>`）內時
   以連結行為為主、不觸發放大。圖片檔放 `public/{name}/` 以網站根為基準引用
@@ -119,7 +122,7 @@ public/          應用層級靜態資源（favicon 等）
   會觸發 NG0303，故兩者都要宣告）：
   - `name`（required）＝collection slug；
   - `queryMap`（`ParamMap | null`）＝全域 URL query 參數，不用也得宣告；
-    需要 URL 狀態的頁面（如共通天賦頁分頁參數 `t`）據此還原。
+    需要 URL 狀態的頁面（如共通天賦頁分頁參數 `t`／`st`、文件頁 TOC 錨點 `h`）據此還原。
 - pages／renderers 目錄與根 `_index.ts` 僅供編譯，不隨靜態資產發布（angular.json assets 已
   ignore `**/*.ts`、`**/pages/**` 與 `**/renderers/**`）。
 - 現有註冊：`amadeus-items`／`shinobigami-faq`／`kamigakari-common-talents`／`kamigakari-ancestries`／`kamigakari-facets`／`kamigakari-facades`／`kamigakari-item-accessories`／`kamigakari-item-consumables`／`kamigakari-item-hunter-set`／`kamigakari-item-protectors`／`kamigakari-item-sacraments`／`kamigakari-item-upgrades-feats`／`kamigakari-item-weapons`／`kamigakari-talents`（皆為下列資料頁形態）。

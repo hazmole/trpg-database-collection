@@ -8,7 +8,7 @@
     ] },
     { "title": "Ⅱ. 玩家章節", "members": [
       { "title": "角色創建", "url": "doc/basic/pc-creation", "src": "doc/basic/2_1_pc-creation.md" },
-      { "title": "天賦", "url": "doc/basic/talent", "src": "doc/basic/2_2_talent.md" },
+      { "title": "天賦", "url": "doc/basic/talent", "src": "doc/basic/2_2_about-talent.md" },
       { "title": "種族", "url": "doc/basic/ancestry", "src": "doc/basic/2_3_ancestry.md" },
       { "title": "稱號", "url": "doc/basic/facet", "src": "doc/basic/2_4_facet.md" },
       { "title": "人造神器－道具", "url": "doc/basic/item", "src": "doc/basic/2_5_item.md" },

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { Router, convertToParamMap, provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 import { DocViewer } from './doc-viewer';
 
@@ -17,14 +18,21 @@ function setup(mdOk = true, mdText = md) {
     return { ok: true, json: async (): Promise<unknown> => [] };
   });
   vi.stubGlobal('fetch', fetchMock);
+  TestBed.configureTestingModule({ providers: [provideRouter([])] }); // DocViewer 注入 Router（TOC 錨點 h 參數）
   return fetchMock;
 }
 
-async function render(name: string, src: string | undefined, mdOk = true) {
+async function render(name: string, src: string | undefined, mdOk = true, params?: Record<string, string>) {
   setup(mdOk);
   const fixture = TestBed.createComponent(DocViewer);
   fixture.componentRef.setInput('name', name);
   if (src !== undefined) fixture.componentRef.setInput('src', src);
+  if (params !== undefined) {
+    // 同步真實 URL 與 queryMap input：現實中 queryMap 由路由狀態支撐，
+    // 這也確保 merge 語意（保留既有參數）與真實環境一致
+    await TestBed.inject(Router).navigate([], { queryParams: params, queryParamsHandling: 'merge' });
+    fixture.componentRef.setInput('queryMap', convertToParamMap(params));
+  }
   fixture.detectChanges();
   await new Promise((resolve) => setTimeout(resolve)); // 等 md fetch
   fixture.detectChanges();
@@ -53,6 +61,48 @@ describe('DocViewer', () => {
 
     (tocItems[1] as HTMLElement).click(); // 點擊 → 卷軸至對應標題
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+  });
+
+  it('toc click updates the url param h, preserving other params', async () => {
+    const el = await render('amadeus', 'doc/attack.md', true, { t: 'rules' });
+    const router = TestBed.inject(Router);
+
+    (el.querySelectorAll('.toc button')[1] as HTMLElement).click(); // 步驟（slug 保留中文）
+    await new Promise((resolve) => setTimeout(resolve)); // 等 navigate 完成
+
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+    expect(decodeURIComponent(router.url)).toContain('h=步驟');
+    expect(router.url).toContain('t=rules'); // merge：其他參數保留
+  });
+
+  it('scrolls to the heading given by the h param on entry (deep link)', async () => {
+    await render('amadeus', 'doc/attack.md', true, { h: '步驟' });
+
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({ behavior: 'auto', block: 'start' });
+  });
+
+  it('does not scroll when the url has no h param', async () => {
+    await render('amadeus', 'doc/attack.md');
+
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it('does not scroll when the h param matches no heading', async () => {
+    await render('amadeus', 'doc/attack.md', true, { h: 'no-such-heading' });
+
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it('clicking the heading already in the url scrolls again without navigating', async () => {
+    const el = await render('amadeus', 'doc/attack.md', true, { h: '步驟' });
+    const router = TestBed.inject(Router);
+    const urlBefore = router.url;
+
+    (el.querySelectorAll('.toc button')[1] as HTMLElement).click();
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+    expect(router.url).toBe(urlBefore); // 已指向同一錨點：不再導航
   });
 
   it('shows file-missing state when src is not set', async () => {
