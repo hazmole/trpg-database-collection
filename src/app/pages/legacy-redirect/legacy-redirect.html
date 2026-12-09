@@ -1,0 +1,20 @@
+<main class="wrap">
+  <section class="notice">
+    <h1>此頁面已移至新版網址</h1>
+    <p>
+      本站已改版，舊路徑 <code>{{ path() }}</code> 不再使用，
+      請改用新版網址（hash 路由）：
+    </p>
+    <p class="new-url">
+      新版網址：<a [href]="newUrl()">{{ newUrl() }}</a>
+    </p>
+    <p class="state">
+      @if (countdown() > 0) {
+        {{ countdown() }} 秒後自動前往新版網址…
+      } @else {
+        正在前往新版網址…
+      }
+    </p>
+    <p class="tip">建議將書籤更新為新版網址，避免下次又回到舊路徑。</p>
+  </section>
+</main>

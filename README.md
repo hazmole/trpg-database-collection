@@ -322,4 +322,19 @@ export class AmadeusItemsPage {
 正式版建置已設定 `baseHref: /trpg-database-collection/`（見 `angular.json`）。
 
 CI：`.github/workflows/deploy.yml` — 當 push 到 `main` 時自動
-`npm ci && npm run build`，並將 `dist/` 產物發布至 `gh-pages` 分支。
+`npm ci && npm run build`，將 `index.html` 複製一份為 `404.html` 後，
+把 `dist/` 產物發布至 `gh-pages` 分支。
+
+### 舊網址重新導向
+
+- 舊版網址格式為 `https://hazmole.github.io/trpg-database-collection/kamigakari/`；
+  新版上線後應為 `https://hazmole.github.io/trpg-database-collection/#/kamigakari/`。
+- GitHub Pages 對不存在的路徑會提供站根的 `404.html`（即 index.html 副本），
+  因此舊路徑也能載入 Angular 應用；`main.ts` 以 `detectLegacyPathname()`
+  （`src/app/pages/legacy-redirect/legacy-redirect.ts`）判斷 `location.pathname`
+  是否超出 base 路徑，若是則**不提供 router**、只開機重新導向提示頁
+  （`LegacyRedirectRoot`），避免路由初始導航改寫網址而干擾跳轉。提示頁
+  列出完整新網址（可點擊）並以 3 秒倒數自動跳轉；若新舊網址僅差 hash
+  （同文件導航不會重新載入文件），則在 `location.replace` 後補 `reload()`。
+- 本地開發（`ng serve`）直接存取 `http://localhost:4200/kamigakari/` 也會
+  觸發同一提示頁，便於驗證。

@@ -32,7 +32,13 @@ jobs:
       - name: Build Angular App
         run: npm run build
 
-      # Step 5: 部署到 GitHub Pages（自動建立 gh-pages 分支）
+      # Step 5: 將 index.html 複製為 404.html — GitHub Pages 對不存在的路徑（舊版網址，
+      # 如 /trpg-database-collection/kamigakari/）會提供此檔案，讓 Angular 應用以舊
+      # pathname 啟動並顯示新版網址重新導向提示（src/app/pages/legacy-redirect/）
+      - name: Copy index.html to 404.html
+        run: cp dist/trpg-database-collection/browser/index.html dist/trpg-database-collection/browser/404.html
+
+      # Step 6: 部署到 GitHub Pages（自動建立 gh-pages 分支）
       - name: Deploy to GitHub Pages
         uses: JamesIves/github-pages-deploy-action@v4
         with:
