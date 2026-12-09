@@ -44,6 +44,7 @@
     { "title": "種族", "url": "dat/ancestries", "component": "kamigakari-ancestries" },
     { "title": "稱號", "url": "dat/facets", "component": "kamigakari-facets" },
     { "title": "共通天賦", "url": "dat/common-talents", "component": "kamigakari-common-talents" },
+    { "title": "天賦搜尋器🔍", "url": "dat/talents", "component": "kamigakari-talents" },
     { "title": "表職業", "url": "dat/facades", "component": "kamigakari-facades" },
     { "title": "道具", "members": [
       { "title": "武器", "url": "dat/item-weapons", "component": "kamigakari-item-weapons" },
@@ -53,7 +54,6 @@
       { "title": "消耗品", "url": "dat/item-consumables", "component": "kamigakari-item-consumables" },
       { "title": "常備品", "url": "dat/item-sacraments", "component": "kamigakari-item-sacraments" },
       { "title": "探索者套裝", "url": "dat/item-hunter-set", "component": "kamigakari-item-hunter-set" }
-    ] },
-    { "title": "🔍天賦搜尋器", "url": "dat/talents", "component": "kamigakari-talents" }
+    ] }
   ] }
 ]

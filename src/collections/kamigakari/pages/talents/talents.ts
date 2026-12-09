@@ -110,7 +110,7 @@ export class KamigakariTalentsPage {
    *  成組，另依代價數加骰數組（單代價＝一骰、連號／對數或雙代價＝二骰、
    *  三代價以上＝三骰以上），見 talentCostGroups */
   protected readonly searchCfg: DataSearch = {
-    placeholder: '搜尋天賦…（空格多詞須全部命中；type:common 只搜類別）',
+    placeholder: '搜尋天賦…',
     fields: [
       { key: 'name', label: '名稱' },
       { key: 'effect', label: '效果' },

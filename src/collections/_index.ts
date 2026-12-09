@@ -1,7 +1,5 @@
 import { InputSignal, Type } from '@angular/core';
-import { AmadeusItemsPage } from './amadeus/pages/_index';
 import { KamigakariCommonTalentsPage, KamigakariAncestriesPage, KamigakariFacetsPage, KamigakariFacadesPage, KamigakariItemAccessoriesPage, KamigakariItemConsumablesPage, KamigakariItemHunterSetPage, KamigakariItemProtectorsPage, KamigakariItemSacramentsPage, KamigakariItemWeaponsPage, KamigakariTalentsPage, KamigakariItemLegacyFeatsPage } from './kamigakari/pages/_index';
-import { ShinobigamiFaqPage } from './shinobigami/pages/_index';
 
 /** 客製化頁面元件需滿足的結構介面（必具 name 輸入＝collection slug） */
 export interface CustomPage {
@@ -15,8 +13,6 @@ export interface CustomPage {
  * （angular.json 已把 collections 下的 *.ts 與 pages/** 自 assets 排除，原始碼不隨資產發布。）
  */
 export const CUSTOM_COMPONENTS: Record<string, Type<CustomPage>> = {
-  'amadeus-items': AmadeusItemsPage,
-  'shinobigami-faq': ShinobigamiFaqPage,
   'kamigakari-common-talents': KamigakariCommonTalentsPage,
   'kamigakari-ancestries': KamigakariAncestriesPage,
   'kamigakari-facets': KamigakariFacetsPage,

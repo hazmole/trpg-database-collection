@@ -1,7 +1,3 @@
-/* Amadeus（聖鬥士星矢：聖域）主題
- * 進入 #/amadeus 時由 CollectionThemeService 動態掛載，離開時自動移除。
- * 全域工作表：請用元件標籤限定套用範圍。 */
-
 app-collection-shell {
   --theme-accent: #8a6d1c;
 }

@@ -83,6 +83,3 @@ app-nav-item .link.is-active {
 .doc-body table tbody tr:nth-child(even) {
   background-color: #e5e5e5;
 }
-
-
-/* 天賦渲染器的樣式已改隨元件發布：renderers/kamigakari-talent.scss */
