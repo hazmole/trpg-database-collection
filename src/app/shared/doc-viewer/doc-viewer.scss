@@ -136,11 +136,14 @@
     font-size: 1rem;
   }
 
-  h4,
-  h5,
-  h6 {
+  h4 {
     margin: 1rem 0 0.4rem;
     font-size: 1rem;
+  }
+
+  h5,h6 {
+    margin: 1rem 0 0.4rem;
+    font-size: 1em;
   }
 
   p {
@@ -228,10 +231,31 @@
 
   img {
     cursor: zoom-in; // 可點擊放大（DocViewer lightbox）
+    
+    &.default {
+      display: block;
+      width: 95%;
+      margin: 1.2em auto;
+    }
   }
 
   a img {
     cursor: pointer; // 連結包住圖片時以連結行為為主，不放大
+  }
+
+  /* ── <doc-item> 嵌入資料卡（佔位標籤由 DocViewer 換成 renderer 元件，見 README） ── */
+  .doc-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem; // 與 data-viewer 的 .items 卡片間距一致
+    margin: 1rem 0;
+    text-indent: 0; // 不承襲正文段落縮排
+  }
+
+  .doc-item-error {
+    margin: 0.75rem 0;
+    color: #b00020;
+    text-indent: 0;
   }
 
   /* ── flowchart 流程圖（md 內以 div+class 撰寫，見 README）：

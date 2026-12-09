@@ -97,6 +97,21 @@ public/          應用層級靜態資源（favicon 等）
   <div class="flow-step">結算</div>
   </div>
   ```
+- md 內可寫 **`<doc-item>` 標籤**嵌入資料卡（以 renderer 註冊表的渲染器元件產生，
+  例：`2_6_arm-system.md` 文末的［追加效果］卡片）：
+
+  ```html
+  <doc-item renderer="kamigakari_item">
+  {"type": "upgrade-劍", "name": "破邪之刃", "value": 2, "cost": 1500, "effect": "此［武器］的［物D］+3。"}
+  </doc-item>
+  ```
+
+  - `renderer`：`DATA_RENDERERS` 註冊名稱（省略時 `default`）；
+  - 標籤**內文**為單一項目的 JSON 物件——資料直接填寫於 md，不另讀資料檔
+    （內文不可含空行，否則 Markdown 的 HTML 區塊會在此截斷）。
+
+  文件渲染完成後 `doc-viewer` 把佔位標籤換成對應渲染器元件（換檔時一併摧毀）；
+  內文不是有效 JSON 物件時就地顯示錯誤提示。
 - **表格標題與置中**：表格前一行寫 `<table-label>標題</table-label>`，渲染時由
   `MarkdownService` 併入該表的 `<caption>` 作為原生表格標題（粗體、置中；
   後面沒接表格則保留原標籤，退為獨立置中標題）。表格本體 `margin: auto`，

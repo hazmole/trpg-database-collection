@@ -25,7 +25,7 @@
 
 也因此，久代市的各處都存在著超常存在組織的支部，秘密地監視著該地區。
 
-<img src="kamigakari/core-p037-1.png" height="500px" style="margin:1.2rem 0;">
+<img class="default" src="kamigakari/core-p037-1.png">
 
 ### 山岳地帶 A
 能將整個久代市一覽無遺的山岳地帶。以妙見山為中心，廣布著豐富的自然景觀。

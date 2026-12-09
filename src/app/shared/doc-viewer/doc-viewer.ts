@@ -1,8 +1,13 @@
 import {
+  ApplicationRef,
   ChangeDetectionStrategy,
   Component,
+  ComponentRef,
+  DestroyRef,
   ElementRef,
+  EnvironmentInjector,
   afterRenderEffect,
+  createComponent,
   effect,
   HostListener,
   inject,
@@ -13,6 +18,8 @@ import {
 import { ParamMap, Router } from '@angular/router';
 import { SafeHtml } from '@angular/platform-browser';
 import { MarkdownService, TocEntry } from '../../services/markdown.service';
+import { DataItem, DataRenderer } from '../renderers/data-renderer';
+import { resolveRenderer } from '../renderers/registry';
 
 /**
  * 文件檢視元件：讀取 collections/{name}/{src} 的 Markdown 並渲染，
@@ -25,6 +32,12 @@ import { MarkdownService, TocEntry } from '../../services/markdown.service';
  * `scrollIntoView` 卷動的同時更新 `h`（刻意不用 `#anchor`，避免干擾 hash 路由）；
  * 帶 `h` 參數進入頁面（深連結／前進／后退）時，文件渲染完成後直接跳轉到對應標題，
  * 參數找不到對應標題時不卷動。
+ *
+ * md 內可寫 `<doc-item>` 自訂標籤嵌入資料卡（以 renderer 註冊表的渲染器元件產生）：
+ * `<doc-item renderer="kamigakari_item">{"type": "upgrade-劍", "name": "破邪之刃", …}</doc-item>`
+ * - `renderer`：`DATA_RENDERERS` 註冊名稱（省略時 `default`）；
+ * - 標籤內文為單一項目的 JSON 物件（資料直接填寫於 md，不另讀資料檔；內文不可含空行）。
+ * 文件渲染完成後佔位標籤被替換為渲染器元件；內文不是有效 JSON 物件時就地顯示錯誤提示。
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -99,6 +112,9 @@ export class DocViewer {
 
   private readonly markdown = inject(MarkdownService);
   private readonly router = inject(Router);
+  private readonly environmentInjector = inject(EnvironmentInjector);
+  private readonly appRef = inject(ApplicationRef);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly docLoading = signal(false);
   protected readonly docHtml = signal<SafeHtml | null>(null);
@@ -113,6 +129,9 @@ export class DocViewer {
 
   /** 已定位過的標題錨點：點擊 TOC 後導航更新 URL 會再觸發渲染 effect，以此避免跳第二次 */
   private appliedAnchor: string | null = null;
+
+  /** <doc-item> 已掛載的渲染器元件（換檔／元件摧毀時一併脫離並摧毀） */
+  private mountedItems: ComponentRef<DataRenderer>[] = [];
 
   constructor() {
     effect((onCleanup) => {
@@ -164,9 +183,19 @@ export class DocViewer {
       this.appliedAnchor = anchor;
       this.scrollIntoHeading(anchor, false); // 深連結直接定位（不帶卷動動畫）
     });
+
+    // <doc-item> 嵌入資料卡：文件渲染完成後掃描正文佔位標籤，逐個換成渲染器元件。
+    // 掛載是同步 DOM 操作，effect 重跑不會重複掛載（舊佔位已被替換掉）。
+    afterRenderEffect(() => {
+      if (!this.docHtml()) return;
+      this.mountDocItems();
+    });
+
+    this.destroyRef.onDestroy(() => this.destroyMountedItems());
   }
 
   private resetDoc(): void {
+    this.destroyMountedItems(); // 換檔：已掛載的 <doc-item> 渲染器元件一併摧毀
     this.docLoading.set(false);
     this.docHtml.set(null);
     this.docToc.set([]);
@@ -190,6 +219,59 @@ export class DocViewer {
     const headings = this.docBodyEl()?.nativeElement.querySelectorAll('h1,h2,h3,h4,h5,h6');
     const target = headings && Array.from(headings).find((h) => h.id === id);
     target?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+  }
+
+  // ── <doc-item> 嵌入資料卡（md 內自訂標籤 → renderer 註冊表的渲染器元件） ──
+
+  /** 掃描正文中的 <doc-item> 佔位標籤，逐個掛載（換檔後重渲染時新佔位才會被掃到） */
+  private mountDocItems(): void {
+    const body = this.docBodyEl()?.nativeElement;
+    body?.querySelectorAll('doc-item').forEach((el) => this.mountDocItem(el));
+  }
+
+  /** 掛載單一 <doc-item>：解析內文 JSON（單筆項目資料直接填寫於 md）→ 渲染器元件產卡替換佔位 */
+  private mountDocItem(placeholder: Element): void {
+    const rendererType = resolveRenderer(placeholder.getAttribute('renderer') ?? undefined);
+    let item: DataItem;
+    try {
+      const parsed: unknown = JSON.parse(placeholder.textContent ?? '');
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error();
+      item = parsed as DataItem;
+    } catch {
+      placeholder.replaceWith(
+        this.docItemMessage('<doc-item> 的內容必須是單一項目的 JSON 物件。'),
+      );
+      return;
+    }
+
+    const ref = createComponent(rendererType, { environmentInjector: this.environmentInjector });
+    ref.setInput('item', item);
+    this.appRef.attachView(ref.hostView); // 掛入改變偵測（渲染器元件的互動狀態依賴此）
+    ref.changeDetectorRef.detectChanges();
+    this.mountedItems.push(ref);
+
+    // 以 .doc-items 容器包住卡片替換佔位（間距樣式與 data-viewer 一致；同步替換，effect 重跑不重掛）
+    const container = document.createElement('div');
+    container.className = 'doc-items';
+    container.appendChild(ref.location.nativeElement);
+    placeholder.replaceWith(container);
+  }
+
+  /** <doc-item> 失敗提示（內文不是有效 JSON 物件） */
+  private docItemMessage(text: string): HTMLElement {
+    const p = document.createElement('p');
+    p.className = 'doc-item-error';
+    p.textContent = text;
+    return p;
+  }
+
+  /** 脫離並摧毀所有已掛載的渲染器元件（換檔／元件摧毀時呼叫；冪等） */
+  private destroyMountedItems(): void {
+    for (const ref of this.mountedItems) {
+      this.appRef.detachView(ref.hostView);
+      ref.destroy();
+    }
+    this.mountedItems = [];
   }
 
   /** 事件轉發：markdown（含 md 內原始 <img> HTML）渲染後點擊圖片 → lightbox 放大；

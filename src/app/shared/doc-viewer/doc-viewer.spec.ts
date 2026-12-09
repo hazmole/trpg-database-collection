@@ -268,4 +268,76 @@ describe('DocViewer', () => {
     expect(el.querySelector('.doc-body .flow-fork')?.classList.contains('no-merge')).toBe(true);
     expect(el.querySelectorAll('.doc-body .flow-branch').length).toBe(2);
   });
+
+  // ── <doc-item> 嵌入資料卡（renderer 註冊表 → createComponent 掛載；資料直接填寫於 md 內文） ──
+
+  /** 建立含 <doc-item> 的文件（掛載為同步操作，只需等 md fetch＋渲染完成） */
+  async function renderDocItem(mdText: string) {
+    setup(true, mdText);
+    const fixture = TestBed.createComponent(DocViewer);
+    fixture.componentRef.setInput('name', 'kamigakari');
+    fixture.componentRef.setInput('src', 'doc/arm.md');
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve)); // 等 md fetch＋渲染
+    fixture.detectChanges(); // innerHTML 寫入；afterRenderEffect 同步掛佔位
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  /** 與 2_6_arm-system.md 文末相同的佔位標籤（單筆資料直接寫在標籤內文） */
+  const mdDocItem = [
+    '# 武裝系統',
+    '',
+    '<doc-item renderer="kamigakari_item">',
+    '{"type": "upgrade-劍", "name": "破邪之刃", "value": 2, "cost": 1500, "effect": "此［武器］的［物D］+3。"}',
+    '</doc-item>',
+    '',
+  ].join('\n');
+
+  it('replaces the doc-item placeholder with a single card built from the inline JSON', async () => {
+    const el = await renderDocItem(mdDocItem);
+
+    expect(el.querySelector('doc-item')).toBeNull(); // 佔位已被替換
+    const cards = el.querySelectorAll('.doc-items app-data-item-kamigakari-item');
+    expect(cards.length).toBe(1); // 僅顯示一個項目
+    expect(cards[0]?.textContent).toContain('破邪之刃');
+    expect(cards[0]?.querySelector('.tag')?.textContent).toBe('追加效果-劍');
+    expect(cards[0]?.textContent).toContain('［物D］+3');
+  });
+
+  it('mounts one card per doc-item tag with its own inline data', async () => {
+    const mdTwo = [
+      '# 道具',
+      '',
+      '<doc-item renderer="kamigakari_item">',
+      '{"type": "upgrade-劍", "name": "甲"}',
+      '</doc-item>',
+      '',
+      '<doc-item renderer="kamigakari_item">',
+      '{"type": "upgrade-槍", "name": "乙"}',
+      '</doc-item>',
+      '',
+    ].join('\n');
+    const el = await renderDocItem(mdTwo);
+
+    const cards = el.querySelectorAll('.doc-items app-data-item-kamigakari-item');
+    expect(cards.length).toBe(2);
+    expect(cards[0]?.textContent).toContain('甲');
+    expect(cards[1]?.textContent).toContain('乙');
+  });
+
+  it('uses the default renderer when the renderer attribute is omitted', async () => {
+    const mdDefault = ['# 道具', '', '<doc-item>', '{"name": "A"}', '</doc-item>', ''].join('\n');
+    const el = await renderDocItem(mdDefault);
+
+    expect(el.querySelectorAll('.doc-items app-data-item-default').length).toBe(1);
+  });
+
+  it('shows an inline error when the content is not a single JSON object', async () => {
+    const mdBad = ['# 道具', '', '<doc-item>', '[{"name": "A"}]', '</doc-item>', ''].join('\n');
+    const el = await renderDocItem(mdBad);
+
+    expect(el.querySelector('doc-item')).toBeNull();
+    expect(el.querySelector('.doc-item-error')?.textContent).toContain('JSON 物件');
+  });
 });
