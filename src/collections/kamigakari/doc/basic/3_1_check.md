@@ -35,7 +35,7 @@ PC 進行［判定］時，會擲骰使用一定數量的骰子，並將擲骰�
 
 <style>
   .flow1 header { font-weight: bold; display: block; } 
-  .flow1 .flow-step { width: 400px; text-align: left; } 
+  .flow1 .flow-step { text-align: left; } 
 </style>
 <div class="flow flow1">
   <div class="flow-step">

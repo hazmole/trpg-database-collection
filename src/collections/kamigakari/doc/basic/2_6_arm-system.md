@@ -49,8 +49,7 @@ PC 可以利用［武裝系統］，藉由每次消耗特定數量的［G］或�
 ## 武裝系統的處理步驟
 ［武裝系統］的處理將依照以下步驟進行。
 
-<style> .flow1 .flow-step { width: 250px }  </style>
-<div class="flow flow1">
+<div class="flow">
   <div class="flow-step">1. 購買［道具］</div>
   <div class="flow-arrow"></div>
   <div class="flow-step">2. 確認［武裝系統］</div>

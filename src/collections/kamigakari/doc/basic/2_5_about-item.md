@@ -243,26 +243,25 @@ PC 所使用的人造神器等物品，統稱為［道具］。
 
 若是自己想不出「神名」，也可以使用「神名表①②」做為參考或隨機決定，並按照以下步驟進行：
 
-<style> .flow1 .flow-step { width: 250px }  </style>
-<div class="flow flow1">
-  <div class="flow-step">1. 使用 神名表①</div>
+<div class="flow">
+  <div class="flow-step">使用 神名表①</div>
   <div class="flow-arrow"></div>
-  <div class="flow-step">2. 使用 神名表②</div>
+  <div class="flow-step">使用 神名表②</div>
   <div class="flow-arrow"></div>
-  <div class="flow-step">3. 組合 神名表① 和 神名表②</div>
+  <div class="flow-step">組合 神名表① 和 神名表②</div>
 </div>
 
-### 1. 使用 神名表①
+### 使用 神名表①
 使用［神名表①］，從中任意選擇或隨機決定名稱的一部分。
 
 ［神名表①］刊載於 p144。
 
-### 2. 使用 神名表②
+### 使用 神名表②
 根據［武器］的［形狀］和［用法］使用對應的［神名表②］，從中任意選擇或隨機決定另一部分。
 
 ［神名表②］刊載於 p144。
 
-### 3. 組合 神名表① 和 神名表②
+### 組合 神名表① 和 神名表②
 將透過［神名表①］所決定的名稱，加上透過［神名表②］所決定的名稱，便能得到該人造神器的名稱——也就是所謂的「神名」。
 
 > #### 邊欄：人造神器的神名

@@ -51,10 +51,7 @@
 ### ［靈力操作］的順序
 ［靈力操作］按照以下步驟進行：
 
-<style>
-  .flow1 .flow-step { width: 250px; } 
-</style>
-<div class="flow flow1">
+<div class="flow">
   <div class="flow-step">① 確認［達成值］</div>
   <div class="flow-arrow"></div>
   <div class="flow-step">② 宣言［靈力操作］</div>

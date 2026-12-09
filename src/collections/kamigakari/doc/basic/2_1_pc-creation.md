@@ -7,8 +7,7 @@
 
 創建原創 PC 的步驟如下：
 
-<style> .flow1 .flow-step { width: 200px }  </style>
-<div class="flow flow1">
+<div class="flow">
   <div class="flow-step">1. 決定世界干涉等級</div>
   <div class="flow-arrow"></div>
   <div class="flow-step">2. 決定種族</div>
