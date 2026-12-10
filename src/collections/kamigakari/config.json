@@ -57,7 +57,7 @@
     ] }
   ] },
   { "title": "GM 資料", "members": [
-    { "title": "敵人搜尋器🔍", "url": "dat/enemies", "component": "kamigakari-enemies" }
-    
+    { "title": "敵人搜尋器🔍", "url": "dat/enemies", "component": "kamigakari-enemies" },
+    { "title": "BOSS 天賦", "url": "dat/boss-talents", "component": "kamigakari-boss-talents" }
   ] }
 ]
