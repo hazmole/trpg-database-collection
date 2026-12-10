@@ -1,0 +1,98 @@
+
+$paper: #fff; // 卡面底色／標題欄文字
+$ink: #000; // 卡面文字／標題欄底色
+$grey-bar: #ccc; // 卡框與分隔線
+$portrait-width: 150px; // 立繪寬
+$quote-bar: 3px; // 語錄左側竖線寬
+
+/* 整體外框：每張 NPC 卡一個 flex 卡 */
+.item-kamigakari-npc-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: flex-start;
+
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 3px groove $grey-bar;
+  border-radius: 0;
+  background: $paper;
+  color: $ink;
+  font-size: 14px;
+
+  /* 標題欄：黑底白字橫排全寬 */
+  .TitleCell {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 0.5em 0.75em;
+    background: $ink;
+    color: $paper;
+
+    .title {
+      font-size: 16px;
+    }
+  }
+
+  /* 情報欄：四 entry 自動排成多欄（窄屏自動降為單欄） */
+  .InfoCell {
+    display: flex;
+    gap: 2px 20px;
+    width: 100%;
+    padding: 6px 10px;
+    border-bottom: 1px solid $grey-bar;
+
+    .entry b {
+      font-weight: 700;
+    }
+  }
+
+  /* 內容欄：左立繪（跨兩列）＋右語錄／說明；窄屏降為單欄 */
+  .BodyCell {
+    display: grid;
+    grid-template-columns: $portrait-width 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 0 12px;
+    flex: 1;
+    align-items: start;
+    padding: 8px 10px;
+
+    .portrait {
+      grid-row: 1 / span 2;
+      width: 100%;
+      height: auto;
+      border: 1px solid $grey-bar;
+    }
+
+    /* 語錄：左側竖線引言樣式 */
+    .quote {
+      padding: 2px 0 2px 8px;
+      border-left: $quote-bar solid $grey-bar;
+      color: #444;
+      font-style: italic;
+    }
+
+    .description {
+      p {
+        margin: 0 0 0.6em;
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+      }
+    }
+  }
+
+  /* 窄屏：情報與立繪改單欄堆疊 */
+  @media (max-width: 560px) {
+    .BodyCell {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto;
+
+      .portrait {
+        grid-row: auto;
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+<h1>法則障礙</h1>
+<p>
+  這裡列出了［法則障礙］的資料卡，包含感官、評級、限制、解除條件與對象，
+  以及特殊傷害、懲罰與其他影響等資訊。
+</p>
+
+<app-data-viewer
+  [src]="items()"
+  [loading]="files.isLoading()"
+  [error]="errorText()"
+  renderer="kamigakari_anomaly"
+  [search]="searchCfg"
+/>

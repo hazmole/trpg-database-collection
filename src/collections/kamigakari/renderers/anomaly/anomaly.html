@@ -1,0 +1,45 @@
+<!-- 結構逐項對應 sample/anomaly.js（anomalyParser）的輸出 DOM；
+     外框 class 依本倉庫 renderer 慣例（item item-kamigakari-…），樣式見 anomaly.scss -->
+<div class="item item-kamigakari-anomaly">
+  <!-- TitleCell：name 逾 8 字縮為 0.9em（sample titleModifyStyle） -->
+  <div class="TitleCell fixWidth">
+    <div class="title"><div [style.font-size]="isLongName() ? '0.9em' : null">{{ nameText() }}</div></div>
+  </div>
+
+  <!-- 五個欄位卡（renderBlockCellDOM）：感官／評級／限制／解除／對象；
+       欄名由 CSS ::before 生成（見 anomaly.scss $block-labels），
+       dispel／target 的 sample inline width:70px 改以 w70 class 呈現 -->
+  <div class="blockCell fixWidth number w70">
+    <div class="sense"></div>
+    <div>{{ senseText() }}</div>
+  </div>
+  <div class="blockCell fixWidth number">
+    <div class="rating"></div>
+    <div>{{ ratingText() }}</div>
+  </div>
+  <div class="blockCell fixWidth">
+    <div class="require"></div>
+    <div>{{ requirementText() }}</div>
+  </div>
+  <div class="blockCell fixWidth w85">
+    <div class="dispel"></div>
+    <div>{{ dispelText() }}</div>
+  </div>
+  <div class="blockCell fixWidth w85">
+    <div class="target"></div>
+    <div>{{ targetText() }}</div>
+  </div>
+
+  <!-- 效果欄（getEffectText）：特殊傷害／懲罰／其他影響Ａ／其他影響Ｂ，四列恆呈現 -->
+  <div class="field">
+    <div><b>特殊傷害</b>：{{ specialDmgText() }}</div>
+    <div><b>懲罰</b>：{{ penaltyText() }}</div>
+    <div><b>其他影響Ａ</b>：{{ falloutAText() }}</div>
+    <div><b>其他影響Ｂ</b>：{{ falloutBText() }}</div>
+  </div>
+
+  <!-- 說明 tooltip（getInfoIcon：僅 desc 存在時顯示） -->
+  @if (descTooltip()) {
+    <div class="info-box" [attr.data-tooltip]="descTooltip()"></div>
+  }
+</div>

@@ -1,0 +1,30 @@
+<!-- 結構採 sample/npc-card.js 輸出：ListEntry.NPC-Card 內
+     TitleCell（NPC 名）→ InfoCell（職業／種族／年齡／性別四 entry）→
+     BodyCell（立繪 img.portrait＋quote 語錄＋description 說明段落）。
+     樣式對照見 kamigakari-npc-card.scss。 -->
+<div class="item item-kamigakari-npc-card">
+  <div class="TitleCell">
+    <div class="title">{{ nameText() }}</div>
+  </div>
+
+  <div class="InfoCell">
+    <div class="entry"><b>職業</b>：{{ occupationText() }}</div>
+    <div class="entry"><b>種族</b>：{{ ancestryText() }}</div>
+    <div class="entry"><b>年齡</b>：{{ agesText() }}</div>
+    <div class="entry"><b>性別</b>：{{ genderText() }}</div>
+  </div>
+
+  <div class="BodyCell">
+    @if (imageSrc()) {
+      <img class="portrait" [src]="imageSrc()" [alt]="nameText()" />
+    }
+    @if (quoteText()) {
+      <div class="quote">{{ quoteText() }}</div>
+    }
+    <div class="description">
+      @for (line of descLines(); track $index) {
+        <p>{{ line }}</p>
+      }
+    </div>
+  </div>
+</div>

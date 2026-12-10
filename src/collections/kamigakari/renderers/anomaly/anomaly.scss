@@ -1,0 +1,178 @@
+/* 《神話創世》法則障礙卡樣式：逐項移植 sample/anomaly.js（anomalyParser）輸出結構之樣式
+   （TitleCell＋五個 blockCell＋field＋info-box），對應模板見 anomaly.html。
+   欄位卡做法沿用 talent.scss .BlockCell／enemy.scss .blockCell 慣例；原始 .field／.info-box
+   樣式在未移植的 list-entry.css，此處以 talent-renderer.css 的 .Field／.info-box 為參照。 */
+
+/* ── 設計值 ── */
+$title-cell-width: 160px; // 標題欄固定寬（沿用敵怪卡數值）
+$block-cell-width: 60px; // 單一欄位卡寬（talent-renderer.css .BlockCell）
+$block-pad-x: 5px; // 欄位卡左右內縮（欄名灰條以負 margin 補滿）
+$tip-width: 300px; // 提示氣泡寬
+$tip-ease: 0.2s ease; // 氣泡淡入時序
+
+$ink: #000; // 卡面文字／標題欄底色
+$paper: #fff; // 卡面底色／標題欄文字
+$grey-bar: #ccc; // 卡框與欄名灰條
+$tip-bg: rgba(0, 0, 0, 0.7);
+
+/* 欄位卡欄名（blockCell > div::before 生成的灰條文字）。
+   註：require→限制、target→對象沿用 item-renderer.css／talent-renderer.css 既有譯名；
+   sense→感官、rating→評級、dispel→解除為欄位語意推定（repo 未見 anomaly 段原始 CSS）。 */
+$block-labels: (
+  'sense': '察覺',
+  'rating': '強度',
+  'require': '必要人數',
+  'dispel': '消去',
+  'target': '對象',
+);
+
+/* 整體外框：每筆法則障礙一個 flex 卡 */
+.item-kamigakari-anomaly {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: flex-start;
+
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 3px groove $grey-bar;
+  border-radius: 0;
+  background: $paper;
+  color: $ink;
+  font-size: 14px;
+
+  /* 標題欄：黑底白字固定寬直排（sample .TitleCell） */
+  .TitleCell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    width: $title-cell-width;
+    background: $ink;
+    color: $paper;
+
+    /* 障礙名：橫向靠左、縱向置中 */
+    .title {
+      align-self: stretch;
+      flex-grow: 1;
+      padding: 5px 5px 5px 0.5rem;
+      text-align: left;
+      font-size: 16px;
+
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+  }
+
+  /* 欄位卡：固定寬直排，右緣細線（sample renderBlockCellDOM 的 .blockCell） */
+  .blockCell {
+    display: flex;
+    flex-direction: column;
+    padding: 0 $block-pad-x $block-pad-x;
+    width: $block-cell-width;
+    border-right: 1px solid $ink;
+    text-align: center;
+
+    &.w45 { width: 45px; }
+    &.w70 { width: 70px; }
+    &.w85 { width: 85px; }
+
+    /* 數值欄：內文用系統字放大（sample .BlockCell.number div:last-child） */
+    &.number > div + div {
+      font-family: system-ui;
+      font-size: 1.1em;
+    }
+
+    > div {
+      flex-grow: 1;
+
+      /* 欄名灰條：僅有 content 規則的欄位（見上方 $block-labels）會生成 */
+      &::before {
+        display: block;
+        width: calc(100% + #{$block-pad-x * 2});
+        margin: 0 (-$block-pad-x) $block-pad-x;
+        background: $grey-bar;
+        color: $ink;
+        font-size: 10px;
+      }
+    }
+
+    @each $class, $label in $block-labels {
+      .#{$class}::before {
+        content: $label;
+      }
+    }
+  }
+
+  /* 效果欄：吸收剩餘寬度（talent-renderer.css .Field 移植；sample 為小寫 .field） */
+  .field {
+    align-self: center;
+    flex: 1 1 300px;
+    max-width: 800px;
+    padding: 5px;
+
+    /* 四列（特殊傷害／懲罰／其他影響Ａ／Ｂ）的列距 */
+    > div + div {
+      margin-top: 2px;
+    }
+  }
+
+  /* 提示圖示：16px 問號圈，hover 時以 ::after 顯示 data-tooltip 氣泡、
+     ::before 顯示指向三角（同天賦卡 .info-box 做法） */
+  .info-box {
+    position: relative;
+    display: inline-block;
+    vertical-align: middle;
+    margin: 5px 5px 0 0;
+    width: 16px;
+    height: 16px;
+    cursor: help;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23aaa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cline x1='12' y1='16' x2='12' y2='12'%3E%3C/line%3E%3Cline x1='12' y1='8' x2='12.01' y2='8'%3E%3C/line%3E%3C/svg%3E");
+    background-size: contain;
+    background-repeat: no-repeat;
+
+    &::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: 125%;
+      left: 50%;
+      transform: translateX(-95%) translateY(-3px);
+
+      width: $tip-width;
+      padding: 8px 12px;
+      background-color: $tip-bg;
+      border-radius: 4px;
+      border: 0;
+      color: $paper;
+
+      font-size: 12px;
+      line-height: 1.5;
+      white-space: normal; // anomaly 的 desc 為單段文字
+      z-index: 1000;
+
+      opacity: 0;
+      pointer-events: none;
+      transition: all $tip-ease;
+    }
+
+    &::before {
+      content: '';
+      position: absolute;
+      bottom: 110%;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 6px 6px 0 6px;
+      border-style: solid;
+      border-color: $tip-bg transparent transparent transparent;
+      opacity: 0;
+      transition: all $tip-ease;
+    }
+
+    &:hover::after,
+    &:hover::before {
+      opacity: 1;
+    }
+  }
+}

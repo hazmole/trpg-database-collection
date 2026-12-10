@@ -16,6 +16,8 @@ export const DATA_RENDERERS: Record<string, Type<DataRenderer>> = {
   kamigakari_facade: KamigakariRender.KamigakariFacadeRenderer,
   kamigakari_item: KamigakariRender.KamigakariItemRenderer,
   kamigakari_enemy: KamigakariRender.KamigakariEnemyRenderer,
+  kamigakari_npc: KamigakariRender.KamigakariNpcCardRenderer,
+  kamigakari_anomaly: KamigakariRender.KamigakariAnomalyRenderer,
 };
 
 /** 解析渲染器元件（未知名稱為 default 兜底） */
