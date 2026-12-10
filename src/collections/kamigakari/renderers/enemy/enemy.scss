@@ -1,0 +1,331 @@
+/* 《神話創世》敵怪卡樣式：逐項移植 sample/enemy.js（CustomParser.enemy）輸出結構之樣式
+   （list-entry.css＋list-entry-custom.css 的 .Enemy 段＋shared components.css 的 Toggle 元件），
+   對應模板見 enemy.html。樣式 scope 依本倉庫慣例改掛 .item-kamigakari-enemy。
+   註：sample 的 CSS 選擇器大小寫（.BlockCell／.ListEntry.Enemy）與 parser 輸出
+   （blockCell／Enemy）不一致，此處以模板實際輸出為準。 */
+
+/* ── 設計值 ── */
+$title-cell-width: 160px; // 標題欄固定寬（sample .TitleCell）
+$card-max-width: 980px; // 卡面最大寬（sample .ListEntry.Enemy）
+$block-cell-width: 60px; // 單一欄位卡寬（sample .BlockCell）
+$block-pad-x: 5px; // 欄位卡左右內縮（欄名灰條以負 margin 補滿）
+
+$ink: #000; // 卡面文字／標題欄底色
+$paper: #fff; // 卡面底色
+$grey-bar: #ccc; // 卡框與欄名灰條
+$gold: #d4af37; // 展開按鈕金框（shared components.css ToggleBtn）
+$btn-bg: #2a2a2a; // 展開按鈕深底（shared components.css）
+
+/* 欄位卡欄名（> div::before 生成的灰條文字，sample .Enemy .BlockCell :before 對照） */
+$block-labels: (
+  'fame': '知名度',
+  'size': '體型',
+  'p_hit': '命中',
+  'p_evd': '迴避',
+  'm_hit': '發動',
+  'm_evd': '抵抗',
+  's_evd': '看破',
+  'speed': '行動值',
+  'health': '生命力',
+  'p_armor': '裝甲',
+  'm_armor': '結界',
+);
+
+/* 種類底色＋圖示（sample .type.{code} 對照；圖示經 Sass url() 由打包器內嵌） */
+$type-themes: (
+  'humanoid': (#503535, './imgs/icon-person.svg'),
+  'beast': (#5a482c, './imgs/icon-wolf-head.svg'),
+  'insect': (#425a1a, './imgs/icon-scarab-beetle.svg'),
+  'machine': (#44494c, './imgs/icon-robot-grab.svg'),
+  'plant': (#2d5a3d, './imgs/icon-sprout.svg'),
+  'undead': (#30424e, './imgs/icon-chewed-skull.svg'),
+  'eudemon': (#50354d, './imgs/icon-spiked-dragon-head.svg'),
+  'demon': (#2a305a, './imgs/icon-curled-tentacle.svg'),
+);
+
+/* 整體外框：每筆敵怪一個 flex 卡（覆寫 data-viewer .item 通用卡的外距與圓角） */
+.item-kamigakari-enemy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: flex-start;
+
+  width: 100%;
+  max-width: $card-max-width;
+  margin: 0;
+  padding: 0;
+  border: 3px groove $grey-bar;
+  border-radius: 0;
+  background: $paper;
+  color: $ink;
+  font-size: 14px;
+
+  /* 橫向排列工具 class（sample easyRow） */
+  .easyRow {
+    display: flex;
+    flex-direction: row;
+  }
+
+  /* 標題欄：黑底白字固定寬直排（sample .TitleCell，靠左對齊依 list-entry-custom.css） */
+  .TitleCell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    width: $title-cell-width;
+    background: $ink;
+    color: $paper;
+
+    /* 敵怪名：橫向靠左、縱向置中 */
+    .title {
+      align-self: stretch;
+      flex-grow: 1;
+      padding: 5px 5px 5px 0.5rem;
+      text-align: left;
+      font-size: 16px;
+
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+  }
+
+  /* 欄位卡：固定寬直排，右緣細線（sample renderBlockCellDOM 的 .blockCell） */
+  .blockCell {
+    display: flex;
+    flex-direction: column;
+    padding: 0 $block-pad-x $block-pad-x;
+    width: $block-cell-width;
+    border-right: 1px solid $ink;
+    text-align: center;
+
+    &.w45 { width: 45px; }
+    &.w50 { width: 50px; }
+
+    /* 數值欄：內文用系統字放大（sample .BlockCell.number div:last-child） */
+    &.number > div + div {
+      font-family: system-ui;
+      font-size: 1.1em;
+    }
+
+    > div {
+      flex-grow: 1;
+
+      /* 欄名灰條：僅有 content 規則的欄位（見上方 $block-labels）會生成 */
+      &::before {
+        display: block;
+        width: calc(100% + #{$block-pad-x * 2});
+        margin: 0 (-$block-pad-x) $block-pad-x;
+        background: $grey-bar;
+        color: $ink;
+        font-size: 10px;
+      }
+    }
+
+    @each $class, $label in $block-labels {
+      .#{$class}::before {
+        content: $label;
+      }
+    }
+
+    /* 欄名灰條底色：戰鬥狀態綠、行動紫、生命紅、裝甲／結界藍（sample .Enemy 段） */
+    > div.battle-state::before {
+      background-color: #294629;
+      color: $paper;
+    }
+
+    > div.speed::before {
+      background-color: #502885;
+      color: $paper;
+    }
+
+    > div.health::before {
+      background-color: #7a1010;
+      color: $paper;
+    }
+
+    > div.armor::before {
+      background-color: #26397e;
+      color: $paper;
+    }
+
+    /* 副值（玩家檢定值＋7／移動值）縮小字級 */
+    div .subVal {
+      font-size: 0.8em;
+      margin: -3px 0;
+    }
+  }
+
+  /* 單格欄：水平置中（sample .singleCell） */
+  .singleCell {
+    display: flex;
+    align-items: center;
+  }
+
+  /* 等級欄：黑底灰字（sample .Enemy .level） */
+  .level {
+    width: 60px;
+    padding-left: 10px;
+    color: #aaa;
+    background-color: $ink;
+  }
+
+  /* 種類欄：底色＋圖示依 type 代碼變化（sample .Enemy .type 段） */
+  .type {
+    width: 70px;
+    padding: 0 $block-pad-x;
+    color: #ccc;
+
+    .type-icon {
+      width: 25px;
+    }
+
+    .type-text {
+      margin-left: 3px;
+      text-align: left;
+    }
+  }
+
+  @each $code, $theme in $type-themes {
+    $background: nth($theme, 1);
+    $icon: nth($theme, 2);
+
+    .type.#{$code} {
+      background: $background;
+
+      .type-icon::after {
+        content: url('#{$icon}');
+      }
+    }
+  }
+
+  /* 展開按鈕：深底金框（shared components.css 的 .ToggleBtnWrapper／.ToggleBtnBox 對照；
+     敵怪卡另加 flex-grow 佔滿列寬，sample .Enemy .ToggleBtnWrapper） */
+  .ToggleBtnWrapper {
+    display: flex;
+    flex-grow: 0;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 5px;
+    border: 0;
+    background: $btn-bg;
+    color: #aaa;
+    cursor: pointer;
+
+    .ToggleBtnBox {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 16px;
+      height: 16px;
+      border: 1px solid $gold;
+      border-radius: 4px;
+      background: rgba($gold, 0.1);
+    }
+
+    /* chevron：以 CSS 三角形取代 sample 的圖示字型（同 item 卡做法） */
+    .icon-chevron {
+      display: inline-block;
+      width: 0;
+      height: 0;
+      border-left: 5px solid $gold;
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+      transition: transform 0.2s;
+
+      &.open {
+        transform: rotate(90deg);
+      }
+    }
+  }
+
+  /* 展開細節容器：白底系統字（sample .Enemy .ToggleExpandContent；
+     本元件以 @if 收合，不再需要 sample 的 max-height 動畫） */
+  .ToggleExpandContent {
+    width: 100%;
+    background-color: $paper;
+    font-family: system-ui;
+  }
+
+  /* 細節區分隔線（sample .Splitter） */
+  .Splitter {
+    border-top: 3px double $ink;
+  }
+
+  /* 細節區列標題：黑底白字粗體（sample .TitleRow） */
+  .TitleRow {
+    padding: 2px 5px;
+    color: $paper;
+    background-color: #0a0a0a;
+    font-weight: bold;
+    font-size: 0.9em;
+  }
+
+  /* 細節列：可換列、底緣細線（sample .SubEntry） */
+  .SubEntry {
+    flex-wrap: wrap;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.3);
+  }
+
+  /* 其他情報列：灰底欄名＋白底欄值（sample .Info.SubEntry） */
+  .Info.SubEntry {
+    gap: 2px;
+
+    .label-title {
+      padding: 3px 5px;
+      background: #bdbdbd;
+    }
+
+    .label-value {
+      padding: 3px 10px;
+    }
+  }
+
+  /* 行動列：名稱欄／標籤欄／效果列（sample .Talent.SubEntry） */
+  .Talent.SubEntry {
+    .title {
+      width: 140px;
+      padding: 2px 0;
+      text-align: center;
+      word-break: keep-all;
+      background: #bdbdbd;
+      font-size: 1em;
+    }
+
+    .tags {
+      padding: 2px 5px;
+      word-break: keep-all;
+      background: #efefef;
+      font-size: 0.9em;
+    }
+
+    .effect {
+      width: 100%;
+      padding: 5px;
+      font-size: 0.9em;
+    }
+  }
+
+  /* 素材列：範圍欄／內容欄（sample .Treasure.SubEntry） */
+  .Treasure.SubEntry {
+    .range {
+      width: 45px;
+      padding: 3px 2px;
+      text-align: center;
+      background: #bdbdbd;
+    }
+
+    .content {
+      padding: 3px 5px;
+    }
+  }
+
+  /* 說明內文（sample .Description） */
+  .Description {
+    padding: 5px;
+    color: rgba(0, 0, 0, 0.7);
+    font-family: sans-serif;
+    font-size: 0.9em;
+  }
+}

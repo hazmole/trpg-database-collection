@@ -1,5 +1,5 @@
 import { InputSignal, Type } from '@angular/core';
-import { KamigakariCommonTalentsPage, KamigakariAncestriesPage, KamigakariFacetsPage, KamigakariFacadesPage, KamigakariItemAccessoriesPage, KamigakariItemConsumablesPage, KamigakariItemHunterSetPage, KamigakariItemProtectorsPage, KamigakariItemSacramentsPage, KamigakariItemWeaponsPage, KamigakariTalentsPage, KamigakariItemLegacyFeatsPage } from './kamigakari/pages/_index';
+import { KamigakariCommonTalentsPage, KamigakariAncestriesPage, KamigakariEnemiesPage, KamigakariFacetsPage, KamigakariFacadesPage, KamigakariItemAccessoriesPage, KamigakariItemConsumablesPage, KamigakariItemHunterSetPage, KamigakariItemProtectorsPage, KamigakariItemSacramentsPage, KamigakariItemWeaponsPage, KamigakariTalentsPage, KamigakariItemLegacyFeatsPage } from './kamigakari/pages/_index';
 
 /** 客製化頁面元件需滿足的結構介面（必具 name 輸入＝collection slug） */
 export interface CustomPage {
@@ -25,6 +25,7 @@ export const CUSTOM_COMPONENTS: Record<string, Type<CustomPage>> = {
   'kamigakari-item-weapons': KamigakariItemWeaponsPage,
   'kamigakari-item-legacy-feats': KamigakariItemLegacyFeatsPage,
   'kamigakari-talents': KamigakariTalentsPage,
+  'kamigakari-enemies': KamigakariEnemiesPage,
 };
 
 /** 解析客製化頁面元件（未註冊回傳 undefined，由 collection-page 顯示佔位） */

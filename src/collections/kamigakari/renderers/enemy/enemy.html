@@ -1,0 +1,137 @@
+<!-- 結構逐項對應 sample/enemy.js（CustomParser.enemy）的輸出 DOM；
+     外框 class 依本倉庫 renderer 慣例（item item-kamigakari-…），樣式見 enemy.scss -->
+<div class="item item-kamigakari-enemy">
+  <!-- 展開按鈕（sample 為 onclick ToggleUtils.click，這裡改元件內 signal） -->
+  <button type="button" class="ToggleBtnWrapper" (click)="toggleExpanded()">
+    <div class="ToggleBtnBox"><span class="icon-chevron" [class.open]="expanded()"></span></div>
+    <span class="ToggleBtnLabel">展開</span>
+  </button>
+
+  <!-- TitleCell：name 逾 8 字縮為 0.9em（sample titleModifyStyle） -->
+  <div class="TitleCell fixWidth">
+    <div class="title"><div [style.font-size]="nameText().length > 8 ? '0.9em' : null">{{ nameText() }}</div></div>
+  </div>
+
+  <!-- 等級欄（getLvText） -->
+  <div class="singleCell fixWidth level">{{ levelText() }}</div>
+
+  <!-- 種類欄（renderCategoryDOM）＋知名度／體型 -->
+  <div class="type {{ type() }} fixWidth singleCell">
+    <div class="type-icon"></div>
+    <div class="type-text">{{ categoryText() }}</div>
+  </div>
+  <div class="blockCell fixWidth number w45">
+    <div class="fame"></div>
+    <div>{{ fameText() }}</div>
+  </div>
+  <div class="blockCell fixWidth number w45">
+    <div class="size"></div>
+    <div>{{ sizeText() }}</div>
+  </div>
+
+  <!-- 戰鬥狀態列：命中／迴避／發動／抵抗／看破 -->
+  <div class="easyRow">
+    @for (cell of battleStateCells(); track cell.label) {
+      <div class="blockCell fixWidth number w50">
+        <div class="{{ cell.label }} battle-state"></div>
+        <div>
+          <div class="mainVal">{{ cell.main }}</div>
+          <div class="subVal">{{ cell.sub }}</div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- 狀態列：行動值／生命力／裝甲／結界 -->
+  <div class="easyRow">
+    @if (speedCell(); as speed) {
+      <div class="blockCell fixWidth number w50">
+        <div class="speed"></div>
+        <div>
+          <div class="mainVal">{{ speed.main }}</div>
+          <div class="subVal">{{ speed.sub }}</div>
+        </div>
+      </div>
+    }
+    <div class="blockCell fixWidth number w50">
+      <div class="health"></div>
+      <div>{{ healthText() }}</div>
+    </div>
+    <div class="blockCell fixWidth number w50">
+      <div class="p_armor armor"></div>
+      <div>{{ phyArmorText() }}</div>
+    </div>
+    <div class="blockCell fixWidth number w50">
+      <div class="m_armor armor"></div>
+      <div>{{ mgcArmorText() }}</div>
+    </div>
+  </div>
+
+  <!-- 展開細節（sample 以 CSS max-height 收合，這裡用 @if 依 signal 顯示） -->
+  @if (expanded()) {
+    <div class="ToggleExpandContent active">
+      <div class="Splitter"></div>
+
+      <!-- 其他情報第一列：智能／感官／對話／反應／移動 -->
+      <div class="Info SubEntry easyRow">
+        <div class="easyRow">
+          <div class="label-title">智能</div>
+          <div class="label-value">{{ iqText() }}</div>
+        </div>
+        <div class="easyRow">
+          <div class="label-title">感官</div>
+          <div class="label-value">{{ senseText() }}</div>
+        </div>
+        <div class="easyRow">
+          <div class="label-title">對話</div>
+          <div class="label-value">{{ commText() }}</div>
+        </div>
+        <div class="easyRow">
+          <div class="label-title">反應</div>
+          <div class="label-value">{{ reactText() }}</div>
+        </div>
+        <div class="easyRow">
+          <div class="label-title">移動</div>
+          <div class="label-value">{{ movementText() }}</div>
+        </div>
+      </div>
+
+      <!-- 其他情報第二列：弱點 -->
+      <div class="Info SubEntry easyRow">
+        <div class="easyRow">
+          <div class="label-title">弱點</div>
+          <div class="label-value">{{ weaknessText() }}</div>
+        </div>
+      </div>
+
+      <!-- 行動 -->
+      <div class="TitleRow">行動</div>
+      @for (action of actions(); track $index) {
+        <div class="Talent SubEntry easyRow">
+          <div class="title">{{ action.name }}</div>
+          <div class="tags">{{ action.tags.join('／') }}</div>
+          <div class="effect">
+            @for (effect of action.effects; track $index) {
+              <div>{{ effect }}</div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- 素材 -->
+      <div class="TitleRow">素材</div>
+      @for (treasure of treasures(); track $index) {
+        <div class="Treasure SubEntry easyRow">
+          <div class="range">{{ treasure.range }}</div>
+          <div class="content">{{ treasure.content }}</div>
+        </div>
+      }
+
+      <!-- 說明（僅 desc 存在時顯示，sample 同） -->
+      @if (descText()) {
+        <div class="TitleRow">說明</div>
+        <div class="Description">{{ descText() }}</div>
+      }
+    </div>
+  }
+</div>

@@ -55,5 +55,9 @@
       { "title": "常備品", "url": "dat/item-sacraments", "component": "kamigakari-item-sacraments" },
       { "title": "探索者套裝", "url": "dat/item-hunter-set", "component": "kamigakari-item-hunter-set" }
     ] }
+  ] },
+  { "title": "GM 資料", "members": [
+    { "title": "敵人搜尋器🔍", "url": "dat/enemies", "component": "kamigakari-enemies" }
+    
   ] }
 ]

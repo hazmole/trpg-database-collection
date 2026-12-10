@@ -1,0 +1,13 @@
+<h1>敵人搜尋器</h1>
+<p class="desc">
+  這裡列出了官方規則和擴充中記載的敵人數據。
+</p>
+
+<app-data-viewer
+  [src]="items()"
+  [loading]="files.isLoading()"
+  [error]="errorText()"
+  renderer="kamigakari_enemy"
+  [search]="searchCfg"
+  [sort]="sortCfg"
+/>
