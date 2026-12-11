@@ -326,6 +326,27 @@ describe('DocViewer', () => {
     expect(cards[1]?.textContent).toContain('乙');
   });
 
+  /** 內嵌 <b> 標籤的天賦卡（3_4_innate-power.md《靈紋燃燒》effect 同形態） */
+  const mdDocItemTalent = [
+    '# 潛在特性',
+    '',
+    '<doc-item renderer="kamigakari_talent">',
+    '{"type": "boss", "name": "《靈紋燃燒》", "effect": ["<b>［物理超越］</b>感情數量：① 或以上。"]}',
+    '</doc-item>',
+    '',
+  ].join('\n');
+
+  it('keeps inline HTML tags inside doc-item JSON as literal text: the talent renderer shows bold', async () => {
+    const el = await renderDocItem(mdDocItemTalent);
+
+    const cards = el.querySelectorAll('.doc-items app-data-item-kamigakari-talent');
+    expect(cards.length).toBe(1);
+    // <b> 由 talent 渲染器 [innerHTML] 算繪為真實粗體元素，頁面不顯示字面標籤
+    expect(cards[0]?.querySelector('.effect-line b')?.textContent).toBe('［物理超越］');
+    expect(cards[0]?.textContent).not.toContain('<b>');
+    expect(cards[0]?.querySelector('.effect-line')?.textContent).toContain('感情數量：① 或以上。');
+  });
+
   it('uses the default renderer when the renderer attribute is omitted', async () => {
     const mdDefault = ['# 道具', '', '<doc-item>', '{"name": "A"}', '</doc-item>', ''].join('\n');
     const el = await renderDocItem(mdDefault);

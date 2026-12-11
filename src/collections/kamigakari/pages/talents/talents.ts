@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, resource }
 import { ParamMap } from '@angular/router';
 import { DataFilesService, describeDataError } from '../../../../app/services/data-files.service';
 import { DataSearch, DataSort, DataViewer } from '../../../../app/shared/data-viewer/data-viewer';
+import { kamigakariTalentEffectText } from '../../renderers/talent/talent';
 
 function talentCategoryGroup(type: string): string {
   if (type.startsWith('AS-')) return '稱號天賦';
@@ -87,7 +88,8 @@ export class KamigakariTalentsPage {
 
   /** 顯示清單：附加分組欄位（category／rangeG／targetG／costG，各見對應
    *  talent*Group 函式）供進階搜尋篩選；typeOrder（類別自訂秩，見
-   *  talentTypeOrder）供排序 */
+   *  talentTypeOrder）供排序；effectText（效果單欄文字：陣列拼接、內嵌格式化
+   *  標籤剔除，見 kamigakariTalentEffectText）供關鍵字搜尋 */
   protected readonly items = computed(() =>
     (this.files.value() ?? []).map((item) => ({
       ...item,
@@ -96,13 +98,15 @@ export class KamigakariTalentsPage {
       targetG: talentTargetGroup(String(item['target'] ?? '')),
       costG: talentCostGroups(item['cost']),
       typeO: talentTypeOrder(String(item['type'] ?? '')),
+      effectText: kamigakariTalentEffectText(item['effect']),
     })),
   );
   protected readonly errorText = computed(() => describeDataError(this.files.error()));
 
   /** 資料頁設定直接以參數傳入（常駐元件屬性，維持固定參考避免重算）。
    *  進階搜尋：空格切詞且須全部命中（keywordMatch 'and'）；`type:common` 等
-   *  欄位指定語法（scoped）只搜該欄位，名稱／效果／類別均可指定。
+   *  欄位指定語法（scoped）只搜該欄位，名稱／效果／類別均可指定（效果欄為
+   *  effectText：effect 陣列拼接並剔除內嵌格式化標籤，見 kamigakariTalentEffectText）。
    *  篩選項「分類」：以頁面附加的 category 欄位篩選（type 代碼三大分組，
    *  見 talentCategoryGroup）；「時機」：phase 為陣列欄位（一個天賦可有多個
    *  時機），任一時機命中選值即命中；常駐／特殊為戰鬥外時機，其餘依行動輪
@@ -113,7 +117,7 @@ export class KamigakariTalentsPage {
     placeholder: '搜尋天賦…',
     fields: [
       { key: 'name', label: '名稱' },
-      { key: 'effect', label: '效果' },
+      { key: 'effectText', label: '效果' },
       { key: 'type', label: '類別' },
     ],
     keywordMatch: 'and',

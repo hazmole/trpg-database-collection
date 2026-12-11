@@ -2,19 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, resource }
 import { ParamMap } from '@angular/router';
 import { DataFilesService, describeDataError } from '../../../../app/services/data-files.service';
 import { DataSearch, DataViewer } from '../../../../app/shared/data-viewer/data-viewer';
-
-/**
- * 效果單欄文字：effect 陣列以空白拼接、字串原樣（缺欄為空字串）。
- * 搜尋核心（search.ts termHitsValue）跳過陣列值，故陣列效果須以拼接後的
- * 單欄文字參與關鍵字搜尋（渲染器仍讀原始 effect，不受影響）。
- */
-function effectText(value: unknown): string {
-  const list = Array.isArray(value) ? value : value == null || value === '' ? [] : [value];
-  return list
-    .map((entry) => String(entry ?? ''))
-    .filter((entry) => entry !== '')
-    .join(' ');
-}
+import { kamigakariTalentEffectText } from '../../renderers/talent/talent';
 
 /**
  * Kamigakari BOSS 天賦頁：讀取 dat/talents-boss.json，逐張以 kamigakari_talent
@@ -51,12 +39,13 @@ export class KamigakariBossTalentsPage {
       ),
   });
 
-  /** 顯示清單：附加 effectText（效果單欄文字，見 effectText）供關鍵字搜尋；
-   *  computed 維持固定參考，避免每次變更偵測新建陣列 */
+  /** 顯示清單：附加 effectText（效果單欄文字：陣列拼接、內嵌格式化標籤剔除，
+   *  見 kamigakariTalentEffectText）供關鍵字搜尋；computed 維持固定參考，
+   *  避免每次變更偵測新建陣列 */
   protected readonly items = computed(() =>
     (this.files.value() ?? []).map((item) => ({
       ...item,
-      effectText: effectText(item['effect']),
+      effectText: kamigakariTalentEffectText(item['effect']),
     })),
   );
   protected readonly errorText = computed(() => describeDataError(this.files.error()));

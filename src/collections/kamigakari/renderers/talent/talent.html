@@ -1,6 +1,8 @@
 <!-- 結構採 sample/talent-renderer.js 輸出：ListEntry.Talent 內
      TitleCell（tag＋title）→ 四個 BlockCell（timing/range/target/cost，
      空欄 div 由樣式 :before 顯示欄名）→ Field（效果）→ info-box（desc 提示）。
+     效果列以 [innerHTML] 算繪：資料可內嵌內行格式化標籤（<b>/<strong>/<i>/<em>/<u>/<br>，
+     Angular 預設 sanitization 保留、其餘標記剔除）；name 與 BlockCell 欄仍為純文字。
      樣式對照見 kamigakari-talent.scss。 -->
 <div class="item item-kamigakari-talent">
   <div class="TitleCell fixWidth">
@@ -40,7 +42,7 @@
 
   <div class="Field">
     @for (line of effectLines(); track $index) {
-      <div class="effect-line">{{ line }}</div>
+      <div class="effect-line" [innerHTML]="line"></div>
     }
   </div>
 

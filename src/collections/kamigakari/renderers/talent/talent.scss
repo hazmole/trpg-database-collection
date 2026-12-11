@@ -141,7 +141,15 @@ $block-labels: (
     align-self: center;
     flex: 1 1 300px;
     max-width: 800px;
+    min-width: 500px;
     padding: 5px;
+
+    /* 空行：effect 陣列的 "" 佔位項（或字串內換行产生的空行）渲染為空 div，
+       無內容時高度為 0、視覺上等於該列不存在；:empty 時以 1lh（一行行高）
+       占位，呈現空行效果，高度與相鄰文字列一致 */
+    .effect-line:empty {
+      min-height: 1lh;
+    }
   }
 
   /* 提示圖示：16px 問號圈，hover 時以 ::after 顯示 data-tooltip 氣泡、

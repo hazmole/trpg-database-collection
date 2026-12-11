@@ -4,6 +4,7 @@ import { DataFilesService, describeDataError } from '../../../../app/services/da
 import { DataSearch, DataSort, DataViewer } from '../../../../app/shared/data-viewer/data-viewer';
 import { DataItem } from '../../../../app/shared/renderers/data-renderer';
 import { SelectTab } from '../../../../app/shared/select-tab/select-tab';
+import { kamigakariTalentEffectText } from '../../renderers/talent/talent';
 
 /**
  * Kamigakari 共用天賦頁：骨架自行呈現並自行讀檔，清單呈現交 app-data-viewer。
@@ -40,7 +41,14 @@ export class KamigakariCommonTalentsPage {
       ),
   });
 
-  protected readonly items = computed(() => this.files.value() ?? []);
+  /** 顯示清單：附加 effectText（效果單欄文字：陣列拼接、內嵌格式化標籤剔除，
+   *  見 kamigakariTalentEffectText）供關鍵字搜尋 */
+  protected readonly items = computed(() =>
+    (this.files.value() ?? []).map((item) => ({
+      ...item,
+      effectText: kamigakariTalentEffectText(item['effect']),
+    })),
+  );
   protected readonly errorText = computed(() => describeDataError(this.files.error()));
 
   /** 分頁清單：固定六類（type 代碼 → 標籤），不隨資料有無增減 */
@@ -80,7 +88,7 @@ export class KamigakariCommonTalentsPage {
     placeholder: '搜尋天賦…',
     fields: [
       { key: 'name', label: '名稱' },
-      { key: 'effect', label: '效果' }
+      { key: 'effectText', label: '效果' }
     ],
   };
   protected readonly sortCfg: DataSort = {

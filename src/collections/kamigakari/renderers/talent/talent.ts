@@ -54,6 +54,30 @@ export function kamigakariTalentCategoryLabel(type: string): string {
 }
 
 /**
+ * 渲染器支援的內行格式化標籤（Angular 預設 [innerHTML] sanitizer 亦保留這些標籤）：
+ * desc tooltip（CSS content: attr() 無法算繪標記）與關鍵字搜尋衍文字為純文字情境，
+ * 須先剔除，否則會顯示原始標記。僅比對這組固定標籤，不致誤傷資料中的
+ * 「<」「>」比較文字。
+ */
+const INLINE_FORMAT_TAG_RE = /<\/?(?:b|strong|i|em|u|br)\s*\/?>/gi;
+
+/**
+ * 效果單欄文字（供關鍵字搜尋，talents／common-talents／boss-talents 三頁共用）：
+ * effect 陣列以空白拼接、字串原樣（缺欄為空字串），並剔除內行格式化標籤。
+ * 搜尋核心（search.ts termHitsValue）跳過陣列值且以原始字串部分比對，陣列效果
+ * 須拼接為單欄文字方能參與搜尋，內嵌 <b> 標籤則會干擾跨標籤邊界的詞命中。
+ * 渲染器仍讀原始 effect 以 HTML 算繪，不受影響。
+ */
+export function kamigakariTalentEffectText(value: unknown): string {
+  const list = Array.isArray(value) ? value : value == null || value === '' ? [] : [value];
+  return list
+    .map((entry) => String(entry ?? ''))
+    .filter((entry) => entry !== '')
+    .map((entry) => entry.replace(INLINE_FORMAT_TAG_RE, ''))
+    .join(' ');
+}
+
+/**
  * 《神話創世》天賦 renderer（註冊名 `kamigakari_talent`）。
  * 逐項移植 sample/talent-renderer.js（CustomParser.talent）：
  * - TitleCell：tag＝getCategoryText（type 代碼轉中文標籤）、
@@ -62,7 +86,11 @@ export function kamigakariTalentCategoryLabel(type: string): string {
  *   對象 getFmtTarget（全形括號拆行）、代價 cost.join('、')，
  *   欄名（時機／距離／對象／代價）由樣式 :before 產生；
  * - Field＝getEffect：effect 陣列逐項、字串依換行拆行，每行一列；
- * - desc 存在時附 info-box 提示圖示（data-tooltip）。
+ *   每列以 [innerHTML] 算繪——資料可內嵌內行格式化標籤（<b>/<strong>/<i>/<em>/<u>/<br>，
+ *   Angular 預設 sanitization 保留、其餘標記剔除），標籤不得跨換行（字串依換行拆列）；
+ *   name 與 BlockCell 欄仍為純文字；
+ * - desc 存在時附 info-box 提示圖示（data-tooltip）：tooltip 為 CSS 純文字，
+ *   資料內嵌的格式化標籤予以剔除。
  * 缺欄一律以空字串處理，不顯示 null／undefined。
  */
 @Component({
@@ -112,7 +140,9 @@ export class KamigakariTalentRenderer implements DataRenderer {
   /** 代價：多項以、相隔（sample talent.cost.join('、')） */
   protected readonly costText = computed(() => this.strList('cost').join('、'));
 
-  /** 效果（sample getEffect）：陣列逐項、字串依換行拆行，每行一列 */
+  /** 效果（sample getEffect）：陣列逐項、字串依換行拆行，每行一列；
+   *  模板以 [innerHTML] 逐列算繪（支援內嵌格式化標籤，見元件註解）。
+   *  "" 空字串項（段間佔位）保留為空列，由樣式 .effect-line:empty 占一行高呈現空行效果 */
   protected readonly effectLines = computed(() => {
     const value = this.item()['effect'];
     if (value == null) return [];
@@ -123,23 +153,30 @@ export class KamigakariTalentRenderer implements DataRenderer {
   /**
    * desc 提示文字（sample getInfoIcon 之 data-tooltip）：字串原樣；
    * 陣列逐條（含頁碼者標【頁碼】前綴）以換行拼接，配合樣式 pre-line 顯示。
+   * tooltip 為 CSS 純文字（content: attr()），資料內嵌的格式化標籤予以剔除。
    */
   protected readonly descTooltip = computed(() => {
     const desc = this.item()['desc'];
     if (desc == null) return '';
-    if (typeof desc === 'string') return desc;
-    if (!Array.isArray(desc)) return String(desc);
-    return desc
-      .filter((entry) => entry != null && entry !== '')
-      .map((entry) => {
-        if (entry && typeof entry === 'object' && 'text' in entry) {
-          const rec = entry as Record<string, unknown>;
-          const page = Number(rec['page']) || 0;
-          return page ? `【${page}】${String(rec['text'] ?? '')}` : String(rec['text'] ?? '');
-        }
-        return String(entry);
-      })
-      .join('\n');
+    let text: string;
+    if (typeof desc === 'string') {
+      text = desc;
+    } else if (!Array.isArray(desc)) {
+      text = String(desc);
+    } else {
+      text = desc
+        .filter((entry) => entry != null && entry !== '')
+        .map((entry) => {
+          if (entry && typeof entry === 'object' && 'text' in entry) {
+            const rec = entry as Record<string, unknown>;
+            const page = Number(rec['page']) || 0;
+            return page ? `【${page}】${String(rec['text'] ?? '')}` : String(rec['text'] ?? '');
+          }
+          return String(entry);
+        })
+        .join('\n');
+    }
+    return text.replace(INLINE_FORMAT_TAG_RE, '');
   });
 
   private str(key: string): string {

@@ -132,7 +132,7 @@ PC 所使用的人造神器等物品，統稱為［道具］。
 <doc-item renderer="kamigakari_item">
 {
   "type": "weapon-錘", "name": "空手", "require": [], "equip": "two-hand",
-	"hit": 1, "dmg": [], "spd": [ 1 ], "cost": "-",
+	"hit": 1, "dmg": [0], "spd": [ 1 ], "cost": "-",
 	"property": { "range": "接近狀態", "target": "1體", "resist": null, "elemental": null, "rank": 1 },
 	"effect": [
     "當未［裝備］任何［武器］時，將得以自動［裝備］此［武器］。",

@@ -21,6 +21,26 @@ import { MarkdownService, TocEntry } from '../../services/markdown.service';
 import { DataItem, DataRenderer } from '../renderers/data-renderer';
 import { resolveRenderer } from '../renderers/registry';
 
+/** HTML 文字跳脫（& 先處理）：讓字面標籤以文字節點形式保留，而非被解析為元素 */
+function escapeHtmlText(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/**
+ * 將 md 中各 <doc-item> 區塊的內文整體 HTML 跳脫後再交给 marked：
+ * 內文是 JSON（欄位可內嵌 <b> 等內行格式化標籤），未跳脫時 docHtml 經 [innerHTML]
+ * 寫入會被瀏覽器把標籤解析為真實 DOM 元素，mountDocItem 讀回 textContent 時標籤
+ * 字元遺失（JSON 仍合法但格式化標記已消失），渲染器收到的資料便無标签可用。
+ * 跳脫後內文為純文字節點，textContent 讀回與 md 原始碼一致，標籤由渲染器
+ * （如 talent 的 [innerHTML]）算繪為實際格式化。
+ */
+function escapeDocItemBodies(markdown: string): string {
+  return markdown.replace(
+    /<doc-item\b([^>]*)>([\s\S]*?)<\/doc-item>/g,
+    (_match, attrs: string, body: string) => `<doc-item${attrs}>${escapeHtmlText(body)}</doc-item>`,
+  );
+}
+
 /**
  * 文件檢視元件：讀取 collections/{name}/{src} 的 Markdown 並渲染，
  * 右側顯示 TOC（≤1024px 收合為「☰ 大綱」按鈕展開）。
@@ -36,7 +56,9 @@ import { resolveRenderer } from '../renderers/registry';
  * md 內可寫 `<doc-item>` 自訂標籤嵌入資料卡（以 renderer 註冊表的渲染器元件產生）：
  * `<doc-item renderer="kamigakari_item">{"type": "upgrade-劍", "name": "破邪之刃", …}</doc-item>`
  * - `renderer`：`DATA_RENDERERS` 註冊名稱（省略時 `default`）；
- * - 標籤內文為單一項目的 JSON 物件（資料直接填寫於 md，不另讀資料檔；內文不可含空行）。
+ * - 標籤內文為單一項目的 JSON 物件（資料直接填寫於 md，不另讀資料檔；內文不可含空行）；
+ *   欄位可內嵌內行格式化標籤（<b>/<strong>/<i>/<em>/<u>/<br>），內文於渲染前整體
+ *   HTML 跳脫（見 escapeDocItemBodies），標籤以字面文字傳給渲染器、由其算繪為格式化。
  * 文件渲染完成後佔位標籤被替換為渲染器元件；內文不是有效 JSON 物件時就地顯示錯誤提示。
  */
 @Component({
@@ -160,7 +182,7 @@ export class DocViewer {
           if (md === null || !md.trim()) {
             this.docError.set(`找不到檔案：collections/${name}/${src}`);
           } else {
-            const doc = this.markdown.render(md);
+            const doc = this.markdown.render(escapeDocItemBodies(md));
             this.docHtml.set(doc.html);
             this.docToc.set(doc.toc);
           }
