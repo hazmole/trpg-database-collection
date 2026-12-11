@@ -1,5 +1,6 @@
 [
   { "title": "規則文件", "members": [
+    { "title": "文件搜尋器🔍", "url": "doc-search", "component": "doc-searcher" },
     { "title": "Ⅰ. 世界章節", "members": [
       { "title": "世界觀", "url": "doc/basic/about-world", "src": "doc/basic/1_1_about-world.md" },
       { "title": "世界的情勢", "url": "doc/basic/world-society", "src": "doc/basic/1_2_world-society.md" },

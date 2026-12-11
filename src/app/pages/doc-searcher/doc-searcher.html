@@ -1,0 +1,64 @@
+<h1>文件搜尋器</h1>
+<p class="desc">
+  全文搜尋本 collection 所有文件（Markdown）的內容，結果對應回目錄中的頁面；搜尋欄留空時列出所有文件。
+</p>
+
+<div class="doc-search">
+  <input
+    class="doc-search-input"
+    type="search"
+    autocomplete="off"
+    spellcheck="false"
+    placeholder="搜尋文件內容…（空白＝列出所有文件）"
+    aria-label="搜尋文件內容"
+    [value]="query()"
+    (input)="onQueryInput($event)"
+  />
+</div>
+
+@if (loadError(); as err) {
+  <p class="state error">{{ err }}</p>
+} @else if (loading()) {
+  <p class="state">載入文件中⋯</p>
+} @else if (!terms().length) {
+  <!--  idle：列出所有文件（目錄檢視） -->
+  <ul class="doc-index">
+    @for (doc of docs(); track doc.url) {
+      <li class="doc-index-item">
+        <a [routerLink]="linkFor(doc)">{{ doc.title }}</a>
+        @if (doc.group) {
+          <span class="doc-index-group">{{ doc.group }}</span>
+        }
+      </li>
+    }
+  </ul>
+} @else if (results().length) {
+  <p class="state result-summary">找到 {{ results().length }} 個頁面包含「{{ query().trim() }}」：</p>
+  <ul class="doc-results">
+    @for (hit of results(); track hit.url) {
+      <li class="doc-hit">
+        <div class="doc-hit-head">
+          <a class="doc-hit-title" [routerLink]="linkFor(hit)">{{ hit.title }}</a>
+          @if (hit.group) {
+            <span class="doc-hit-group">{{ hit.group }}</span>
+          }
+          <span class="doc-hit-count">{{ hit.hits }} 處命中</span>
+        </div>
+        @if (hit.snippets.length) {
+          <!-- 摘句已含 <mark> 命中標記（snippetHtml 跳脫＋生成），[innerHTML] 由 Angular 整子句管理，
+               詞變更時整體改寫、不殘留舊內容 -->
+          <ul class="doc-snippets">
+            @for (snippet of hit.snippets; track $index) {
+              <li [innerHTML]="snippet"></li>
+            }
+          </ul>
+        }
+        @if (hit.hits > hit.snippets.length) {
+          <p class="doc-hit-more">⋯另有 {{ hit.hits - hit.snippets.length }} 處命中未顯示</p>
+        }
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="state">沒有文件包含「{{ query().trim() }}」。</p>
+}

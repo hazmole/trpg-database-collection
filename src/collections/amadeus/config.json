@@ -1,5 +1,6 @@
 [
   { "title": "規則文件", "members": [
+    { "title": "文件搜尋器🔍", "url": "doc-search", "component": "doc-searcher" },
     { "title": "範例規則文件", "url": "doc/example", "src": "doc/example.md" }
   ] },
   { "title": "玩家資料", "members": [
