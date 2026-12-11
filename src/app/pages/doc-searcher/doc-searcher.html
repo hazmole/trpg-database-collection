@@ -1,6 +1,6 @@
 <h1>文件搜尋器</h1>
 <p class="desc">
-  全文搜尋本 collection 所有文件（Markdown）的內容，結果對應回目錄中的頁面；搜尋欄留空時列出所有文件。
+  你可以在這個頁面中搜尋所有規則文本的內容。
 </p>
 
 <div class="doc-search">
@@ -9,7 +9,7 @@
     type="search"
     autocomplete="off"
     spellcheck="false"
-    placeholder="搜尋文件內容…（空白＝列出所有文件）"
+    placeholder="搜尋文件內容…"
     aria-label="搜尋文件內容"
     [value]="query()"
     (input)="onQueryInput($event)"
