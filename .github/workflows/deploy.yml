@@ -3,7 +3,7 @@ name: Build and Deploy CSS to GitHub Pages
 on:
   push:
     branches:
-      - main # 當 push 到 main 分支時觸發。你可以改成你自己的主分支名稱
+      - angular # 當 push 到 main 分支時觸發。你可以改成你自己的主分支名稱
 
 permissions:
   contents: write # 允許 Action 把編譯好的檔案推回 GitHub
