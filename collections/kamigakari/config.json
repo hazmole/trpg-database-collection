@@ -1,0 +1,66 @@
+[
+  { "title": "規則文件", "members": [
+    { "title": "文件搜尋器🔍", "url": "doc-search", "component": "doc-searcher" },
+    { "title": "Ⅰ. 世界章節", "members": [
+      { "title": "世界觀", "url": "doc/basic/about-world", "src": "doc/basic/1_1_about-world.md" },
+      { "title": "世界的情勢", "url": "doc/basic/world-society", "src": "doc/basic/1_2_world-society.md" },
+      { "title": "超常存在組織", "url": "doc/basic/organizations", "src": "doc/basic/1_3_organizations.md" },
+      { "title": "範例都市：久代市", "url": "doc/basic/sample-city", "src": "doc/basic/1_4_sample-city.md" }
+    ] },
+    { "title": "Ⅱ. 玩家章節", "members": [
+      { "title": "角色創建", "url": "doc/basic/pc-creation", "src": "doc/basic/2_1_pc-creation.md" },
+      { "title": "天賦", "url": "doc/basic/talent", "src": "doc/basic/2_2_about-talent.md" },
+      { "title": "種族", "url": "doc/basic/ancestry", "src": "doc/basic/2_3_about-ancestry.md" },
+      { "title": "稱號", "url": "doc/basic/facet", "src": "doc/basic/2_4_about-facet.md" },
+      { "title": "人造神器－道具", "url": "doc/basic/item", "src": "doc/basic/2_5_about-item.md" },
+      { "title": "武裝系統", "url": "doc/basic/arm-system", "src": "doc/basic/2_6_arm-system.md" }
+    ] },
+    { "title": "Ⅲ. 規則章節", "members": [
+      { "title": "判定", "url": "doc/basic/check", "src": "doc/basic/3_1_check.md" },
+      { "title": "行為", "url": "doc/basic/behavior", "src": "doc/basic/3_2_behaviors.md" },
+      { "title": "靈力", "url": "doc/basic/spirit", "src": "doc/basic/3_3_spirit.md" },
+      { "title": "潛在特性", "url": "doc/basic/innate-power", "src": "doc/basic/3_4_innate-power.md" },
+      { "title": "戰鬥", "url": "doc/basic/combat", "src": "doc/basic/3_5_combat.md" },
+      { "title": "時機與行動", "url": "doc/basic/timing-and-actions", "src": "doc/basic/3_6_timing-and-actions.md" },
+      { "title": "距離與對象", "url": "doc/basic/range-and-target", "src": "doc/basic/3_7_range-and-target.md" },
+      { "title": "移動與接近狀態", "url": "doc/basic/movement", "src": "doc/basic/3_8_movement.md" },
+      { "title": "攻擊行動與傷害", "url": "doc/basic/attack-and-damage", "src": "doc/basic/3_9_attack-and-damage.md" },
+      { "title": "屬性", "url": "doc/basic/elementals", "src": "doc/basic/3_10_elementals.md" },
+      { "title": "狀態變化", "url": "doc/basic/conditions", "src": "doc/basic/3_11_conditions.md" },
+      { "title": "團務進行", "url": "doc/basic/session", "src": "doc/basic/3_12_session.md" },
+      { "title": "法則障礙", "url": "doc/basic/anomalies", "src": "doc/basic/3_13_anomalies.md" },
+      { "title": "角色成長", "url": "doc/basic/advancement", "src": "doc/basic/3_14_advancement.md" },
+      { "title": "其他規則補充", "url": "doc/basic/misc", "src": "doc/basic/3_15_misc.md" }
+    ] },
+    { "title": "Ⅳ. GM章節", "members": [
+      { "title": "遊戲主持人", "url": "doc/basic/about-gm", "src": "doc/basic/4_1_about-gm.md" },
+      { "title": "創建 NPC", "url": "doc/basic/npc-creation", "src": "doc/basic/4_2_npc-creation.md" },
+      { "title": "創作劇本", "url": "doc/basic/scenario-writing", "src": "doc/basic/4_3_scenario-writing.md" },
+      { "title": "關於法則障礙", "url": "doc/basic/about-anomaly", "src": "doc/basic/4_4_about-anomaly.md" },
+      { "title": "關於素材", "url": "doc/basic/about-material", "src": "doc/basic/4_5_about-material.md" },
+      { "title": "關於精怪", "url": "doc/basic/about-mononoke", "src": "doc/basic/4_6_about-mononoke.md" }
+    ] }
+  ] },
+  { "title": "玩家資料", "members": [
+    { "title": "種族", "url": "dat/ancestries", "component": "kamigakari-ancestries" },
+    { "title": "稱號", "url": "dat/facets", "component": "kamigakari-facets" },
+    { "title": "共通天賦", "url": "dat/common-talents", "component": "kamigakari-common-talents" },
+    { "title": "天賦搜尋器🔍", "url": "dat/talents", "component": "kamigakari-talents" },
+    { "title": "表職業", "url": "dat/facades", "component": "kamigakari-facades" },
+    { "title": "道具", "members": [
+      { "title": "武器", "url": "dat/item-weapons", "component": "kamigakari-item-weapons" },
+      { "title": "防具", "url": "dat/item-protectors", "component": "kamigakari-item-protectors" },
+      { "title": "裝飾", "url": "dat/item-accessories", "component": "kamigakari-item-accessories" },
+      { "title": "神器能力", "url": "dat/legacy-feats", "component": "kamigakari-item-legacy-feats" },
+      { "title": "消耗品", "url": "dat/item-consumables", "component": "kamigakari-item-consumables" },
+      { "title": "常備品", "url": "dat/item-sacraments", "component": "kamigakari-item-sacraments" },
+      { "title": "探索者套裝", "url": "dat/item-hunter-set", "component": "kamigakari-item-hunter-set" }
+    ] }
+  ] },
+  { "title": "GM 資料", "members": [
+    { "title": "敵人搜尋器🔍", "url": "dat/enemies", "component": "kamigakari-enemies" },
+    { "title": "BOSS 天賦", "url": "dat/boss-talents", "component": "kamigakari-boss-talents" },
+    { "title": "法則障礙", "url": "dat/anomalies", "component": "kamigakari-anomalies" },
+    { "title": "NPC 圖鑑", "url": "dat/npc-cards", "component": "kamigakari-npc" }
+  ] }
+]

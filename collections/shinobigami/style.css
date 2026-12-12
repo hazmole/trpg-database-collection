@@ -1,0 +1,32 @@
+/* 忍殺神（Shinobigami）墨藍夜忍主題
+ * 進入 #/shinobigami 時動態掛載，離開時自動移除。 */
+
+app-collection-shell {
+  --theme-accent: #2b3a67;
+}
+
+app-collection-shell .sidebar {
+  background: #f2f4f8;
+  border-right-color: #cfd6e4;
+}
+
+app-collection-shell .page {
+  background: linear-gradient(180deg, #eef1f7, #e4e9f2);
+}
+
+app-collection-shell .coll-title {
+  color: var(--theme-accent);
+}
+
+app-collection-home .collection-header {
+  border-left-color: var(--theme-accent);
+}
+
+app-collection-page .data-page {
+  border-color: #cfd6e4;
+}
+
+app-nav-item .link.is-active {
+  color: var(--theme-accent);
+  background: #dfe6f1;
+}

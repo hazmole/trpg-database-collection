@@ -1,0 +1,29 @@
+app-collection-shell {
+  --theme-accent: #8a6d1c;
+}
+
+app-collection-shell .sidebar {
+  background: #fffdf5;
+  border-right-color: #e8dcb8;
+}
+
+app-collection-shell .page {
+  background: linear-gradient(180deg, #fbf7ea, #f5efe0);
+}
+
+app-collection-shell .coll-title {
+  color: var(--theme-accent);
+}
+
+app-collection-home .collection-header {
+  border-left-color: var(--theme-accent);
+}
+
+app-collection-page .data-page {
+  border-color: #e8dcb8;
+}
+
+app-nav-item .link.is-active {
+  color: var(--theme-accent);
+  background: #f6efd9;
+}
