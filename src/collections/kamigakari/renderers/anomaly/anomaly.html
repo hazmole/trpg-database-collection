@@ -38,8 +38,56 @@
     <div><b>其他影響Ｂ</b>：{{ falloutBText() }}</div>
   </div>
 
-  <!-- 說明 tooltip（getInfoIcon：僅 desc 存在時顯示） -->
+  <!-- 說明圖示（僅 desc 存在時顯示；hover 項目於右上角浮現，點擊開啟說明視窗） -->
   @if (descTooltip()) {
-    <div class="info-box" [attr.data-tooltip]="descTooltip()"></div>
+    <button
+      type="button"
+      class="info-box"
+      [class.open]="descOpen()"
+      [attr.aria-expanded]="descOpen()"
+      aria-haspopup="dialog"
+      aria-label="顯示說明"
+      (click)="openDesc()"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="16" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+      </svg>
+    </button>
   }
 </div>
+
+@if (descTooltip() && descOpen()) {
+  <!-- 說明視窗：白底黑字，點擊覆蓋層空白處、✕ 按鈕或 Esc 關閉 -->
+  <div
+    class="desc-overlay"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="nameText() ? nameText() + ' 說明' : '說明'"
+    (click)="onDescOverlayClick($event)"
+  >
+    <div class="desc-dialog">
+      <div class="desc-head">
+        <span class="desc-title">{{ nameText() || '說明' }}</span>
+        <button
+          type="button"
+          class="desc-close"
+          aria-label="關閉說明"
+          (click)="closeDesc()"
+        >
+          ✕
+        </button>
+      </div>
+      <div class="desc-body">{{ descTooltip() }}</div>
+    </div>
+  </div>
+}

@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  HostListener,
+  computed,
+  input,
+  linkedSignal,
+} from '@angular/core';
 import { DataItem, DataRenderer } from '../../../../app/shared/renderers/data-renderer';
 
 /**
@@ -89,8 +96,8 @@ export function kamigakariTalentEffectText(value: unknown): string {
  *   每列以 [innerHTML] 算繪——資料可內嵌內行格式化標籤（<b>/<strong>/<i>/<em>/<u>/<br>，
  *   Angular 預設 sanitization 保留、其餘標記剔除），標籤不得跨換行（字串依換行拆列）；
  *   name 與 BlockCell 欄仍為純文字；
- * - desc 存在時附 info-box 提示圖示（data-tooltip）：tooltip 為 CSS 純文字，
- *   資料內嵌的格式化標籤予以剔除。
+ * - desc 存在時：滑鼠移到項目上於右上角浮現 info-box 圖示按鈕，點擊開啟
+ *   白底黑字的說明視窗（純文字算繪，資料內嵌的格式化標籤予以剔除）。
  * 缺欄一律以空字串處理，不顯示 null／undefined。
  */
 @Component({
@@ -101,6 +108,12 @@ export function kamigakariTalentEffectText(value: unknown): string {
 })
 export class KamigakariTalentRenderer implements DataRenderer {
   readonly item = input.required<DataItem>();
+
+  /** 說明視窗開關狀態（item 切換時自動收起） */
+  protected readonly descOpen = linkedSignal({
+    source: () => this.item(),
+    computation: () => false,
+  });
 
   /** 天賦名（缺欄為空字串） */
   protected readonly name = computed(() => this.str('name'));
@@ -151,9 +164,9 @@ export class KamigakariTalentRenderer implements DataRenderer {
   });
 
   /**
-   * desc 提示文字（sample getInfoIcon 之 data-tooltip）：字串原樣；
-   * 陣列逐條（含頁碼者標【頁碼】前綴）以換行拼接，配合樣式 pre-line 顯示。
-   * tooltip 為 CSS 純文字（content: attr()），資料內嵌的格式化標籤予以剔除。
+   * desc 說明文字：字串原樣；
+   * 陣列逐條（含頁碼者標【頁碼】前綴）以換行拼接，於說明視窗中配合 pre-line 顯示。
+   * 說明視窗以純文字算繪，資料內嵌的格式化標籤予以剔除。
    */
   protected readonly descTooltip = computed(() => {
     const desc = this.item()['desc'];
@@ -178,6 +191,24 @@ export class KamigakariTalentRenderer implements DataRenderer {
     }
     return text.replace(INLINE_FORMAT_TAG_RE, '');
   });
+
+  protected readonly openDesc = (): void => {
+    if (this.descTooltip()) this.descOpen.set(true);
+  };
+
+  protected readonly closeDesc = (): void => {
+    this.descOpen.set(false);
+  };
+
+  /** 點擊覆蓋層空白處關閉（視窗面板內的點擊不關閉） */
+  protected readonly onDescOverlayClick = (event: MouseEvent): void => {
+    if (event.target === event.currentTarget) this.closeDesc();
+  };
+
+  @HostListener('window:keydown.escape')
+  protected onEscape(): void {
+    if (this.descOpen()) this.closeDesc();
+  }
 
   private str(key: string): string {
     const value = this.item()[key];

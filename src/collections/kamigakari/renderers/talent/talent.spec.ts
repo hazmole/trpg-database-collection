@@ -107,16 +107,71 @@ describe('KamigakariTalentRenderer 天賦卡', () => {
     expect($$(split.el, '.Field .effect-line').map((n) => n.textContent)).toEqual(['甲行。', '', '乙行。']);
   });
 
-  it('desc 提示：字串原樣；陣列含頁碼者標【頁碼】前綴；內嵌格式化標籤剔除', () => {
-    const { el } = render(fullTalent);
+  it('desc 說明：點擊右上角圖示開啟白底黑字說明視窗；陣列含頁碼者標【頁碼】前綴、內嵌格式化標籤剔除', () => {
+    const { fixture, el } = render(fullTalent);
 
-    // tooltip 為 CSS 純文字（content: attr(data-tooltip)）：<b> 須剔除、不顯示原始標記
-    expect(el.querySelector('.info-box')?.getAttribute('data-tooltip')).toBe(
-      '纏繞強大的靈力。\n【12】規則書註記。',
-    );
+    const btn = $(el, 'button.info-box') as HTMLButtonElement | null;
+    expect(btn).toBeTruthy();
+    expect(btn?.getAttribute('aria-expanded')).toBe('false');
+    expect($(el, '.desc-overlay')).toBeNull();
 
-    const plain = render({ ...fullTalent, desc: '單一字串說明。' });
-    expect(plain.el.querySelector('.info-box')?.getAttribute('data-tooltip')).toBe('單一字串說明。');
+    // 點擊圖示開啟說明視窗
+    btn!.click();
+    fixture.detectChanges();
+
+    const overlay = $(el, '.desc-overlay');
+    expect(overlay).toBeTruthy();
+    expect(overlay?.getAttribute('role')).toBe('dialog');
+    expect(overlay?.getAttribute('aria-modal')).toBe('true');
+    expect(btn?.getAttribute('aria-expanded')).toBe('true');
+    expect($(el, '.desc-title')?.textContent?.trim()).toBe('《極大靈力放出》');
+    // 說明視窗以純文字算繪：<b> 須剔除、不顯示原始標記
+    expect($(el, '.desc-body')?.textContent).toBe('纏繞強大的靈力。\n【12】規則書註記。');
+
+    // 單一字串說明
+    const plain = render({ ...fullTalent, name: '', desc: '單一字串說明。' });
+    (plain.el.querySelector('button.info-box') as HTMLButtonElement).click();
+    plain.fixture.detectChanges();
+    expect($(plain.el, '.desc-title')?.textContent?.trim()).toBe('說明');
+    expect($(plain.el, '.desc-body')?.textContent).toBe('單一字串說明。');
+  });
+
+  it('desc 說明視窗關閉：✕ 按鈕／Esc／覆蓋層空白處皆關閉，面板內點擊不關閉，切換 item 自動關閉', () => {
+    const { fixture, el } = render(fullTalent);
+    const open = () => {
+      (el.querySelector('button.info-box') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      expect($(el, '.desc-overlay')).toBeTruthy();
+    };
+
+    // ✕ 關閉
+    open();
+    (el.querySelector('.desc-close') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect($(el, '.desc-overlay')).toBeNull();
+
+    // Esc 關閉
+    open();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect($(el, '.desc-overlay')).toBeNull();
+
+    // 覆蓋層空白處點擊關閉
+    open();
+    (el.querySelector('.desc-overlay') as HTMLElement).click();
+    fixture.detectChanges();
+    expect($(el, '.desc-overlay')).toBeNull();
+
+    // 視窗面板內點擊不關閉
+    open();
+    el.querySelector('.desc-dialog')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    fixture.detectChanges();
+    expect($(el, '.desc-overlay')).toBeTruthy();
+
+    // 切換 item 自動收起
+    fixture.componentRef.setInput('item', { ...fullTalent, name: '《另一項天賦》' });
+    fixture.detectChanges();
+    expect($(el, '.desc-overlay')).toBeNull();
   });
 
   it('缺欄不顯示 null／undefined', () => {

@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  HostListener,
+  computed,
+  input,
+  linkedSignal,
+} from '@angular/core';
 import { DataItem, DataRenderer } from '../../../../app/shared/renderers/data-renderer';
 
 /**
@@ -10,7 +17,8 @@ import { DataItem, DataRenderer } from '../../../../app/shared/renderers/data-re
  *   （dispel 與 target 於 sample 為固定 70px 寬，這裡以 w70 class 呈現）；
  * - 效果欄 .field（getEffectText）：特殊傷害／懲罰／其他影響Ａ／其他影響Ｂ
  *   （fallout.A／fallout.B），四列恆呈現（值缺時為空）；
- * - desc 存在時顯示 info-box tooltip（getInfoIcon），缺時不渲染。
+ * - desc 存在時：滑鼠移到項目上於右上角浮現 info-box 圖示按鈕，點擊開啟
+ *   白底黑字的說明視窗，缺時不渲染。
  * 缺欄一律以空字串處理，不顯示 null／undefined。
  */
 @Component({
@@ -21,6 +29,12 @@ import { DataItem, DataRenderer } from '../../../../app/shared/renderers/data-re
 })
 export class KamigakariAnomalyRenderer implements DataRenderer {
   readonly item = input.required<DataItem>();
+
+  /** 說明視窗開關狀態（item 切換時自動收起） */
+  protected readonly descOpen = linkedSignal({
+    source: () => this.item(),
+    computation: () => false,
+  });
 
   /** 名稱（TitleCell 內文；逾 8 字由模板縮字） */
   protected readonly nameText = computed(() => this.str('name'));
@@ -59,8 +73,26 @@ export class KamigakariAnomalyRenderer implements DataRenderer {
   /** 其他影響Ｂ（fallout.B） */
   protected readonly falloutBText = computed(() => this.falloutText('B'));
 
-  /** 說明（desc；缺欄時模板隱藏 info-box，sample getInfoIcon） */
+  /** 說明（desc；缺欄時模板隱藏 info-box） */
   protected readonly descTooltip = computed(() => this.str('desc'));
+
+  protected readonly openDesc = (): void => {
+    if (this.descTooltip()) this.descOpen.set(true);
+  };
+
+  protected readonly closeDesc = (): void => {
+    this.descOpen.set(false);
+  };
+
+  /** 點擊覆蓋層空白處關閉（視窗面板內的點擊不關閉） */
+  protected readonly onDescOverlayClick = (event: MouseEvent): void => {
+    if (event.target === event.currentTarget) this.closeDesc();
+  };
+
+  @HostListener('window:keydown.escape')
+  protected onEscape(): void {
+    if (this.descOpen()) this.closeDesc();
+  }
 
   // ── 內部工具 ──
 
