@@ -3,7 +3,7 @@ name: Build and Deploy to GitHub Pages
 on:
   push:
     branches:
-      - main # 當 push 到 main 分支時觸發
+      - angular # 當 push 到 main 分支時觸發
 
 permissions:
   contents: write # 允許 Action 把建置產物推回 GitHub
