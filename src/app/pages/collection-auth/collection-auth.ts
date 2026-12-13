@@ -22,7 +22,6 @@ import { authorizeCollection } from './collection-auth.guard';
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
   selector: 'app-collection-auth',
   styleUrl: './collection-auth.scss',
   templateUrl: './collection-auth.html',

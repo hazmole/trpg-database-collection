@@ -96,7 +96,7 @@ export class LegacyRedirect {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LegacyRedirect],
-  selector: 'app-legacy-root',
+  selector: 'app-root',
   template: `<app-legacy-redirect [path]="path" />`,
 })
 export class LegacyRedirectRoot {
