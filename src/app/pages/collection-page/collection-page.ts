@@ -6,27 +6,17 @@ import { EMPTY } from 'rxjs';
 import { CollectionsService, findNavItem, isDocUrl } from '../../services/collections.service';
 import { DocumentTitleService } from '../../services/document-title.service';
 import { DocViewer } from '../../shared/doc-viewer/doc-viewer';
-import { resolveCustomComponent } from '../../../collections/_index';
+import { DataPage } from '../data-page/data-page';
+import { resolveCustomComponent, resolveDataPage } from '../../../collections/_index';
 
-/** collection 首頁固定讀取的 Markdown 檔（位於 collections/{name}/ 下） */
 export const HOME_DOC = 'home.md';
 
-/** 頁面類型分流：doc → DocViewer、home（根路徑）→ home.md、custom → 客製化元件、other → 佔位 */
-export type CollectionPageKind = 'doc' | 'home' | 'custom' | 'unknown';
+export type CollectionPageKind = 'doc' | 'home' | 'data' | 'custom' | 'unknown';
 
-/**
- * 資料頁面：/#/{name}/{url}
- * url 為 config.json 導覽節點的 url 屬性（可含多段，例如 doc/combat-attack）。
- *
- * 本元件只依 url／config 節點判斷類型並分流至對應顯示模組：
- * - home（url 為空＝根路徑 /#/{name}）→ DocViewer 固定渲染 home.md，不經 config 導覽
- * - doc → DocViewer（Markdown 渲染＋右側 TOC）
- * - custom（config 節點指定 component）→ 註冊表中的客製化元件
- * - 其他 → 通用佔位提示
- */
+/** Dispatches /#/{name}/{url} to DocViewer, DataPage, or a registered custom component. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, DocViewer, NgComponentOutlet],
+  imports: [RouterLink, DocViewer, DataPage, NgComponentOutlet],
   selector: 'app-collection-page',
   styleUrl: './collection-page.scss',
   templateUrl: './collection-page.html',
@@ -43,7 +33,6 @@ export class CollectionPage {
     initialValue: [] as UrlSegment[],
   });
 
-  /** 全域 query 參數（轉傳給客製化元件；如共通天賦頁的分頁參數 t） */
   protected readonly queryMap = toSignal(this.route.queryParamMap, {
     initialValue: this.route.snapshot.queryParamMap,
   });
@@ -60,27 +49,23 @@ export class CollectionPage {
   protected readonly navError = computed(() => this.collections.configError(this.name()));
   protected readonly item = computed(() => findNavItem(this.navItems() ?? [], this.url()));
 
-  /** home 頁固定讀取的 Markdown 檔名 */
   protected readonly homeDoc = HOME_DOC;
 
   protected readonly kind = computed<CollectionPageKind>(() => {
     const url = this.url();
-    if (url === '') return 'home'; // 根路徑 /#/{name}
+    if (url === '') return 'home';
     if (isDocUrl(url)) return 'doc';
-    if (this.item()?.component) return 'custom'; // config 指定客製化元件
+    if (this.item()?.data) return 'data';
+    if (this.item()?.component) return 'custom';
     return 'unknown';
   });
 
-  /** 解析客製化頁面元件（component 未註冊時為 undefined，由模板顯示佔位） */
   protected readonly customType = computed(() => resolveCustomComponent(this.item()?.component));
+  protected readonly dataConfig = computed(() => resolveDataPage(this.item()?.data));
 
   constructor() {
-    // 瀏覽器分頁標題：「{collection 顯示名} - {頁面名}」（格式見 DocumentTitleService）。
-    // meta／item 均為 reactive：index.json／config.json 載入完成後會自動從
-    // slug／無頁面名更新為正式標題；collection 首頁（根路徑）無導覽節點，只顯示 collection 名。
     effect(() => {
       this.titles.setCollection(this.meta()?.title ?? this.name(), this.item()?.title);
     });
   }
 }
-

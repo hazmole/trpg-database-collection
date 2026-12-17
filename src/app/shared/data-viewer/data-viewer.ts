@@ -20,65 +20,39 @@ import { applySearchHighlight } from './highlight';
 import {
   filterByBuilder,
   filterByTerms,
+  formatFieldValue,
+  getFieldValue,
   isFilterActive,
   parseSearchTerms,
 } from './search';
 
-/** 單頁最多顯示的筆數：過濾＋排序後的清單超過一頁時，清單底部出現分頁控制列 */
 const PAGE_SIZE = 50;
 
-/** 搜尋／排序的欄位設定 */
 export interface DataField {
   key: string;
   label?: string;
+  valueMap?: Record<string, string>;
+  join?: string;
+  sortType?: 'price' | 'firstNumber';
+  stripHtml?: boolean;
 }
 
-/** 搜尋參數（省略則不顯示搜尋框） */
 export interface DataSearch {
-  /** 搜尋框提示文字 */
   placeholder?: string;
-  /** 不分大小寫部分比對這些欄位（值一律轉字串）；省略則比對全部欄位 */
   fields?: DataField[];
-  /**
-   * 進階：多關鍵字組合。省略時整個 trim 後的輸入視為一個關鍵字（字面部分比對，
-   * 即舊行為）；設定後以空白切詞：'and'＝每個關鍵字都要命中（可跨欄位湊齊），
-   * 'or'＝任一關鍵字命中即可（僅開 scoped 而未設時，組合預設 'and'）
-   */
   keywordMatch?: 'and' | 'or';
-  /**
-   * 進階：啟用 `欄位:關鍵字` 指定欄位語法（欄位＝fields[].key 或 label，不分大小寫；
-   * 冒號後不能有空格）。指定詞只搜該欄位，一般詞搜全部欄位；前綴不是任何欄位或
-   * 值為空時整詞視同一般詞。啟用後輸入恆以空白切詞（解析規則見 search.ts）
-   */
+  /** Enables `field:keyword` scoped search syntax. */
   scoped?: boolean;
-  /** 進階：精確比對——欄位值須與關鍵字完全相同（大小寫規則跟隨 caseSensitive）；預設 false（部分比對） */
   exact?: boolean;
-  /** 進階：大小寫敏感比對；預設 false（不分大小寫） */
   caseSensitive?: boolean;
-  /**
-   * 進階：篩選項設定視窗——設定後工具列左側出現「進階搜尋」按鈕，點擊開啟設定
-   * 視窗（range 區間／selection 列舉篩選項，項目間 AND／OR 可切換），作用中的
-   * 條件以摘要顯示於搜尋欄下方；過濾核心在 search.ts 的 filterByBuilder
-   */
   advanced?: DataSearchAdvanced;
 }
 
-/**
- * 進階搜尋篩選項：
- * - range：數值區間過濾——資料值須為數字且落在 [from, to]（含端點；輸入留白＝
- *   該側開放），非數字值視同不命中；min／max／step 轉傳給輸入框（可選）。
- * - selection：列舉選值——欄位值轉字串後與選值完全相同才命中（欄位值為陣列時
- *   任一元素命中即命中）；multiple: true＝多選（選值之間為 OR），預設單選；
- *   選值以「項目邏輯」同款方框按鈕呈現（選取時塗深）。
- */
 export type DataSearchFilter =
   | {
       kind: 'range';
-      /** 資料欄位鍵（同一設定內 items 之間須唯一） */
       key: string;
-      /** 顯示名稱（省略以 key 代之） */
       label?: string;
-      /** 輸入框限制（可選） */
       min?: number;
       max?: number;
       step?: number;
@@ -87,67 +61,49 @@ export type DataSearchFilter =
       kind: 'selection';
       key: string;
       label?: string;
-      /** 可選值 */
       options: string[];
-      /** true＝多選；預設單選（選值按鈕呈現、選取塗深） */
       multiple?: boolean;
     };
 
-/** 進階搜尋設定（search.advanced）：設定後工具列左側出現「進階搜尋」按鈕 */
 export interface DataSearchAdvanced {
-  /** 篩選項（key 在同一設定內須唯一） */
   items: DataSearchFilter[];
-  /** 項目之間的組合邏輯預設值：'and'＝全部都要命中（預設），'or'＝任一命中即可；視窗內可切換 */
   logic?: 'and' | 'or';
 }
 
-/** 篩選項的執行期狀態：range＝from／to（null＝該側開放）；selection＝選值（空陣列＝不作用） */
 export type BuilderFilterState =
   | { from: number | null; to: number | null }
   | { selected: string[] };
 
-/** 排序參數（省略則不顯示排序列） */
 export interface DataSort {
-  /** 可選擇的排序欄位 */
   fields?: DataField[];
-  /** 預設排序欄位與方向（省略則第一欄、asc） */
   default?: { key?: string; order?: 'asc' | 'desc' };
-  /** true＝隱藏排序元件（下拉與升降按鈕不顯示，工具列也不再預留位置），
-   *  但仍依 default 進行排序；此時 fields 可省略 */
+  /** Hides sort controls while still applying `default` sorting. */
   hidden?: boolean;
 }
 
-/**
- * 排序值數值化：數字原樣、布林 true→1／false→0，其餘回傳 null（改走字串比較）。
- * 讓 isLimit 之類的布爾欄位（true＝限定／false 或未設定＝非限定）依數值遞增排列。
- */
-function sortNumber(value: unknown): number | null {
+/** Converts values to numeric sort keys; returns null to fall back to locale string comparison. */
+function sortNumber(value: unknown, sortType?: DataField['sortType']): number | null {
+  if (sortType === 'price') {
+    if (typeof value === 'number') return value;
+    if (typeof value === 'string') {
+      const text = value.trim();
+      if (text === '') return Number.NEGATIVE_INFINITY;
+      const parsed = Number(text);
+      return Number.isFinite(parsed) ? parsed : Number.POSITIVE_INFINITY;
+    }
+    return Number.NEGATIVE_INFINITY;
+  }
+  if (sortType === 'firstNumber') {
+    const first = Array.isArray(value) ? value[0] : value;
+    const num = Number(first);
+    return Number.isFinite(num) ? num : 0;
+  }
   if (typeof value === 'number') return value;
   if (typeof value === 'boolean') return value ? 1 : 0;
   return null;
 }
 
-/**
- * 資料頁共用套件（供 src/collections/{name}/pages/ 的客製化頁面元件呼叫）：
- * `<app-data-viewer [src]="items()" [loading]="files.isLoading()" [error]="errorText()"
- *                   [search]="…" [sort]="…" renderer="…" />`
- * 接收 JSON 物件陣列呈現：依 search／sort 參數提供關鍵字搜尋與欄位排序，
- * 逐筆以 renderer 指定的渲染器元件渲染。
- * 搜尋時渲染文字中命中關鍵字的部分以 <mark class="search-hit"> 黃底標示（樣式見 styles.scss），
- * 關鍵字或清單變動時標記冪等重建，清空關鍵字即還原純文字。進階搜尋（多關鍵字 and／or、
- * 欄位指定、精確比對、大小寫敏感）為 DataSearch 的可選參數，解析與過濾核心在 search.ts。
- * search.advanced 再設定「進階搜尋」按鈕與設定視窗（range／selection 篩選項、項目間
- * AND／OR 組合），作用中條件摘要顯示於搜尋欄下方；過濾核心為 search.ts 的 filterByBuilder。
- * 清單內建分頁：單頁最多 50 筆（PAGE_SIZE），超過一頁時底部出現「上一頁／下一頁」
- * 控制列；搜尋、篩選或資料變動時回到第 1 頁。
- *
- * 讀取資料檔屬於呼叫端（客製化頁面以 DataFilesService＋resource() 讀檔後傳入），
- * 本元件只依 loading／error 參數呈現對應狀態。
- * 頁面標題／描述屬頁面層，由客製化元件在自己的模板中呈現，本套件不含。
- *
- * 注意：src／search／sort 傳陣列或物件時請維持固定參考（元件屬性或 computed），
- * 每次變更偵測都新建參考會造成無謂的重算。
- */
+/** Shared data list viewer supporting keyword search, advanced filter builder, sorting, highlighting, and pagination. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgComponentOutlet],
@@ -281,11 +237,12 @@ export class DataViewer {
     const key = this.sortKey();
     if (key) {
       const dir = this.sortAsc() ? 1 : -1;
+      const fieldCfg = this.sortFields().find((f) => f.key === key);
       list = [...list].sort((a, b) => {
-        const x = a[key];
-        const y = b[key];
-        const xn = sortNumber(x);
-        const yn = sortNumber(y);
+        const x = formatFieldValue(getFieldValue(a, key), fieldCfg);
+        const y = formatFieldValue(getFieldValue(b, key), fieldCfg);
+        const xn = sortNumber(x, fieldCfg?.sortType);
+        const yn = sortNumber(y, fieldCfg?.sortType);
         if (xn !== null && yn !== null) return (xn - yn) * dir;
         // 布爾欄位摻未設定值（如天賦 isLimit 常缺寫）：缺值以 0（false）計
         if (typeof x === 'boolean' || typeof y === 'boolean') {

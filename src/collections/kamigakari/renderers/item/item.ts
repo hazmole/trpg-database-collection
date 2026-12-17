@@ -1,27 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { DataItem, DataRenderer } from '../../../../app/shared/renderers/data-renderer';
-
-/** 用途代碼→顯示文字（sample item-renderer.js getUsageText 之 UsageTextMap）；未見代碼原樣顯示 */
-const USAGE_TEXT: Record<string, string> = {
-  other: '其他',
-  enchantment: '法則障礙',
-  rest: '小休',
-  'rest-meal': '小休(用餐)',
-  'rest-prepare': '小休(準備)',
-  'rest-sleep': '小休(睡眠)',
-};
-
-/** 持握／部位代碼→顯示文字（sample getEquipmentText 之 EquipTextMap）；未見代碼原樣顯示 */
-const EQUIP_TEXT: Record<string, string> = {
-  'one-hand': '單手',
-  'two-hand': '雙手',
-  versatile: '單雙手',
-  head: '頭',
-  back: '背',
-  waist: '腰',
-  hand: '手',
-  feet: '足',
-};
+import { EQUIP_TEXT, USAGE_TEXT } from '../../utils/kamigakari-dicts';
 
 /** 武器／防具辨識關鍵字（sample isWeapon／isProtector：type 第二段比對） */
 const WEAPON_KEYWORDS = ['劍', '槍', '斧', '錘', '射擊', '魔法'];

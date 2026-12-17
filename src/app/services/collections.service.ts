@@ -1,39 +1,28 @@
 import { Injectable, signal } from '@angular/core';
+import type { DataPageConfig } from '../pages/data-page/data-page';
 
-/** 單一 collections 的靜態登錄資料（對應 src/collections/index.json） */
 export interface CollectionMeta {
-  name: string;  /** slug，同時是路由參數與資料目錄名稱，例如 amadeus */
-  
+  name: string;
   title: string;
   originalTitle: string;
-  
-  accent: string; /** 主題色（hex） */
-
-  /** true = 免密碼驗證（預設 false：密碼與 slug 相同，見 collectionAuthGuard） */
+  accent: string;
+  /** True skips the collection password gate. */
   nopass?: boolean;
 }
 
-/**
- * config.json 的導覽節點：
- * - member：可展開／收合的群組（可無限嵌套）
- * - url：實際頁面，點擊後路由至 #/{name}/{url}
- */
 export interface CollectionNavItem {
   title: string;
   url?: string;
-  /** doc 頁的 Markdown 來源檔，相對 collections/{name}/（例：doc/basic/ch1.md） */
   src?: string;
-  /** 客製化頁面元件名稱（註冊於 src/collections/_index.ts 的 CUSTOM_COMPONENTS） */
   component?: string;
+  data?: string | DataPageConfig;
   members?: CollectionNavItem[];
-
   [key: string]: unknown;
 }
 
-/** src/collections/{name}/config.json：頂層直接是導覽列陣列（亦允許 { navbar: [...] } 包裹） */
 export type CollectionConfig = CollectionNavItem[] | { navbar?: unknown[] };
 
-/** 正規化 config 節點：member → members 別名相容、遞迴處理巢狀成員 */
+/** Recursively normalizes config nodes (supports legacy `member` alias for `members`). */
 export function normalizeNavItems(raw: readonly unknown[]): CollectionNavItem[] {
   return raw.map((entry) => {
     const item = entry as Record<string, unknown>;
@@ -52,7 +41,6 @@ export function normalizeNavItems(raw: readonly unknown[]): CollectionNavItem[] 
   });
 }
 
-/** 遞迴尋找 url 對應的導覽節點 */
 export function findNavItem(
   items: CollectionNavItem[],
   url: string,
@@ -67,7 +55,6 @@ export function findNavItem(
   return undefined;
 }
 
-/** url 為 doc／docs 開頭（doc、doc/x、docs、docs/x…）→ 以 Markdown 渲染的文件頁 */
 export function isDocUrl(url: string): boolean {
   return /^docs?(\/|$)/.test(url);
 }
@@ -77,12 +64,7 @@ interface ConfigState {
   error: string | null;
 }
 
-/**
- * 讀取 src/collections 靜態資料：
- * - index.json：全站 collections 清單
- * - {name}/config.json：各 collection 的導覽設定（每檔快取、只請求一次）
- * URL 相對于 <base href> 解析，開發伺服器與 GitHub Pages 正式站皆適用。
- */
+/** Loads and caches `collections/index.json` and per-collection `config.json`. */
 @Injectable({ providedIn: 'root' })
 export class CollectionsService {
   readonly collections = signal<CollectionMeta[]>([]);

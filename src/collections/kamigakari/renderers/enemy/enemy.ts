@@ -1,60 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { DataItem, DataRenderer } from '../../../../app/shared/renderers/data-renderer';
-
-/** 種類代碼→顯示文字（sample enemy.js getCategoryText）；未見代碼回傳空字串 */
-const CATEGORY_TEXT: Record<string, string> = {
-  humanoid: '人型',
-  beast: '魔獸',
-  insect: '怪蟲',
-  plant: '植物',
-  machine: '機械',
-  undead: '不死',
-  eudemon: '幻獸',
-  demon: '混沌',
-};
-
-/** 智能代碼→顯示文字（sample getIntelligentText）；未見代碼回傳空字串 */
-const IQ_TEXT: Record<string, string> = {
-  low: '低下',
-  nrm: '普通',
-  hgh: '高',
-  cun: '狡猾',
-};
-
-/** 感官代碼→顯示文字（sample getSenseText）；未見代碼回傳空字串 */
-const SENSE_TEXT: Record<string, string> = {
-  nrm: '普通',
-  hea: '熱',
-  mgc: '魔力',
-  fld: '領域',
-};
-
-/** 反應代碼→顯示文字（sample getReactionText）；未見代碼回傳空字串 */
-const REACT_TEXT: Record<string, string> = {
-  hos: '敵對',
-  neu: '中立',
-  frn: '友好',
-  any: '各種',
-};
-
-/** 移動代碼→顯示文字（sample getMovementText）；未見代碼回傳空字串 */
-const MOVEMENT_TEXT: Record<string, string> = {
-  w: '步行',
-  s: '游泳',
-  f: '飛行',
-};
-
-/** 弱點屬性代碼→顯示文字（sample getElementText）；未見代碼回傳空字串 */
-const ELEMENT_TEXT: Record<string, string> = {
-  fir: '火炎',
-  cld: '寒氣',
-  ele: '電擊',
-  mag: '磁力',
-  wnd: '風壓',
-  fls: '閃光',
-  poi: '魔毒',
-  ill: '幻覺',
-};
+import {
+  CATEGORY_TEXT,
+  ELEMENT_TEXT,
+  IQ_TEXT,
+  MOVEMENT_TEXT,
+  REACT_TEXT,
+  SENSE_TEXT,
+} from '../../utils/kamigakari-dicts';
 
 /** 行動（sample actions 陣列的一筆）：名稱／標籤列／效果列 */
 interface EnemyAction {

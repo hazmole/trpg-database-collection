@@ -1,11 +1,7 @@
-/* 《神話創世》敵怪卡樣式：逐項移植 sample/enemy.js（CustomParser.enemy）輸出結構之樣式
-   （list-entry.css＋list-entry-custom.css 的 .Enemy 段＋shared components.css 的 Toggle 元件），
-   對應模板見 enemy.html。樣式 scope 依本倉庫慣例改掛 .item-kamigakari-enemy。
-   註：sample 的 CSS 選擇器大小寫（.BlockCell／.ListEntry.Enemy）與 parser 輸出
-   （blockCell／Enemy）不一致，此處以模板實際輸出為準。 */
+@use 'sass:list';
 
-/* ── 設計值 ── */
-$title-cell-width: 160px; // 標題欄固定寬（sample .TitleCell）
+/* Kamigakari enemy card styles */
+$title-cell-width: 160px;
 $card-max-width: 980px; // 卡面最大寬（sample .ListEntry.Enemy）
 $block-cell-width: 60px; // 單一欄位卡寬（sample .BlockCell）
 $block-pad-x: 5px; // 欄位卡左右內縮（欄名灰條以負 margin 補滿）
@@ -187,8 +183,8 @@ $type-themes: (
   }
 
   @each $code, $theme in $type-themes {
-    $background: nth($theme, 1);
-    $icon: nth($theme, 2);
+    $background: list.nth($theme, 1);
+    $icon: list.nth($theme, 2);
 
     .type.#{$code} {
       background: $background;

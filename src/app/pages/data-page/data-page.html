@@ -1,0 +1,48 @@
+@if (tabs().length > 0 && config().tabsPosition !== 'below') {
+  <app-select-tab
+    [tabs]="tabs()"
+    [active]="mainTab.active()"
+    [ariaLabel]="config().tabsAriaLabel ?? '分類分頁'"
+    (activeChange)="mainTab.select($event)"
+  />
+}
+
+@if (displayTitle(); as title) {
+  <h1>{{ title }}</h1>
+}
+
+@if (config().subtitle; as subtitle) {
+  <p class="desc">{{ subtitle }}</p>
+}
+
+@for (line of displayIntro(); track $index) {
+  <p [innerHTML]="line"></p>
+}
+
+@if (tabs().length > 0 && config().tabsPosition === 'below') {
+  <app-select-tab
+    [tabs]="tabs()"
+    [active]="mainTab.active()"
+    [ariaLabel]="config().tabsAriaLabel ?? '分類分頁'"
+    (activeChange)="mainTab.select($event)"
+  />
+}
+
+@if (subTabs().length > 0) {
+  <app-select-tab
+    class="sub-tabs"
+    [tabs]="subTabs()"
+    [active]="subTab.active()"
+    [ariaLabel]="config().subTabsAriaLabel ?? '子分頁'"
+    (activeChange)="subTab.select($event)"
+  />
+}
+
+<app-data-viewer
+  [src]="visibleItems()"
+  [loading]="files.loading()"
+  [error]="files.error()"
+  [renderer]="config().renderer ?? 'default'"
+  [search]="config().search"
+  [sort]="activeSort()"
+/>

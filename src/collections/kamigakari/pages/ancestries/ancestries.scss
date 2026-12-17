@@ -1,52 +1,13 @@
-/* Kamigakari 種族頁：頁面層級樣式（分頁標籤樣式在 app/shared/select-tab，天賦清單在 app-data-viewer） */
-h1 {
-  margin-top: 0;
-  font-size: 1.6em;
-}
+@use '../../styles/detail-page' as detail;
 
-.desc {
-  background-color: #dad9d8;
-  border-radius: 1em;
-  font-size: .9em;
-  padding: .4em;
-
-  p { margin: .4em; }
-}
-
-.state {
-  color: #52606d;
-
-  &.error {
-    color: #b91c1c;
-  }
-}
-
-.ancestry-detail {
-  h2 {
-    margin: 1.25rem 0 0.75rem;
-    font-size: 1.35em;
-  }
+.ancestry-detail h2 {
+  margin: 1.25rem 0 0.75rem;
+  font-size: 1.35em;
 }
 
 .states {
-  border-collapse: collapse;
-  border: 2px solid #777;
-  
-  th,
-  td {
-    padding: 0.2rem 0.9rem;
-    border: 0px solid #cbd2d9;
-    text-align: center;
-  }
-
   tr {
     border: 1px solid #a5a5a5;
-  }
-
-  thead th {
-    background: #333;
-    color: #fff;
-    border: 0;
   }
 
   tbody th {
@@ -55,24 +16,12 @@ h1 {
   }
 }
 
-/* 種族特性《天賦》 */
 .feat {
-  margin: .25rem 0;
+  @include detail.info-box;
   padding: 0.5rem 1rem;
-  background: #f9fafb;
-  border: 1px solid #b1b2b3;
-  border-radius: 0.5rem;
 
   ul {
     margin: 0.35rem 0 0;
     padding-left: 1.5rem;
   }
-}
-
-.field-title {
-  margin: 1.75rem 0 0.25rem;
-}
-
-.talents-title {
-  margin: 1.75rem 0 0.75rem;
 }

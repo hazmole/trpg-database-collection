@@ -17,10 +17,6 @@
     }
   }
 
-  h1 {
-    margin: 0 0 0.75rem;
-  }
-
   .placeholder {
     margin: 0;
     padding: 1.25rem;
@@ -28,14 +24,6 @@
     background: #f7f8fa;
     border: 1px dashed #cbd2d9;
     border-radius: 0.5rem;
-  }
-}
-
-.state {
-  color: #52606d;
-
-  &.error {
-    color: #b91c1c;
   }
 }
 
@@ -50,4 +38,3 @@
     text-decoration: underline;
   }
 }
-

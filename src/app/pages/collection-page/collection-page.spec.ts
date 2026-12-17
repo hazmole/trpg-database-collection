@@ -9,7 +9,8 @@ const md = '# 攻擊判定\n\n擲 `2d6`。\n';
 
 const config = [
   { title: '世界觀', url: 'doc/attack', src: 'doc/attack.md' },
-  { title: '道具', url: 'dat/items', component: 'amadeus-items' },
+  { title: '道具', url: 'dat/items', data: { files: ['dat/items.json'], title: '道具一覽' } },
+  { title: '壞掉的資料', url: 'broken/data', data: 'no-such-data-page' },
   { title: '壞掉的', url: 'broken/page', component: 'no-such-component' },
   { title: '其他', url: 'misc/intro' },
 ];
@@ -91,6 +92,14 @@ describe('CollectionPage', () => {
 
     expect(el.querySelector('h1')?.textContent).toContain('壞掉的');
     expect(el.querySelector('.placeholder')?.textContent).toContain('no-such-component');
+  });
+
+  it('shows a placeholder when the configured data key is not registered', async () => {
+    setup(['broken', 'data']);
+    const el = await renderPage(['broken', 'data']);
+
+    expect(el.querySelector('h1')?.textContent).toContain('壞掉的資料');
+    expect(el.querySelector('.placeholder')?.textContent).toContain('no-such-data-page');
   });
 
   it('renders home.md at the root path (empty url) without toc', async () => {
