@@ -6,6 +6,8 @@ export interface CollectionMeta {
   title: string;
   originalTitle: string;
   accent: string;
+  description?: string;
+  ogImage?: string;
   /** True skips the collection password gate. */
   nopass?: boolean;
 }

@@ -65,7 +65,11 @@ export class CollectionPage {
 
   constructor() {
     effect(() => {
-      this.titles.setCollection(this.meta()?.title ?? this.name(), this.item()?.title);
+      const meta = this.meta();
+      this.titles.setCollection(meta?.title ?? this.name(), this.item()?.title, {
+        description: meta?.description,
+        themeColor: meta?.accent,
+      });
     });
   }
 }

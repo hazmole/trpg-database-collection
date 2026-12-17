@@ -1,20 +1,23 @@
 [
   {
     "name": "kamigakari",
-    "title": "神我狩",
+    "title": "秘匿書庫／神我狩",
     "originalTitle": "カミガカリ",
-    "accent": "#4a593d"
+    "accent": "#4a593d",
+    "description": "神我狩（カミガカリ）規則文件與資料庫。"
   },
   {
     "name": "shinobigami",
-    "title": "忍神",
+    "title": "秘匿書庫／忍神",
     "originalTitle": "シノビガミ",
-    "accent": "#0f766e"
+    "accent": "#0f766e",
+    "description": "忍神（シノビガミ）規則文件與資料庫。"
   },
   {
     "name": "amadeus",
-    "title": "神寵之子",
+    "title": "秘匿書庫／神寵之子",
     "originalTitle": "アマデウス",
-    "accent": "#b45309"
+    "accent": "#b45309",
+    "description": "神寵之子（アマデウス）規則文件與資料庫。"
   }
 ]

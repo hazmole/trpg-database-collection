@@ -3,7 +3,6 @@ import { RouterLink } from '@angular/router';
 import { CollectionsService } from '../../services/collections.service';
 import { DocumentTitleService } from '../../services/document-title.service';
 
-/** 總目錄頁：/#/ — 列出所有 collections 的進入點 */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
@@ -17,6 +16,6 @@ export class SiteHome {
 
   constructor() {
     this.collections.load();
-    this.titles.setSite(); // 分頁標題：站名（無 collection 語境）
+    this.titles.setSite();
   }
 }
