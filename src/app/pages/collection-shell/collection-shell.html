@@ -32,5 +32,12 @@
   <main class="page">
     <router-outlet />
   </main>
+
+  @if (bookmarksEnabled()) {
+    <app-bookmark-fab [collection]="name()" (open)="bookmarkModalOpen.set(true)" />
+    @if (bookmarkModalOpen()) {
+      <app-bookmark-modal [collection]="name()" (close)="bookmarkModalOpen.set(false)" />
+    }
+  }
 </div>
 

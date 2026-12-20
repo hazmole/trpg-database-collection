@@ -13,7 +13,11 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { EMPTY } from 'rxjs';
+import { BookmarkService } from '../../services/bookmark.service';
+import { BookmarkCategoryConfig } from '../bookmarks/bookmark.types';
 import { DataItem, DataRenderer } from '../renderers/data-renderer';
 import { resolveRenderer } from '../renderers/registry';
 import { applySearchHighlight } from './highlight';
@@ -124,6 +128,12 @@ export class DataViewer {
   readonly search = input<DataSearch>();
   /** 排序設定（省略則不顯示排序列） */
   readonly sort = input<DataSort>();
+  /** Collection slug override (defaults to parent route `:name` param). */
+  readonly collection = input<string>('');
+  /** Enables hover bookmark toggle when the collection configures bookmarks. */
+  readonly bookmarkable = input(true);
+
+  private readonly bookmarks = inject(BookmarkService);
 
   /** 項目清單容器（搜尋命中標記的作用範圍）；字串查詢傳回 ElementRef 包裝 */
   private readonly itemsRef = viewChild<ElementRef<HTMLElement>>('items');
@@ -134,6 +144,12 @@ export class DataViewer {
    * queryParamMap 即當前 URL 的 query 參數。
    */
   private readonly route = inject(ActivatedRoute, { optional: true });
+  private readonly parentParams = toSignal(this.route?.parent?.paramMap ?? EMPTY, {
+    initialValue: convertToParamMap({}),
+  });
+  protected readonly activeCollection = computed(
+    () => this.collection() || this.parentParams().get('name') || '',
+  );
 
   /**
    * URL `search=` 參數的初值（讀一次路由 snapshot；''＝無參數或空值）。
@@ -279,6 +295,27 @@ export class DataViewer {
   /** 跳頁（delta：-1 上一頁、+1 下一頁；超出範圍時夾住） */
   protected readonly goPage = (delta: number): void =>
     this.page.update((p) => Math.min(Math.max(p + delta, 0), this.pageCount() - 1));
+
+  protected bookmarkCategory(item: DataItem): BookmarkCategoryConfig | undefined {
+    if (!this.bookmarkable()) return undefined;
+    return this.bookmarks.resolveCategory(this.activeCollection(), this.renderer(), item);
+  }
+
+  protected isBookmarked(item: DataItem): boolean {
+    const cat = this.bookmarkCategory(item);
+    if (!cat) return false;
+    return this.bookmarks.isBookmarked(
+      this.activeCollection(),
+      cat.key,
+      this.bookmarks.itemId(cat, item),
+    );
+  }
+
+  protected toggleBookmark(item: DataItem): void {
+    const cat = this.bookmarkCategory(item);
+    if (!cat) return;
+    this.bookmarks.toggle(this.activeCollection(), cat, item);
+  }
 
   /** 搜尋命中標示詞（欄位指定詞只取 value，不含欄位前綴）；afterRenderEffect 讀取 */
   protected readonly highlightTerms = computed(() =>

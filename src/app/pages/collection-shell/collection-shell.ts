@@ -2,20 +2,24 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { BookmarkService } from '../../services/bookmark.service';
 import { CollectionsService } from '../../services/collections.service';
 import { CollectionThemeService } from '../../services/collection-theme.service';
+import { BookmarkFab } from '../../shared/bookmarks/bookmark-fab/bookmark-fab';
+import { BookmarkModal } from '../../shared/bookmarks/bookmark-modal/bookmark-modal';
 import { NavItem } from '../../shared/nav-item/nav-item';
 
 /** Shell layout for /#/{name}/** with sidebar navigation and responsive mobile drawer. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NavItem, RouterLink, RouterOutlet],
+  imports: [NavItem, RouterLink, RouterOutlet, BookmarkFab, BookmarkModal],
   selector: 'app-collection-shell',
   styleUrl: './collection-shell.scss',
   templateUrl: './collection-shell.html',
 })
 export class CollectionShell {
   protected readonly collections = inject(CollectionsService);
+  private readonly bookmarks = inject(BookmarkService);
   private readonly themes = inject(CollectionThemeService);
   private readonly router = inject(Router);
 
@@ -23,6 +27,8 @@ export class CollectionShell {
 
   protected readonly navOpen = signal(false);
   protected readonly routerUrl = signal('');
+  protected readonly bookmarkModalOpen = signal(false);
+  protected readonly bookmarksEnabled = computed(() => this.bookmarks.isEnabled(this.name()));
 
   constructor() {
     this.collections.load();

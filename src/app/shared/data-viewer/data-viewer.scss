@@ -283,6 +283,60 @@ h1 {
   gap: 0.1rem;
 }
 
+.item-wrap {
+  .item-actions {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 0.16s ease, opacity 0.16s ease;
+
+    .bookmark-btn {
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 0.3rem;
+      width: 100%;
+      padding: 0 0.6rem;
+      border: 0;
+      border-top: 1px dashed #e4e7eb;
+      background: #f8fafc;
+      color: #334e68;
+      font: inherit;
+      font-size: 0.8rem;
+      line-height: 1.8;
+      cursor: pointer;
+
+      &:hover {
+        background: #eef2f6;
+      }
+
+      &.on {
+        background: #fef3c7;
+        color: #92400e;
+
+        &:hover {
+          background: #fde68a;
+        }
+      }
+    }
+  }
+
+  &:hover .item-actions,
+  &:focus-within .item-actions,
+  &.bookmarked .item-actions {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    .item-actions {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+  }
+}
+
 .state {
   color: #52606d;
 }

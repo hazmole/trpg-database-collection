@@ -59,10 +59,25 @@
 
   <div class="items" #items>
     @for (item of pageItems(); track item) {
-      <ng-container
-        [ngComponentOutlet]="rendererType()"
-        [ngComponentOutletInputs]="{ item: item }"
-      />
+      <div class="item-wrap" [class.bookmarked]="isBookmarked(item)">
+        <ng-container
+          [ngComponentOutlet]="rendererType()"
+          [ngComponentOutletInputs]="{ item: item }"
+        />
+        @if (bookmarkCategory(item)) {
+          <div class="item-actions">
+            <button
+              type="button"
+              class="bookmark-btn"
+              [class.on]="isBookmarked(item)"
+              [attr.aria-pressed]="isBookmarked(item)"
+              (click)="toggleBookmark(item)"
+            >
+              {{ isBookmarked(item) ? '★ 已加入書籤' : '☆ 加入書籤' }}
+            </button>
+          </div>
+        }
+      </div>
     } @empty {
       <p class="state">
         {{ loading() ? '載入資料中⋯' : filtering() ? '沒有符合條件的資料' : '資料是空的' }}

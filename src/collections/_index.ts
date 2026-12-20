@@ -9,6 +9,8 @@ import {
 } from './kamigakari/pages/_index';
 import { KAMIGAKARI_DATA_PAGES } from './kamigakari/pages/data-pages';
 
+export { BOOKMARK_CONFIGS, resolveBookmarkConfig } from './bookmarks';
+
 export interface CustomPage {
   name: InputSignal<string>;
 }

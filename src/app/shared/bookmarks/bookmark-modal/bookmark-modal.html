@@ -1,0 +1,150 @@
+<div
+  class="bookmark-overlay"
+  role="dialog"
+  aria-modal="true"
+  aria-label="個人書籤"
+  (pointerdown)="onOverlayPointerDown($event)"
+  (click)="onOverlayClick($event)"
+>
+  <div class="bookmark-dialog">
+    <header class="dialog-head">
+      <h2>個人書籤</h2>
+      <div class="mode-tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="mode() === 'saved'"
+          [class.on]="mode() === 'saved'"
+          (click)="mode.set('saved')"
+        >
+          已存書籤 ({{ entries().length }})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="mode() === 'search'"
+          [class.on]="mode() === 'search'"
+          (click)="mode.set('search')"
+        >
+          搜尋加入
+        </button>
+      </div>
+      <button type="button" class="close-btn" aria-label="關閉書籤視窗" (click)="close.emit()">✕</button>
+    </header>
+
+    <div class="dialog-body">
+      @if (errorText(); as err) {
+        <p class="state error">{{ err }}</p>
+      } @else if (mode() === 'saved') {
+        @if (entries().length === 0) {
+          <p class="state empty">尚未加入任何書籤，可至各資料頁或切換「搜尋加入」新增項目。</p>
+        } @else if (loading() && savedGroups().length === 0) {
+          <p class="state">載入書籤資料中⋯</p>
+        } @else {
+          @for (group of savedGroups(); track group.category.key) {
+            <section class="category-section">
+              <h3 class="category-title">
+                {{ group.category.label }}
+                <span class="category-count">{{ group.items.length }}</span>
+              </h3>
+              <div class="bookmark-list">
+                @for (entry of group.items; track entry.id) {
+                  @let rowKey = group.category.key + '::' + entry.id;
+                  <div
+                    class="item-row"
+                    [attr.draggable]="armedDragKey() === rowKey ? 'true' : null"
+                    [class.dragging]="dragging()?.categoryKey === group.category.key && dragging()?.id === entry.id"
+                    [class.drag-over]="dragOver()?.categoryKey === group.category.key && dragOver()?.id === entry.id"
+                    (dragstart)="onDragStart(group.category.key, entry.id, $event)"
+                    (dragover)="onDragOver(group.category.key, entry.id, $event)"
+                    (drop)="onDrop(group.category.key, entry.id, $event)"
+                    (dragend)="onDragEnd()"
+                  >
+                    <button
+                      type="button"
+                      class="drag-handle"
+                      aria-label="拖曳調整順序"
+                      title="拖曳調整順序（或使用方向鍵 ↑／↓）"
+                      (pointerdown)="armedDragKey.set(rowKey)"
+                      (pointerup)="armedDragKey.set(null)"
+                      (keydown.arrowUp)="moveSaved(group.category.key, entry.id, -1, $event)"
+                      (keydown.arrowDown)="moveSaved(group.category.key, entry.id, 1, $event)"
+                    >
+                      ⋮⋮
+                    </button>
+                    <div class="row-content">
+                      @if (entry.data) {
+                        <ng-container
+                          [ngComponentOutlet]="group.rendererType"
+                          [ngComponentOutletInputs]="{ item: entry.data }"
+                        />
+                      } @else {
+                        <div class="missing-item">找不到項目：{{ entry.id }}</div>
+                      }
+                    </div>
+                    <button
+                      type="button"
+                      class="action-btn float-btn remove"
+                      aria-label="移除書籤"
+                      (click)="removeSaved(group.category.key, entry.id)"
+                    >
+                      移除
+                    </button>
+                  </div>
+                }
+              </div>
+            </section>
+          }
+        }
+      } @else {
+        <div class="search-bar">
+          <select aria-label="篩選類別" [value]="searchCategory()" (change)="onCategoryChange($event)">
+            <option value="all">全部類別</option>
+            @for (cat of categories(); track cat.key) {
+              <option [value]="cat.key">{{ cat.label }}</option>
+            }
+          </select>
+          <input
+            type="search"
+            class="search-input"
+            placeholder="輸入關鍵字搜尋並加入書籤…"
+            [value]="searchQuery()"
+            (input)="onSearchInput($event)"
+          />
+        </div>
+
+        @if (loading()) {
+          <p class="state">載入資料中⋯</p>
+        } @else {
+          @let res = searchResults();
+          <p class="result-info">
+            共 {{ res.total }} 筆符合@if (res.total > maxResults) {（顯示前 {{ maxResults }} 筆）}
+          </p>
+          <div class="bookmark-list">
+            @for (entry of res.items; track entry.category.key + '::' + entry.id) {
+              <div class="search-row" [class.bookmarked]="isBookmarked(entry.category.key, entry.id)">
+                <ng-container
+                  [ngComponentOutlet]="entry.rendererType"
+                  [ngComponentOutletInputs]="{ item: entry.data }"
+                />
+                <div class="item-actions">
+                  <button
+                    type="button"
+                    class="bookmark-btn"
+                    [class.on]="isBookmarked(entry.category.key, entry.id)"
+                    [attr.aria-pressed]="isBookmarked(entry.category.key, entry.id)"
+                    (click)="toggleResult(entry)"
+                  >
+                    {{ isBookmarked(entry.category.key, entry.id) ? '★ 已加入書籤' : '☆ 加入書籤' }}
+                  </button>
+                </div>
+              </div>
+            } @empty {
+              <p class="state">沒有符合條件的資料</p>
+            }
+          </div>
+        }
+      }
+    </div>
+  </div>
+</div>
