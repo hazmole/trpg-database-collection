@@ -1,0 +1,644 @@
+[
+  {
+    "name": "徒手",
+    "category": "武器",
+    "price": "-",
+    "notes": "傷害 D2"
+  },
+  {
+    "name": "大腿骨",
+    "category": "武器",
+    "price": "0",
+    "notes": "傷害 D4"
+  },
+  {
+    "name": "長杖",
+    "category": "武器",
+    "price": "5s",
+    "notes": "傷害 D4"
+  },
+  {
+    "name": "短劍",
+    "category": "武器",
+    "price": "20s",
+    "notes": "傷害 D4"
+  },
+  {
+    "name": "小刀",
+    "category": "武器",
+    "price": "10s",
+    "notes": "傷害 D4"
+  },
+  {
+    "name": "戰錘",
+    "category": "武器",
+    "price": "30s",
+    "notes": "傷害 D6"
+  },
+  {
+    "name": "劍",
+    "category": "武器",
+    "price": "30s",
+    "notes": "傷害 D6"
+  },
+  {
+    "name": "弓",
+    "category": "武器",
+    "price": "25s",
+    "notes": "傷害 D6"
+  },
+  {
+    "name": "流星錘",
+    "category": "武器",
+    "price": "35s",
+    "notes": "傷害 D8"
+  },
+  {
+    "name": "弩",
+    "category": "武器",
+    "price": "40s",
+    "notes": "傷害 D8"
+  },
+  {
+    "name": "雙手大劍",
+    "category": "武器",
+    "price": "60s",
+    "notes": "傷害 D10"
+  },
+  {
+    "name": "戰斧",
+    "category": "武器",
+    "price": "35s",
+    "notes": "傷害 D8"
+  },
+  {
+    "name": "棍棒",
+    "category": "武器",
+    "price": "10s",
+    "notes": "傷害 D6"
+  },
+  {
+    "name": "手斧",
+    "category": "武器",
+    "price": "15s",
+    "notes": "傷害 D6"
+  },
+  {
+    "name": "硬頭錘",
+    "category": "武器",
+    "price": "25s",
+    "notes": "傷害 D6"
+  },
+  {
+    "name": "短弓",
+    "category": "武器",
+    "price": "13s",
+    "notes": "傷害 D4"
+  },
+  {
+    "name": "投石索",
+    "category": "武器",
+    "price": "8s",
+    "notes": "傷害 D4"
+  },
+  {
+    "name": "鞭子",
+    "category": "武器",
+    "price": "5s",
+    "notes": "傷害 D2"
+  },
+  {
+    "name": "20 支箭矢",
+    "category": "武器",
+    "price": "10s",
+    "notes": ""
+  },
+  {
+    "name": "10 支弩矢",
+    "category": "武器",
+    "price": "10s",
+    "notes": ""
+  },
+  {
+    "name": "輕甲（毛皮、棉甲、皮革等）",
+    "category": "防具",
+    "price": "20s",
+    "notes": "1 級防具（-D2 傷害）"
+  },
+  {
+    "name": "中甲（鱗甲、鎖子甲等）",
+    "category": "防具",
+    "price": "100s",
+    "notes": "2 級防具（-D4 傷害）；敏捷檢定（包含防禦）DR +2"
+  },
+  {
+    "name": "重甲（板條甲、板甲等）",
+    "category": "防具",
+    "price": "200s",
+    "notes": "3 級防具（-D6 傷害）；敏捷檢定 DR +4，防禦 DR +2"
+  },
+  {
+    "name": "盾牌",
+    "category": "防具",
+    "price": "20s",
+    "notes": "-1 傷害；你可以選擇無視一次攻擊的所有傷害，但盾牌會碎裂"
+  },
+  {
+    "name": "背包",
+    "category": "雜物",
+    "price": "6s",
+    "notes": "可裝 7 件一般大小物品"
+  },
+  {
+    "name": "捕熊夾",
+    "category": "雜物",
+    "price": "20s",
+    "notes": "傷害 D8；需要通過 DR14 表現檢定才能察覺"
+  },
+  {
+    "name": "毛毯",
+    "category": "雜物",
+    "price": "4s",
+    "notes": ""
+  },
+  {
+    "name": "鐵蒺藜",
+    "category": "雜物",
+    "price": "7s",
+    "notes": "傷害 D4；1/6 機率造成感染"
+  },
+  {
+    "name": "粉筆",
+    "category": "雜物",
+    "price": "1s",
+    "notes": ""
+  },
+  {
+    "name": "嚼菸",
+    "category": "雜物",
+    "price": "1s",
+    "notes": ""
+  },
+  {
+    "name": "鐵撬",
+    "category": "雜物",
+    "price": "8s",
+    "notes": "傷害 D4"
+  },
+  {
+    "name": "銀十字架",
+    "category": "雜物",
+    "price": "60s",
+    "notes": ""
+  },
+  {
+    "name": "木十字架",
+    "category": "雜物",
+    "price": "8s",
+    "notes": ""
+  },
+  {
+    "name": "乾糧",
+    "category": "雜物",
+    "price": "1s",
+    "notes": "1 天份"
+  },
+  {
+    "name": "精緻香水",
+    "category": "雜物",
+    "price": "25s",
+    "notes": ""
+  },
+  {
+    "name": "打火鐮",
+    "category": "雜物",
+    "price": "4s",
+    "notes": ""
+  },
+  {
+    "name": "抓鉤",
+    "category": "雜物",
+    "price": "12s",
+    "notes": ""
+  },
+  {
+    "name": "鐵鎚",
+    "category": "雜物",
+    "price": "8s",
+    "notes": ""
+  },
+  {
+    "name": "重鐵鍊（15 呎）",
+    "category": "雜物",
+    "price": "10s",
+    "notes": ""
+  },
+  {
+    "name": "鐵釘（10 根）",
+    "category": "雜物",
+    "price": "10s",
+    "notes": ""
+  },
+  {
+    "name": "梯子",
+    "category": "雜物",
+    "price": "7s",
+    "notes": ""
+  },
+  {
+    "name": "燈油",
+    "category": "雜物",
+    "price": "5s",
+    "notes": "能燃燒 (表現 + 6) 小時"
+  },
+  {
+    "name": "豬油",
+    "category": "雜物",
+    "price": "5s",
+    "notes": "緊要關頭可充當 5 份餐食"
+  },
+  {
+    "name": "大鐵鉤",
+    "category": "雜物",
+    "price": "9s",
+    "notes": ""
+  },
+  {
+    "name": "撬鎖工具",
+    "category": "雜物",
+    "price": "5s",
+    "notes": ""
+  },
+  {
+    "name": "鎂條",
+    "category": "雜物",
+    "price": "4s",
+    "notes": ""
+  },
+  {
+    "name": "手銬",
+    "category": "雜物",
+    "price": "10s",
+    "notes": ""
+  },
+  {
+    "name": "床墊",
+    "category": "雜物",
+    "price": "3s",
+    "notes": ""
+  },
+  {
+    "name": "切肉刀",
+    "category": "雜物",
+    "price": "15s",
+    "notes": ""
+  },
+  {
+    "name": "醫療箱",
+    "category": "雜物",
+    "price": "15s",
+    "notes": "止血／消除感染並恢復 D6 HP；可使用「表現 + 4」次"
+  },
+  {
+    "name": "金屬銼刀",
+    "category": "雜物",
+    "price": "10s",
+    "notes": ""
+  },
+  {
+    "name": "鏡子",
+    "category": "雜物",
+    "price": "15s",
+    "notes": ""
+  },
+  {
+    "name": "口套",
+    "category": "雜物",
+    "price": "6s",
+    "notes": ""
+  },
+  {
+    "name": "絞索",
+    "category": "雜物",
+    "price": "5s",
+    "notes": ""
+  },
+  {
+    "name": "油燈",
+    "category": "雜物",
+    "price": "10s",
+    "notes": ""
+  },
+  {
+    "name": "黑色毒藥",
+    "category": "雜物",
+    "price": "20s",
+    "notes": "傷害 D6；3 劑量；需要通過 DR14 體質檢定，否則受到 D6 傷害並失明一小時"
+  },
+  {
+    "name": "紅色毒藥",
+    "category": "雜物",
+    "price": "20s",
+    "notes": "傷害 D10；3 劑量；需要通過 DR12 體質檢定，否則受到 D10 傷害"
+  },
+  {
+    "name": "防腐屍體",
+    "category": "雜物",
+    "price": "66+D6s",
+    "notes": ""
+  },
+  {
+    "name": "繩索",
+    "category": "雜物",
+    "price": "4s",
+    "notes": "30 呎"
+  },
+  {
+    "name": "小推車",
+    "category": "雜物",
+    "price": "25s",
+    "notes": ""
+  },
+  {
+    "name": "帳篷",
+    "category": "雜物",
+    "price": "12s",
+    "notes": ""
+  },
+  {
+    "name": "工具箱",
+    "category": "雜物",
+    "price": "20s",
+    "notes": "10 根鐵釘、鐵鎚、小鋸子、夾鉗（起始裝備含鑽頭）"
+  },
+  {
+    "name": "火把",
+    "category": "雜物",
+    "price": "2s",
+    "notes": ""
+  },
+  {
+    "name": "麻袋",
+    "category": "雜物",
+    "price": "3s",
+    "notes": "可裝 10 件一般大小物品"
+  },
+  {
+    "name": "鹽",
+    "category": "雜物",
+    "price": "4s",
+    "notes": ""
+  },
+  {
+    "name": "剪刀",
+    "category": "雜物",
+    "price": "9s",
+    "notes": ""
+  },
+  {
+    "name": "卷軸",
+    "category": "雜物",
+    "price": "約 50s",
+    "notes": "對合適的買家而言約值 50s"
+  },
+  {
+    "name": "尖針",
+    "category": "雜物",
+    "price": "3s",
+    "notes": ""
+  },
+  {
+    "name": "水袋",
+    "category": "雜物",
+    "price": "4s",
+    "notes": "4 天份的水"
+  },
+  {
+    "name": "炸彈",
+    "category": "雜物",
+    "price": "-",
+    "notes": "傷害 D10；密封玻璃瓶（起始物品表）"
+  },
+  {
+    "name": "生命靈藥",
+    "category": "雜物",
+    "price": "-",
+    "notes": "D4 劑量，恢復 D6 HP 並移除感染（起始物品表）"
+  },
+  {
+    "name": "住宿一夜",
+    "category": "服務",
+    "price": "3s",
+    "notes": ""
+  },
+  {
+    "name": "飲品",
+    "category": "服務",
+    "price": "1s",
+    "notes": ""
+  },
+  {
+    "name": "像樣的一餐",
+    "category": "服務",
+    "price": "2s",
+    "notes": ""
+  },
+  {
+    "name": "賄賂守衛",
+    "category": "服務",
+    "price": "20–40s",
+    "notes": ""
+  },
+  {
+    "name": "賄賂文官",
+    "category": "服務",
+    "price": "30–60s",
+    "notes": ""
+  },
+  {
+    "name": "賄賂平民",
+    "category": "服務",
+    "price": "5–15s",
+    "notes": ""
+  },
+  {
+    "name": "修理護甲（1 → 2 級）",
+    "category": "服務",
+    "price": "25s",
+    "notes": "護甲無法修復至高於其原始等級的階級"
+  },
+  {
+    "name": "修理護甲（2 → 3 級）",
+    "category": "服務",
+    "price": "40s",
+    "notes": "護甲無法修復至高於其原始等級的階級"
+  },
+  {
+    "name": "狗（受過訓練）",
+    "category": "動物",
+    "price": "25s",
+    "notes": ""
+  },
+  {
+    "name": "狗（野狗）",
+    "category": "動物",
+    "price": "10s",
+    "notes": ""
+  },
+  {
+    "name": "馬",
+    "category": "動物",
+    "price": "80s",
+    "notes": ""
+  },
+  {
+    "name": "騾子",
+    "category": "動物",
+    "price": "10s",
+    "notes": ""
+  },
+  {
+    "name": "老鼠（馴服）",
+    "category": "動物",
+    "price": "8s",
+    "notes": ""
+  },
+  {
+    "name": "驢子",
+    "category": "動物",
+    "price": "-",
+    "notes": "還不賴（起始物品表）"
+  },
+  {
+    "name": "狗（小巧但兇猛）",
+    "category": "動物",
+    "price": "-",
+    "notes": "D6+2 HP，啃咬 D4，只服從你（起始物品表）"
+  },
+  {
+    "name": "猴子",
+    "category": "動物",
+    "price": "-",
+    "notes": "D4 隻，無視你但愛著你；D4+2 HP，拳打／啃咬 D4（起始物品表）"
+  },
+  {
+    "name": "開啟南門之掌",
+    "category": "法術卷軸-不潔",
+    "price": "-",
+    "notes": "一顆火球擊中 D2 個生物，對每個生物造成 D8 傷害。"
+  },
+  {
+    "name": "厄里斯之舌",
+    "category": "法術卷軸-不潔",
+    "price": "-",
+    "notes": "你選擇的一個生物陷入混亂，持續 10 分鐘。"
+  },
+  {
+    "name": "念－動－力",
+    "category": "法術卷軸-不潔",
+    "price": "-",
+    "notes": "移動一個物體最多 D10×10 呎，持續 D6 分鐘。"
+  },
+  {
+    "name": "露西燃火之懸浮",
+    "category": "法術卷軸-不潔",
+    "price": "-",
+    "notes": "懸浮空中，持續 (表現 + D10) 輪。"
+  },
+  {
+    "name": "微血管惡魔",
+    "category": "法術卷軸-不潔",
+    "price": "-",
+    "notes": "一個生物窒息 D6 輪，每輪損失 D4 HP。"
+  },
+  {
+    "name": "解放風暴之堇紫九印",
+    "category": "法術卷軸-不潔",
+    "price": "-",
+    "notes": "產生 D2 道閃電，每道造成 D6 傷害。"
+  },
+  {
+    "name": "麥楚特爾蒙蔽汝眼",
+    "category": "法術卷軸-不潔",
+    "price": "-",
+    "notes": "使一個生物隱形，持續 D6 輪或直到受到傷害為止，他在這期間的攻擊和防禦變為 DR6。"
+  },
+  {
+    "name": "汙穢引渡人",
+    "category": "法術卷軸-不潔",
+    "price": "-",
+    "notes": "骰 D6 決定召喚出：1–3 為 D4 隻骷髏，4–6 為 D4 隻喪屍。"
+  },
+  {
+    "name": "眼瞼蔽塞心靈",
+    "category": "法術卷軸-不潔",
+    "price": "-",
+    "notes": "D4 個生物必須成功通過 DR14 檢定，否則陷入沉睡長達 1 小時。"
+  },
+  {
+    "name": "降死",
+    "category": "法術卷軸-不潔",
+    "price": "-",
+    "notes": "30 呎內的所有生物合計失去 4D10 HP。"
+  },
+  {
+    "name": "死亡聖徒的恩典",
+    "category": "法術卷軸-神聖",
+    "price": "-",
+    "notes": "D2 個生物各恢復 D10 HP。"
+  },
+  {
+    "name": "罪人恩典",
+    "category": "法術卷軸-神聖",
+    "price": "-",
+    "notes": "你選擇的一個生物在一次擲骰（傷害、檢定等）得到 +D6。"
+  },
+  {
+    "name": "跨越門扉的低語",
+    "category": "法術卷軸-神聖",
+    "price": "-",
+    "notes": "向一個已死的生物詢問 3 個問題。"
+  },
+  {
+    "name": "哀傷聖盾",
+    "category": "法術卷軸-神聖",
+    "price": "-",
+    "notes": "你選擇的一個生物獲得 2D6 額外 HP，持續 10 輪。"
+  },
+  {
+    "name": "未竟的命運",
+    "category": "法術卷軸-神聖",
+    "price": "-",
+    "notes": "讓一個死亡時間不超過一周的生物，帶著可怕的記憶甦醒過來。"
+  },
+  {
+    "name": "獸之語",
+    "category": "法術卷軸-神聖",
+    "price": "-",
+    "notes": "你可以與動物交談，持續 D20 分鐘。"
+  },
+  {
+    "name": "虛偽黎明／黑夜戰車",
+    "category": "法術卷軸-神聖",
+    "price": "-",
+    "notes": "產生持續 3D10 分鐘的光明或漆黑。"
+  },
+  {
+    "name": "赫密斯的腳步",
+    "category": "法術卷軸-神聖",
+    "price": "-",
+    "notes": "你察覺路途前方的所有陷阱，持續 2D10 分鐘。"
+  },
+  {
+    "name": "羅斯寇的噬滅凝視",
+    "category": "法術卷軸-神聖",
+    "price": "-",
+    "notes": "D4 個生物各損失 D8 HP。"
+  },
+  {
+    "name": "以諾語法",
+    "category": "法術卷軸-神聖",
+    "price": "-",
+    "notes": "使一個生物盲從於一道單一命令。"
+  }
+]

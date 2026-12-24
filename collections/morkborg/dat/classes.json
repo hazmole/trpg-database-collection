@@ -1,0 +1,8 @@
+[
+  { "key": "fanged-deserter", "label": "尖牙逃兵", "file": "dat/class-fanged-deserter.md" },
+  { "key": "gutterborn-scum", "label": "陰溝惡棍", "file": "dat/class-gutterborn-scum.md" },
+  { "key": "esoteric-hermit", "label": "奧秘隱士", "file": "dat/class-esoteric-hermit.md" },
+  { "key": "wretched-royalty", "label": "落魄王室", "file": "dat/class-wretched-royalty.md" },
+  { "key": "heretical-priest", "label": "異端祭司", "file": "dat/class-heretical-priest.md" },
+  { "key": "occult-herbmaster", "label": "密教藥師", "file": "dat/class-occult-herbmaster.md" }
+]
