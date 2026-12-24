@@ -13,9 +13,16 @@
       @for (c of collections.collections(); track c.name) {
         <li>
           <a class="card" [routerLink]="['/', c.name]" [style.--accent]="c.accent">
-            <h2>{{ c.title }}</h2>
-            <p class="original">{{ c.originalTitle }}</p>
-            <span class="enter">進入資料庫 →</span>
+            @if (!c.nopass) {
+              <img class="lock-icon" src="lock-icon.svg" alt="需要密碼" title="需要密碼" />
+            }
+            <div class="cover-wrap">
+              <img class="cover" [src]="coverSrc(c)" [alt]="displayTitle(c.title)" />
+            </div>
+            <div class="card-body">
+              <h2>{{ displayTitle(c.title) }}</h2>
+              <p class="original">{{ c.originalTitle }}</p>
+            </div>
           </a>
         </li>
       }

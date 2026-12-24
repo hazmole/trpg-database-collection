@@ -4,6 +4,7 @@
     "title": "秘匿書庫／神我狩",
     "originalTitle": "カミガカリ",
     "accent": "#4a593d",
+    "cover": "kamigakari/cover.jpg",
     "description": "神我狩（カミガカリ）規則文件與資料庫。"
   },
   {
@@ -18,6 +19,7 @@
     "title": "秘匿書庫／神寵之子",
     "originalTitle": "アマデウス",
     "accent": "#b45309",
+    "cover": "amadeus/banner.jpg",
     "description": "神寵之子（アマデウス）規則文件與資料庫。"
   }
 ]
