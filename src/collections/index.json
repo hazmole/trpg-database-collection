@@ -21,5 +21,14 @@
     "accent": "#b45309",
     "cover": "amadeus/banner.jpg",
     "description": "神寵之子（アマデウス）規則文件與資料庫。"
+  },
+  {
+    "name": "morkborg",
+    "title": "莫克柏格 - 中文站",
+    "originalTitle": "MÖRK BORG",
+    "accent": "#FEEA00",
+    "cover": "morkborg/banner.png",
+    "description": "莫克柏格（MÖRK BORG）規則文件與資料庫。",
+    "nopass": true
   }
 ]
