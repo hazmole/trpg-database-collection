@@ -266,9 +266,11 @@ app-collection-shell .doc-body table caption {
 }
 
 app-collection-shell .doc-body .roll-tables table th:first-child,
-app-collection-shell .doc-body .roll-tables table td:first-child {
-  width: 5rem;
-  min-width: 5rem;
+app-collection-shell .doc-body .roll-tables table td:first-child,
+app-collection-shell .doc-body table th.dice-col,
+app-collection-shell .doc-body table td.dice-col {
+  width: 5em;
+  min-width: 5em;
 }
 
 app-collection-shell .doc-body table th,

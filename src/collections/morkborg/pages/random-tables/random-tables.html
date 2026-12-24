@@ -1,0 +1,14 @@
+<app-select-tab
+  [tabs]="tabs"
+  [active]="tab.active()"
+  ariaLabel="隨機表格分類"
+  (activeChange)="tab.select($event)"
+/>
+
+@if (loading()) {
+  <p class="state">載入隨機表格中⋯</p>
+} @else if (error(); as err) {
+  <p class="state error">{{ err }}</p>
+} @else if (activeHtml(); as html) {
+  <div #docBody class="doc-body" [innerHTML]="html"></div>
+}

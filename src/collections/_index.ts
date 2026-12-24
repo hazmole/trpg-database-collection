@@ -8,6 +8,7 @@ import {
   KamigakariTalentsPage,
 } from './kamigakari/pages/_index';
 import { KAMIGAKARI_DATA_PAGES } from './kamigakari/pages/data-pages';
+import { MorkborgRandomTablesPage } from './morkborg/pages/_index';
 import { MORKBORG_DATA_PAGES } from './morkborg/pages/data-pages';
 
 export { BOOKMARK_CONFIGS, resolveBookmarkConfig } from './bookmarks';
@@ -23,6 +24,7 @@ export const CUSTOM_COMPONENTS: Record<string, Type<CustomPage>> = {
   'kamigakari-facets': KamigakariFacetsPage,
   'kamigakari-talents': KamigakariTalentsPage,
   'kamigakari-enemies': KamigakariEnemiesPage,
+  'morkborg-random-tables': MorkborgRandomTablesPage,
 };
 
 /** Registry mapping `config.json` `data` keys to declarative DataPage configurations. */

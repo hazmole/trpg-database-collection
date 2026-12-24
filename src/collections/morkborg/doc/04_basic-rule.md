@@ -1,6 +1,6 @@
 <div class="roll-tables">
 
-# 基本規則
+# 遊戲規則
 
 ## 屬性
 
