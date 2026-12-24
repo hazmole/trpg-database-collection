@@ -1,0 +1,33 @@
+<div class="doc-body">
+  <h1 class="page-title">職業</h1>
+</div>
+<section class="intro-box">
+  <p>
+    職業為<strong>可選規則</strong>。
+  </p>
+  <p>
+    若採用職業創建角色，請選擇或隨機決定一種職業，並依該職業的指示取代或調整一般角色創建規則：
+  </p>
+  <ul>
+    <li><strong>起始物品</strong>：照常擲 D6, D12, D12 獲得隨機物品，以及起始的水袋和食物。</li>
+    <li><strong>屬性值</strong>：按職業指示擲骰並查表決定屬性值；未提及者則照常擲 3D6 決定。</li>
+    <li><strong>武器、護甲與起始裝備</strong>：按職業指示擲骰決定武器和護甲；未提及者則照常擲骰決定。</li>
+    <li><strong>銀幣、預兆與 HP</strong>：按職業指示擲骰決定各項數值。</li>
+    <li><strong>職業特殊能力</strong>：按職業指示獲得職業賦予的特殊能力。</li>
+  </ul>
+</section>
+
+<app-select-tab
+  [tabs]="tabs()"
+  [active]="tab.active()"
+  ariaLabel="可選職業分類"
+  (activeChange)="tab.select($event)"
+/>
+
+@if (loading()) {
+  <p class="state">載入職業資料中⋯</p>
+} @else if (error(); as err) {
+  <p class="state error">{{ err }}</p>
+} @else if (activeHtml(); as html) {
+  <div #docBody class="doc-body" [innerHTML]="html"></div>
+}

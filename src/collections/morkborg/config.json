@@ -2,6 +2,7 @@
   { "title": "世界與地區", "url": "doc/about-world", "src": "doc/01_about-world.md" },
   { "title": "納克魯貝爾之曆", "url": "doc/calendar-of-nechrubel", "src": "doc/02_calendar-of-nechrubel.md" },
   { "title": "角色創建", "url": "doc/character-creation", "src": "doc/03_character-creation.md" },
+  { "title": "可選職業", "url": "classes", "component": "morkborg-classes" },
   { "title": "遊戲規則", "url": "doc/basic-rule", "src": "doc/04_basic-rule.md" },
   { "title": "物品與服務", "url": "dat/items", "data": "morkborg-items" },
   { "title": "隨機表格", "url": "random-tables", "component": "morkborg-random-tables" }
