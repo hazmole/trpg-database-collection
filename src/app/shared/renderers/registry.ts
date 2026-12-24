@@ -1,5 +1,6 @@
 import { Type } from '@angular/core';
 import * as KamigakariRender from '../../../collections/kamigakari/renderers/_index';
+import * as MorkborgRender from '../../../collections/morkborg/renderers/_index';
 import { DataRenderer } from './data-renderer';
 import * as Render from './items/_index';
 
@@ -12,6 +13,7 @@ export const DATA_RENDERERS: Record<string, Type<DataRenderer>> = {
   kamigakari_enemy: KamigakariRender.KamigakariEnemyRenderer,
   kamigakari_npc: KamigakariRender.KamigakariNpcCardRenderer,
   kamigakari_anomaly: KamigakariRender.KamigakariAnomalyRenderer,
+  morkborg_item: MorkborgRender.MorkborgItemRenderer,
 };
 
 export function resolveRenderer(name?: string): Type<DataRenderer> {

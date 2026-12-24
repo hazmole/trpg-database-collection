@@ -323,3 +323,151 @@ app-collection-shell .doc-body ul.psalm-verses .verse-num {
   font-weight: 700;
   color: var(--mb-yellow);
 }
+
+/* SelectTab 與 DataViewer 末日龐克樣式 */
+app-collection-shell app-select-tab .tab-bar {
+  border-bottom: 2px solid var(--mb-yellow);
+  margin-bottom: 1rem;
+  gap: 0.25rem;
+}
+
+app-collection-shell app-select-tab .select-tab button,
+app-collection-shell app-select-tab .tab-arrow {
+  border-radius: 0;
+  border: 2px solid var(--mb-pink);
+  border-bottom: 0;
+  background: var(--mb-bg);
+  color: var(--mb-text);
+  font-family: var(--mb-font-mono);
+  font-weight: 700;
+}
+
+app-collection-shell app-select-tab .select-tab button:hover,
+app-collection-shell app-select-tab .tab-arrow:hover {
+  background: var(--mb-pink);
+  color: #000000;
+}
+
+app-collection-shell app-select-tab .select-tab button.active {
+  background: var(--mb-yellow);
+  color: #000000;
+  border-color: var(--mb-yellow);
+}
+
+app-collection-shell app-data-page > h1 {
+  display: none;
+}
+
+app-collection-shell app-data-page > .desc {
+  color: var(--mb-pink);
+  font-family: var(--mb-font-mono);
+  margin: 0 0 1rem;
+}
+
+app-collection-shell app-data-viewer .data-toolbar .search,
+app-collection-shell app-data-viewer .data-toolbar .adv-search,
+app-collection-shell app-data-viewer .data-toolbar .sort select,
+app-collection-shell app-data-viewer .data-toolbar .sort button {
+  border-radius: 0;
+  border: 2px solid var(--mb-yellow);
+  background: var(--mb-bg);
+  color: var(--mb-text);
+  font-family: var(--mb-font-mono);
+}
+
+app-collection-shell app-data-viewer .data-toolbar .search::placeholder {
+  color: #9a9a9a;
+}
+
+app-collection-shell app-data-viewer .data-toolbar .adv-search:hover,
+app-collection-shell app-data-viewer .data-toolbar .sort button:hover {
+  background: var(--mb-yellow);
+  color: #000000;
+}
+
+app-collection-shell app-data-viewer .data-toolbar .adv-search.on {
+  background: var(--mb-pink);
+  color: #000000;
+  border-color: var(--mb-pink);
+}
+
+app-collection-shell app-data-viewer .data-toolbar .sort {
+  color: var(--mb-yellow);
+  font-family: var(--mb-font-mono);
+}
+
+app-collection-shell app-data-viewer .items {
+  gap: 0.65rem;
+}
+
+app-collection-shell app-data-viewer .item {
+  border-radius: 0;
+  border: 2px solid var(--mb-yellow);
+  background: var(--mb-bg);
+  color: var(--mb-text);
+  box-shadow: 3px 3px 0 var(--mb-pink);
+}
+
+app-collection-shell app-data-viewer .item .item-title {
+  font-family: var(--mb-font-display);
+  color: var(--mb-yellow);
+  border-bottom: 1px dashed var(--mb-pink);
+  padding-bottom: 0.25rem;
+  margin-bottom: 0.45rem;
+}
+
+app-collection-shell app-data-viewer .item.item-default .item-fields dt {
+  font-family: var(--mb-font-mono);
+  color: var(--mb-pink);
+  font-weight: 700;
+}
+
+app-collection-shell app-data-viewer .item.item-default .item-fields dd {
+  color: var(--mb-text);
+}
+
+app-collection-shell app-data-viewer .item-actions .bookmark-btn {
+  background: var(--mb-surface);
+  color: var(--mb-yellow);
+  border-top: 1px dashed var(--mb-pink);
+  font-family: var(--mb-font-mono);
+}
+
+app-collection-shell app-data-viewer .item-actions .bookmark-btn:hover {
+  background: var(--mb-yellow);
+  color: #000000;
+}
+
+app-collection-shell app-data-viewer .item-actions .bookmark-btn.on {
+  background: var(--mb-pink);
+  color: #000000;
+}
+
+app-collection-shell app-data-viewer .state,
+app-collection-shell app-data-viewer .count {
+  color: var(--mb-pink);
+  font-family: var(--mb-font-mono);
+}
+
+app-collection-shell app-data-viewer .pager button {
+  border-radius: 0;
+  border: 2px solid var(--mb-yellow);
+  background: var(--mb-bg);
+  color: var(--mb-yellow);
+  font-family: var(--mb-font-mono);
+}
+
+app-collection-shell app-data-viewer .pager button:hover:not(:disabled) {
+  background: var(--mb-yellow);
+  color: #000000;
+}
+
+app-collection-shell app-data-viewer .pager button:disabled {
+  border-color: #444444;
+  color: #666666;
+}
+
+app-collection-shell app-data-viewer .pager .pager-info {
+  color: var(--mb-text);
+  font-family: var(--mb-font-mono);
+}

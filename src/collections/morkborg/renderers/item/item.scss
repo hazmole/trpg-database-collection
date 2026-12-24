@@ -1,0 +1,51 @@
+:host {
+  display: block;
+}
+
+.mb-item-row {
+  display: grid;
+  grid-template-columns: minmax(8rem, 13rem) 6.5rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.45rem 0.75rem;
+  background: #1a1a1a;
+  border: 1px solid #333333;
+  border-left: 3px solid #feea00;
+  color: #ffffff;
+  font-size: 0.95rem;
+  line-height: 1.4;
+
+  &.no-price {
+    grid-template-columns: minmax(8rem, 13rem) minmax(0, 1fr);
+  }
+
+  &:hover {
+    background: #242424;
+    border-color: #ff3eb5;
+    border-left-color: #ff3eb5;
+  }
+}
+
+.mb-item-name,
+.mb-item-price,
+.mb-item-notes {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mb-item-name {
+  font-weight: 700;
+  color: #feea00;
+}
+
+.mb-item-price {
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-weight: 700;
+  color: #ff3eb5;
+  text-align: right;
+}
+
+.mb-item-notes {
+  color: #e4e7eb;
+}

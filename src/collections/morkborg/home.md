@@ -1,6 +1,6 @@
 # MÖRK BORG 中文規則資料站
 
-本站收錄了 <a href="https://morkborg.com/" target="_blank">MÖRK BORG 官方網站</a> 上發布的 Barebone 規則內容之翻譯。\
+本站收錄了 <a href="https://morkborg.com/" target="_blank">MÖRK BORG 官方網站</a> 上發布的白骨版規則之內容翻譯。\
 倘若玩的盡興，請務必支持原作。
 
 <img class="default" src="morkborg/cover.png" style="max-width:350px; margin-left:0;">

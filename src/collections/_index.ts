@@ -8,6 +8,7 @@ import {
   KamigakariTalentsPage,
 } from './kamigakari/pages/_index';
 import { KAMIGAKARI_DATA_PAGES } from './kamigakari/pages/data-pages';
+import { MORKBORG_DATA_PAGES } from './morkborg/pages/data-pages';
 
 export { BOOKMARK_CONFIGS, resolveBookmarkConfig } from './bookmarks';
 
@@ -27,6 +28,7 @@ export const CUSTOM_COMPONENTS: Record<string, Type<CustomPage>> = {
 /** Registry mapping `config.json` `data` keys to declarative DataPage configurations. */
 export const DATA_PAGES: Record<string, DataPageConfig> = {
   ...KAMIGAKARI_DATA_PAGES,
+  ...MORKBORG_DATA_PAGES,
 };
 
 export function resolveCustomComponent(name?: string): Type<CustomPage> | undefined {
