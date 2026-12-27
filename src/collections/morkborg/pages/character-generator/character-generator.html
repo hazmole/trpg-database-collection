@@ -1,0 +1,225 @@
+<div class="doc-body">
+  <h1 class="page-title">隨機角色產生器</h1>
+</div>
+
+<div class="hero-action">
+  <button type="button" class="btn-kill-reroll" (click)="rerollAll()">
+    殺害並重骰
+  </button>
+</div>
+
+<section class="class-bar" aria-label="職業選擇">
+  <div class="class-picker">
+    <label for="mb-class-select">職業</label>
+    <select
+      id="mb-class-select"
+      [value]="classSelection()"
+      (change)="onClassSelectionChange($event)"
+    >
+      <option value="random">完全隨機（含職業）</option>
+      @for (opt of classOptions; track opt.id) {
+        <option [value]="opt.id">
+          {{ opt.id === 'classless' ? '無職業（一般創角）' : opt.name }}
+        </option>
+      }
+    </select>
+  </div>
+</section>
+
+@let char = character();
+
+<article class="character-sheet">
+  <header class="sheet-header">
+    <div class="identity-row">
+      <div class="identity-left">
+        <div class="name-field">
+          <label class="sr-only" for="mb-char-name">角色姓名</label>
+          <input
+            id="mb-char-name"
+            type="text"
+            class="name-input"
+            [value]="char.name"
+            (input)="onNameInput($event)"
+            placeholder="輸入角色姓名"
+          />
+        </div>
+        <span class="class-name">{{ char.className }}</span>
+      </div>
+
+      <div class="vitals-inline">
+        <span class="vital-item">
+          <span class="vital-label">HP：</span>
+          <strong class="vital-value">{{ char.hp.current }}</strong>
+        </span>
+        <span class="vital-item">
+          <span class="vital-label">預兆：</span>
+          <strong class="vital-value">{{ char.omens.count }}</strong>
+          <span class="vital-sub">（{{ char.omens.die }}）</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <section class="abilities-section" aria-label="核心屬性">
+    <div class="section-head">
+      <h2>核心屬性</h2>
+    </div>
+
+    <div class="abilities-grid">
+      @for (ab of abilityList(); track ab.key) {
+        <div class="ability-card">
+          <div class="ability-name">{{ ab.label }}</div>
+          <div class="ability-mod">{{ formatMod(ab.modifier) }}</div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <div class="sheet-columns">
+    <div class="sheet-col">
+      <section class="sheet-panel">
+        <div class="section-head">
+          <h2>物品</h2>
+        </div>
+
+        <p class="carry-hint">負重上限：{{ char.carryCapacity }} 件物品</p>
+
+        <ul class="zine-list items-list">
+          <li>
+            <strong>{{ char.silver }} 銀幣</strong>
+          </li>
+
+          <li>
+            <strong>{{ char.weapon.name }}</strong>
+            <span class="dice-tag">{{ char.weapon.damage }}</span>
+            @if (char.weapon.twoHanded) {
+              <span class="note-tag">雙手</span>
+            }
+            @if (char.weapon.ammo) {
+              <span class="item-note"> — {{ char.weapon.ammo }}</span>
+            }
+            @if (char.weapon.notes) {
+              <span class="item-note">（{{ char.weapon.notes }}）</span>
+            }
+          </li>
+
+          @if (char.armor.tier > 0) {
+            <li>
+              <strong>{{ char.armor.name }}</strong>
+              <span class="dice-tag">{{ char.armor.damageReduction }}</span>
+              @if (char.armor.hasShield) {
+                <span class="note-tag">含盾牌</span>
+              }
+              @if (char.armor.notes) {
+                <span class="item-note"> — {{ char.armor.notes }}</span>
+              }
+            </li>
+          } @else if (char.armor.hasShield) {
+            <li>
+              <strong>盾牌</strong>
+              @if (char.armor.notes) {
+                <span class="item-note"> — {{ char.armor.notes }}</span>
+              }
+            </li>
+          }
+
+          @for (item of char.equipment; track $index) {
+            <li>
+              <strong>{{ item.name }}</strong>
+              @if (item.notes) {
+                <span class="item-note"> — {{ item.notes }}</span>
+              }
+            </li>
+          }
+        </ul>
+
+        @if (armorWarning().length > 0) {
+          <div class="warning-box" role="note">
+            @for (warn of armorWarning(); track warn) {
+              <p>⚠ {{ warn }}</p>
+            }
+          </div>
+        }
+
+        @if (hasScroll()) {
+          <div class="scrolls-box">
+            <h3>持有卷軸</h3>
+            @for (scroll of char.scrolls; track $index) {
+              <div class="scroll-item">
+                <span class="scroll-type">{{ scroll.type }}</span>
+                <strong>{{ scroll.name }}</strong>
+                <p>{{ scroll.description }}</p>
+              </div>
+            }
+          </div>
+        }
+
+        @if (char.decoctions; as batch) {
+          <div class="sub-block">
+            <h3>{{ char.classSpecialTitle ?? '秘教煎劑' }}（今日 {{ batch.doses }} 劑量）</h3>
+            <ul class="zine-list">
+              @for (dec of batch.decoctions; track dec.name) {
+                <li>
+                  <strong>{{ dec.name }}</strong>：{{ dec.description }}
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </section>
+    </div>
+
+    <div class="sheet-col">
+      <section class="sheet-panel">
+        <div class="section-head">
+          <h2>{{ char.className }}</h2>
+        </div>
+
+        <div class="narrative-box">
+          <p class="class-intro">{{ char.classTagline }}</p>
+
+          @if (char.classOrigin; as origin) {
+            <div class="origin-block">
+              <h3>{{ origin.title }}</h3>
+              <p class="origin-text">{{ origin.text }}</p>
+            </div>
+          }
+
+          <div class="flavor-paragraphs">
+            <p>{{ char.flavor.terribleTraits.join('、') }}</p>
+            <p>{{ char.flavor.brokenBody }}</p>
+            <p>{{ char.flavor.badHabit }}</p>
+            <p>{{ char.flavor.troublingTale }}</p>
+          </div>
+
+          <hr class="narrative-divider" />
+
+          <ul class="zine-list">
+            @for (trait of char.classTraits; track $index) {
+              <li>{{ trait }}</li>
+            }
+          </ul>
+
+          @if (char.classSpecials.length > 0) {
+            <div class="sub-block">
+              <h3>{{ char.classSpecialTitle ?? '職業特殊能力' }}</h3>
+              <ul class="zine-list">
+                @for (sp of char.classSpecials; track sp.name) {
+                  <li>
+                    <strong>{{ sp.name }}</strong>：{{ sp.description }}
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="bottom-actions">
+    <button type="button" class="btn-copy" (click)="copyPlainText()">
+      {{ copied() ? '已複製 ✓' : '複製純文字' }}
+    </button>
+  </footer>
+</article>
