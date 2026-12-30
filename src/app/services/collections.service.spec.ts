@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
-import { CollectionsService } from './collections.service';
+import { CollectionsService, isExternalUrl } from './collections.service';
 
 describe('CollectionsService', () => {
   afterEach(() => {
@@ -81,5 +81,20 @@ describe('CollectionsService', () => {
 
     expect(svc.configItems('nope')).toEqual([]);
     expect(svc.configError('nope')).toContain('404');
+  });
+});
+
+describe('isExternalUrl', () => {
+  it('recognizes http and https urls case-insensitively', () => {
+    expect(isExternalUrl('https://example.com')).toBe(true);
+    expect(isExternalUrl('http://example.com/a?b=1')).toBe(true);
+    expect(isExternalUrl('HTTPS://EXAMPLE.COM')).toBe(true);
+  });
+
+  it('rejects internal relative paths', () => {
+    expect(isExternalUrl('doc/about-world')).toBe(false);
+    expect(isExternalUrl('dat/items')).toBe(false);
+    expect(isExternalUrl('/amadeus/doc/a')).toBe(false);
+    expect(isExternalUrl('')).toBe(false);
   });
 });

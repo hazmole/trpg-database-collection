@@ -62,6 +62,11 @@ export function isDocUrl(url: string): boolean {
   return /^docs?(\/|$)/.test(url);
 }
 
+/** 判斷是否為外部連結（http:// 或 https:// 開頭） */
+export function isExternalUrl(url: string): boolean {
+  return /^https?:\/\//i.test(url);
+}
+
 interface ConfigState {
   items: CollectionNavItem[];
   error: string | null;

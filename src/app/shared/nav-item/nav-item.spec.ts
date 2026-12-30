@@ -75,4 +75,23 @@ describe('NavItem', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(fixture.nativeElement.textContent).toContain('攻擊判定');
   });
+
+  it('renders external url as a new-tab anchor with safe rel attributes', () => {
+    TestBed.configureTestingModule({ imports: [NavItem], providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(NavItem);
+    fixture.componentRef.setInput('item', {
+      title: '官方網站',
+      url: 'https://example.com/path?a=1',
+    });
+    fixture.componentRef.setInput('base', 'amadeus');
+    fixture.componentRef.setInput('currentUrl', '/amadeus/docs/combat-attack');
+    fixture.detectChanges();
+
+    const anchor: HTMLAnchorElement | null = fixture.nativeElement.querySelector('a.link.external');
+    expect(anchor).not.toBeNull();
+    expect(anchor?.getAttribute('href')).toBe('https://example.com/path?a=1');
+    expect(anchor?.getAttribute('target')).toBe('_blank');
+    expect(anchor?.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(anchor?.textContent?.trim()).toBe('官方網站');
+  });
 });

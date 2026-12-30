@@ -17,6 +17,12 @@
     background: #ffffff50;
     font-weight: 600;
   }
+
+  &.external::after {
+    content: ' ↗';
+    font-size: 0.85em;
+    opacity: 0.7;
+  }
 }
 
 .group-toggle {

@@ -6,5 +6,9 @@
   { "title": "遊戲規則", "url": "doc/basic-rule", "src": "doc/04_basic-rule.md" },
   { "title": "物品與服務", "url": "dat/items", "data": "morkborg-items" },
   { "title": "隨機表格", "url": "random-tables", "component": "morkborg-random-tables" },
-  { "title": "🎲角色產生器", "url": "character-generator", "component": "morkborg-character-generator" }
+  { "title": "遊玩工具", "members": [
+    { "title": "角色產生器", "url": "character-generator", "component": "morkborg-character-generator" },
+    { "title": "角色卡(線上)", "url": "https://docs.google.com/spreadsheets/d/1p8zdrYguoSYVFj_tUES-9rZ27oE8zTvNHKnmC0UNhl8" },
+    { "title": "角色卡(列印)", "url": "https://drive.google.com/file/d/1R3e6xQN1D4e8-dnEVKAEloMTR9n59UYk/view?usp=drive_link" }
+  ] }
 ]

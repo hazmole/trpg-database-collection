@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, effect, forwardRef, input, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { CollectionNavItem } from '../../services/collections.service';
+import { CollectionNavItem, isExternalUrl } from '../../services/collections.service';
 
 /**
  * 遞迴渲染 config.json 導覽節點：
  * - member 屬性 → 可展開／收合的群組（點擊標題切換）
- * - url 屬性 → 實際頁面連結，點擊後更新 URL 並進入對應頁面
+ * - url 屬性（http/https 開頭） → 外部連結，另開新分頁
+ * - url 屬性（相對路徑） → 實際頁面連結，點擊後更新 URL 並進入對應頁面
  *
  * 群組會依 currentUrl（目前路由網址）自動展開對應位置
  * （自身或任一子孫相符即展開；query／fragment 不參與判定）；
@@ -40,6 +41,15 @@ import { CollectionNavItem } from '../../services/collections.service';
           }
         </div>
       }
+    } @else if (isExternal()) {
+      <a
+        class="link external"
+        [style.--depth]="depth()"
+        [href]="item().url"
+        target="_blank"
+        rel="noopener noreferrer"
+        >{{ item().title }}</a
+      >
     } @else if (item().url) {
       <a class="link" [style.--depth]="depth()" [routerLink]="link()" routerLinkActive="is-active">{{
         item().title
@@ -65,6 +75,11 @@ export class NavItem {
 
   protected readonly expanded = computed(() => this.manualExpansion() ?? this.autoExpanded());
 
+  protected readonly isExternal = computed(() => {
+    const url = this.item().url;
+    return !!url && isExternalUrl(url);
+  });
+
   protected readonly link = computed(() => ['/', this.base(), ...this.item().url!.split('/')]);
 
   protected readonly toggle = () => this.manualExpansion.set(!this.expanded());
@@ -82,6 +97,7 @@ export class NavItem {
   private containsUrl(node: CollectionNavItem, url: string): boolean {
     if (!url) return false;
     if (node.url) {
+      if (isExternalUrl(node.url)) return false;
       const path = `/${this.base()}/${node.url}`;
       return url === path || url.startsWith(`${path}/`);
     }

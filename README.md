@@ -70,6 +70,7 @@ public/          應用層級靜態資源（favicon 等）
 
 - 左側 navbar 完全由 `config.json` 頂層陣列生成（`member` 欄位會被視為 `members` 的相容別名）。
 - 進入／重新整理頁面時，navbar 會依目前網址**自動展開**對應的群組位置（含多層巢狀）。
+- url 為 `http://` 或 `https://` 開頭的導覽節點會被視為**外部連結**，渲染為另開新分頁的連結（`target="_blank" rel="noopener noreferrer"`，右側顯示 `↗`）。
 - url 為 `doc` 開頭的導覽節點是**文件頁**（見下節）；帶 `component` 欄位的節點以對應的
   **客製化頁面元件**渲染（見再下節）；其餘 url 節點顯示佔位內容（`dat` 前綴已無特殊意義，僅為慣例命名）。
 
