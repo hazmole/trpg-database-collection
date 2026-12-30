@@ -4,7 +4,10 @@ export type ClassId =
   | 'esoteric-hermit'
   | 'wretched-royalty'
   | 'heretical-priest'
-  | 'occult-herbmaster';
+  | 'occult-herbmaster'
+  | 'sacrilegious-songbird'
+  | 'pale-one'
+  | 'cursed-skinwalker';
 
 export type CharacterClassSelection = 'random' | 'classless' | ClassId;
 
@@ -599,5 +602,172 @@ export const CLASS_DEFINITIONS: Record<ClassId, ClassDefinition> = {
     specialTitle: '可攜式實驗室煎劑',
     specialCount: 0,
     specials: [],
+  },
+  'sacrilegious-songbird': {
+    id: 'sacrilegious-songbird',
+    name: '瀆神鳴鳥',
+    tagline: '你的靈魂或許在尖叫，但你的歌聲甜美無比，你的錢包更是盆滿缽盈。只不過需要付出一點微不足道的小代價。',
+    hpDie: 6,
+    omenDie: 2,
+    silverDice: 4,
+    abilityModifiers: { presence: 2, toughness: -2 },
+    weaponDie: 6,
+    armorDie: 3,
+    originTitle: '簽訂契約之地',
+    origins: [
+      { rollRange: '1', text: '在格里夫特郊外的一間茅廁裡。' },
+      { rollRange: '2', text: '在加爾根貝克躲避守衛時。' },
+      { rollRange: '3', text: '在一位韋斯特蘭貴族的臥室裡。' },
+      { rollRange: '4', text: '在被遺忘的溝渠中深陷夢境之時。' },
+      { rollRange: '5', text: '在什勒斯維希的監獄牢房裡。' },
+      { rollRange: '6', text: '前往阿利安斯的路上，距離凍死只剩幾分鐘時。' },
+    ],
+    traits: [
+      '超自然魅惑氣場：消耗一次你法術的每日使用次數，使任何士氣檢定的結果增加或減去 D6。',
+    ],
+    specialTitle: '詛咒樂器',
+    specialCount: 1,
+    specials: [
+      {
+        name: '命運的內臟風笛',
+        description:
+          '這件由毛絨內臟縫合組成的異物，突出了幾根骨製管道供你吹奏。在吹奏時，你所選擇的聽眾會被超凡怪異的飢餓感籠罩，彷彿已經整整一週沒有進食。',
+      },
+      {
+        name: '刺耳絞弦琴',
+        description:
+          '搖動這件揉合木材與血肉的弦樂器會發出嗡嗡低鳴。在 DR12 表現檢定中失敗的生物，耳朵將遭受劇痛。在演奏的第一輪造成 D2 傷害，並於後續輪次遞增至 D4 或更高。',
+      },
+      {
+        name: '脊髓殼鼓',
+        description:
+          '敲打時擲 2D6：6+ 除你外所有人須通過 DR14 敏捷檢定否則摔伏倒地；11 選擇 D4 個聽見鼓聲的生物脊椎折斷，且當日無法再使用；12 失聰 24 小時。可同時作為盾牌使用。',
+      },
+      {
+        name: '惡魔的蓄水號角',
+        description:
+          '吹奏時，敵人必須通過 DR14 體質檢定，否則肺部將被海水填滿；必須消耗一輪將海水吐出，才能採取其他行動。',
+      },
+      {
+        name: '人工呼吸風琴',
+        description:
+          '演奏這件骨製口簧琴能讓一名崩潰重傷中的聽眾立即恢復 D4 HP，但他直到 HP 完全恢復前將無法開口說話。',
+      },
+      {
+        name: '衝動暴徒之魯特琴',
+        description:
+          '斧頭造型（D8 傷害）。撥動琴弦時，使所有聽眾的力量與表現屬性數值對調，持續 D6 天。重複聆聽不會復原。',
+      },
+    ],
+  },
+  'pale-one': {
+    id: 'pale-one',
+    name: '蒼白之物',
+    tagline: '你潛伏在聚落邊緣，在孤獨中靜靜等待那無法避免的終局。',
+    hpDie: 6,
+    omenDie: 4,
+    silverDice: 1,
+    abilityModifiers: { agility: 1, presence: 1, toughness: -2 },
+    weaponDie: 6,
+    armorDie: 2,
+    illiterate: true,
+    originTitle: '無可明說的起源',
+    origins: [
+      { rollRange: '1', text: '在無盡之海上被漁夫捕獲。' },
+      { rollRange: '2', text: '在格拉文托斯克被邪教徒意外召喚。' },
+      { rollRange: '3', text: '在貝爾根克里普特被一隻醜惡野獸吐了出來。' },
+      { rollRange: '4', text: '從阿利安斯附近的空中降下。' },
+      { rollRange: '5', text: '在韋斯特蘭沼澤中，從沼澤女巫產下的蛋孵化而出。' },
+      { rollRange: '6', text: '從離格里夫特不遠的地面裂縫中蠕行爬出。' },
+    ],
+    traits: [
+      '古老死語：僅能讀寫已經凋零的古老死語，無法使用卷軸；取而代之，能直覺地使用一種隨機決定的法術（每天黎明或黃昏時替換，擇一）。',
+    ],
+    specialTitle: '蒼白之物賜福',
+    specialCount: 1,
+    specials: [
+      {
+        name: '群星正位',
+        description: '你的起始預兆改為骰 D4+2。每當你使用預兆時，都會說出一句晦澀難懂的神秘語言。',
+      },
+      {
+        name: '肉膜雙翼',
+        description: '你可以進行短距離的飛行，但無法穿戴任何護甲。鳥類似乎非常討厭你。',
+      },
+      {
+        name: '不常見的黏土',
+        description: '你能從土壤中汲取養分，但正常食物會讓你感到噁心。你身上散發著蘑菇的味道。',
+      },
+      {
+        name: '源自某處的瑪那',
+        description: '消耗一次法術的每日使用次數，你能為 D6 人製造足以溫飽的食物。味道異常美味，令人不安。',
+      },
+      {
+        name: '趾行肢體',
+        description: '你能從任何束縛中逃脫，並鑽過狹小的空間。所有涉及靈活行動的檢定的 DR −4。',
+      },
+      {
+        name: '過量的無數眼目',
+        description:
+          '你不會被突襲。可消耗一次法術的每日使用次數，留下一顆眼珠從遠端窺探特定區域。若有人踩碎眼珠，你受到 D2 傷害。',
+      },
+    ],
+  },
+  'cursed-skinwalker': {
+    id: 'cursed-skinwalker',
+    name: '詛咒皮獸',
+    tagline: '你本該死去的。如今你與另一個瀕死之物共用肉體，深陷人與怪物的拉鋸掙扎之中。',
+    hpDie: 8,
+    omenDie: 2,
+    silverDice: 2,
+    abilityModifiers: { presence: -2, strength: 1, toughness: 1 },
+    weaponDie: 6,
+    armorDie: 2,
+    originTitle: '首次的死亡',
+    origins: [
+      { rollRange: '1', text: '緊緊抱著愛人的屍體。' },
+      { rollRange: '2', text: '被一支箭射穿大腦。' },
+      { rollRange: '3', text: '在出生後的僅僅數分鐘後。' },
+      { rollRange: '4', text: '死在朋友的手中。' },
+      { rollRange: '5', text: '在自己的床上被謀殺。' },
+      { rollRange: '6', text: '在搬運瘟疫屍體的推車後座上。' },
+    ],
+    traits: [
+      '變形：順從對立的另一個自我，將生理構造變形成牠的姿態（消耗 1 輪，極度痛苦）。你在新形態中無法正常使用武器和護甲。',
+    ],
+    specialTitle: '另一側的生物形態',
+    specialCount: 1,
+    specials: [
+      {
+        name: '死戮瘟疫病鼠',
+        description:
+          '體型微小：包括防禦在內的所有敏捷檢定變為 DR8。啃咬（D4 傷害）帶有疾病，受害者須通過 DR14 表現檢定，否則必須攻擊最近的盟友直到一方死亡。',
+      },
+      {
+        name: '剝皮淌血惡狼',
+        description:
+          '凶殘：攻擊檢定變為 DR10。獠牙（D6 傷害）在 19 或 20 時算大成功，所有敵人須進行士氣檢定。浴血滑溜：受到傷害 −D2。',
+      },
+      {
+        name: '骨顱渡鴉',
+        description:
+          '迅捷且飛行：防禦檢定變為 DR10，每輪可用爪子（D4 傷害）攻擊兩次。骨質頭蓋可作武器（D6 傷害）與盾牌（−1 傷害，或破損無視一次傷害，D6 天後癒合）。',
+      },
+      {
+        name: '貝爾根地窖巨熊',
+        description:
+          '魁梧龐大：力量、體質與攻擊檢定變為 DR10，但防禦檢定變為 DR14。厚實獸皮：受到傷害 −D4。利爪與啃咬造成 D8 傷害。',
+      },
+      {
+        name: '生死蜥蜴',
+        description:
+          '每輪再生恢復 D4 HP。啃咬（D6 傷害）或噴吐酸液（D4 傷害，25% 機率使目標護甲降低一級）。鱗片皮膚：受到傷害 −D2。',
+      },
+      {
+        name: '災言邪猴',
+        description:
+          '靈巧：包括防禦在內的所有敏捷檢定變為 DR10。此形態下仍能使用輕甲與武器。第三隻眼讓你以 DR10 難度使用不潔卷軸。',
+      },
+    ],
   },
 };

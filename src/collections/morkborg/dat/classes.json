@@ -4,5 +4,8 @@
   { "key": "esoteric-hermit", "label": "奧秘隱士", "file": "dat/class-esoteric-hermit.md" },
   { "key": "wretched-royalty", "label": "落魄王室", "file": "dat/class-wretched-royalty.md" },
   { "key": "heretical-priest", "label": "異端祭司", "file": "dat/class-heretical-priest.md" },
-  { "key": "occult-herbmaster", "label": "密教藥師", "file": "dat/class-occult-herbmaster.md" }
+  { "key": "occult-herbmaster", "label": "密教藥師", "file": "dat/class-occult-herbmaster.md" },
+  { "key": "sacrilegious-songbird", "label": "瀆神鳴鳥", "file": "dat/class-sacrilegious-songbird.md" },
+  { "key": "pale-one", "label": "蒼白之物", "file": "dat/class-pale-one.md" },
+  { "key": "cursed-skinwalker", "label": "詛咒皮獸", "file": "dat/class-cursed-skinwalker.md" }
 ]

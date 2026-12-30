@@ -607,6 +607,16 @@ export function rerollClassSpecials(classId: 'classless' | ClassId): {
     });
   }
 
+  // Pale One intuitive daily random spell (replaces unusable scrolls)
+  if (classId === 'pale-one') {
+    const spell = rollScroll();
+    extraEquipment.push({
+      name: `今日直覺法術：${spell.name}`,
+      notes: `${spell.type}（黎明或黃昏替換）｜${spell.description}`,
+      source: 'class',
+    });
+  }
+
   return {
     classSpecialTitle: cls.specialTitle,
     classSpecials: chosen,
@@ -627,8 +637,20 @@ export function generateCharacter(options: GenerateCharacterOptions = {}): Gener
   const strengthMod = abilities.strength.modifier;
   const toughnessMod = abilities.toughness.modifier;
 
+  const classOrigin = rerollClassOrigin(classId);
+  const classSpecialBundle = rerollClassSpecials(classId);
+
+  const hasStarsAligned =
+    classId === 'pale-one' &&
+    classSpecialBundle.classSpecials.some((entry) => entry.name === '群星正位');
+  const hasFleshWings =
+    classId === 'pale-one' &&
+    classSpecialBundle.classSpecials.some((entry) => entry.name === '肉膜雙翼');
+
   const hp = rerollHp(classId, toughnessMod);
-  const omens = rerollOmen(classId);
+  const omens = hasStarsAligned
+    ? { count: rollDie(4) + 2, die: 'D4+2', uses: [...OMEN_USES] }
+    : rerollOmen(classId);
   const silverDiceCount = cls ? cls.silverDice : 2;
   const silver = sum(rollDice(silverDiceCount, 6)) * 10;
   const carryCapacity = strengthMod + 8;
@@ -637,10 +659,15 @@ export function generateCharacter(options: GenerateCharacterOptions = {}): Gener
   const hasScroll = gear.scrolls.length > 0;
 
   const weapon = rerollWeapon(classId, presenceMod, hasScroll);
-  const armor = rerollArmor(classId, hasScroll, gear.hasShield);
-
-  const classOrigin = rerollClassOrigin(classId);
-  const classSpecialBundle = rerollClassSpecials(classId);
+  const armor = hasFleshWings
+    ? {
+        tier: 0 as const,
+        name: '無護甲',
+        damageReduction: '0 級護甲',
+        notes: '受「肉膜雙翼」影響無法穿戴任何護甲',
+        hasShield: gear.hasShield,
+      }
+    : rerollArmor(classId, hasScroll, gear.hasShield);
 
   const equipment = [...gear.equipment, ...classSpecialBundle.extraEquipment];
   const flavor = rerollTraits();
