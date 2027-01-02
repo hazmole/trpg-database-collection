@@ -84,7 +84,9 @@ export class MorkborgRandomTablesPage {
       const host = this.docBody()?.nativeElement;
       if (!host) return;
       host.querySelectorAll('table').forEach((table) => {
-        table.querySelectorAll('thead tr th').forEach((th, idx) => {
+        const headers = table.querySelectorAll('thead tr th');
+        table.classList.toggle('wide-table', headers.length >= 3);
+        headers.forEach((th, idx) => {
           if (/^D\d+$/i.test((th.textContent ?? '').trim())) {
             th.classList.add('dice-col');
             table.querySelectorAll(`tbody tr td:nth-child(${idx + 1})`).forEach((td) => {

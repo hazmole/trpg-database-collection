@@ -49,3 +49,34 @@
 .mb-item-notes {
   color: #e4e7eb;
 }
+
+@media (max-width: 640px) {
+  .mb-item-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 0.5rem;
+    padding: 0.55rem 0.75rem;
+
+    &.no-price {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .mb-item-name,
+  .mb-item-notes {
+    overflow: visible;
+    text-overflow: unset;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .mb-item-price {
+    overflow: visible;
+    text-overflow: unset;
+  }
+
+  .mb-item-notes {
+    grid-column: 1 / -1;
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+}

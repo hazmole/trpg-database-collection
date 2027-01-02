@@ -9,3 +9,39 @@
 .error {
   color: #fca5a5;
 }
+
+:host ::ng-deep .doc-body {
+  th.dice-col,
+  td.dice-col {
+    width: 1%;
+    white-space: nowrap;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 640px) {
+    table {
+      font-size: 0.9rem;
+      line-height: 1.5;
+
+      th,
+      td {
+        padding: 0.45rem 0.6rem;
+        vertical-align: top;
+      }
+
+      &.wide-table {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+
+        th:not(.dice-col),
+        td:not(.dice-col) {
+          min-width: 9.5rem;
+          white-space: normal;
+        }
+      }
+    }
+  }
+}
